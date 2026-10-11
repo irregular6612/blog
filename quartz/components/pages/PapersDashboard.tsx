@@ -6,6 +6,7 @@ import {
   TOP_CATEGORIES,
   ReadingStatus,
   QualityGrade,
+  collectPrereadFilterValues,
 } from "../../util/papers"
 // @ts-ignore — Quartz bundles inline scripts as strings at build time
 import script from "../scripts/papersDashboard.inline"
@@ -61,6 +62,34 @@ function CategoryProgressChart({ rows }: { rows: CategoryProgress[] }) {
   )
 }
 
+function PrereadFilterGroup({
+  label,
+  group,
+  values,
+}: {
+  label: string
+  group: string
+  values: string[]
+}) {
+  return (
+    <div class="papers-filter-group">
+      <span class="papers-filter-label">{label}</span>
+      <div class="papers-chipbar">
+        {values.map((value) => (
+          <button
+            class="papers-chip papers-chip-preread"
+            data-filter-group={group}
+            data-filter-value={value}
+            key={`${group}-${value}`}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const data = fileData.papersData
   if (!data) return <p>No papers found.</p>
@@ -81,6 +110,7 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
 
   const presentCategories = TOP_CATEGORIES.filter((c) => records.some((r) => r.category === c))
   if (records.some((r) => r.category === "Other")) presentCategories.push("Other" as never)
+  const prereadFilters = collectPrereadFilterValues(records)
 
   const href = (r: PaperRecord) => resolveRelative(curSlug, r.slug as FullSlug)
 
@@ -162,6 +192,38 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
         ))}
       </div>
 
+      <div class="papers-preread-filters">
+        <div class="papers-preread-heading">
+          <b>Preread schema</b>
+          <span>
+            legacy/unset은 오류가 아니라 아직 신규 schema로 갱신되지 않은 기존 노트입니다.
+          </span>
+        </div>
+        <div class="papers-filter-grid">
+          <PrereadFilterGroup label="Profile" group="profile" values={prereadFilters.profile} />
+          <PrereadFilterGroup
+            label="Source"
+            group="sourceCoverage"
+            values={prereadFilters.sourceCoverage}
+          />
+          <PrereadFilterGroup
+            label="Decision"
+            group="readingDecision"
+            values={prereadFilters.readingDecision}
+          />
+          <PrereadFilterGroup
+            label="Confidence"
+            group="decisionConfidence"
+            values={prereadFilters.decisionConfidence}
+          />
+          <PrereadFilterGroup
+            label="Quality"
+            group="qualityStatus"
+            values={prereadFilters.qualityStatus}
+          />
+        </div>
+      </div>
+
       <div id="papers-list" class="papers-list">
         {records.map((r) => (
           <div
@@ -174,6 +236,11 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
             data-status={r.status}
             data-evidence={r.evidence}
             data-review={r.reviewDate ?? ""}
+            data-profile={r.profile}
+            data-source-coverage={r.sourceCoverage}
+            data-reading-decision={r.readingDecision}
+            data-decision-confidence={r.decisionConfidence}
+            data-quality-status={r.qualityStatus}
           >
             <a class="papers-row-title" href={href(r)}>
               {r.title}
@@ -254,6 +321,14 @@ PapersDashboard.css = `
   border: 1px solid var(--tertiary); color: var(--secondary); background: transparent; cursor: pointer;
 }
 .papers-chip.active { background: var(--secondary); color: var(--light); border-color: var(--secondary); }
+.papers-preread-filters { border: 1px solid var(--lightgray); border-radius: 11px; padding: .7rem .8rem; background: var(--highlight); }
+.papers-preread-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; margin-bottom: .55rem; }
+.papers-preread-heading b { font-size: .78rem; color: var(--dark); }
+.papers-preread-heading span { font-size: .68rem; color: var(--gray); }
+.papers-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .55rem .8rem; }
+.papers-filter-group { min-width: 0; }
+.papers-filter-label { display: block; margin-bottom: .25rem; color: var(--gray); font-size: .63rem; text-transform: uppercase; letter-spacing: .06em; }
+.papers-chip-preread { border-color: var(--lightgray); overflow-wrap: anywhere; }
 .papers-list { display: flex; flex-direction: column; }
 .papers-row {
   display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0;

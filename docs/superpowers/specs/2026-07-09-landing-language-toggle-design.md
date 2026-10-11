@@ -49,8 +49,12 @@
 - 슬라이드 스위치 시각 스타일(트랙, 노브, KO/EN 라벨, 전환 애니메이션).
 - **언어 표시 전환 규칙(전역)**:
   ```scss
-  html[saved-lang="en"] .i18n-ko { display: none; }
-  html[saved-lang="ko"] .i18n-en { display: none; }
+  html[saved-lang="en"] .i18n-ko {
+    display: none;
+  }
+  html[saved-lang="ko"] .i18n-en {
+    display: none;
+  }
   ```
 - 기본값 안전장치: `saved-lang` 미설정 시 `.i18n-ko`를 숨겨 영어가 보이도록.
 
@@ -81,6 +85,7 @@ data/*.yaml (en+ko)
 ## 5. 번역이 필요한 텍스트 (랜딩 범위)
 
 ### 5.1 `data/profile.yaml` (스키마 → `{ en, ko }`)
+
 - `role`
 - `bio`
 - `about`
@@ -89,19 +94,23 @@ data/*.yaml (en+ko)
 - `name`, `contacts.label`(이메일/GitHub 등 고유값)은 번역 불필요 → 문자열 유지
 
 ### 5.2 `data/news.yaml`
+
 - 각 항목 `html` → `{ en, ko }`
 
 ### 5.3 `Portfolio.tsx` 고정 라벨 (코드 내 `<T>`)
+
 - Contact / Research Interests / News / Selected Publications
 - All publications → / Explore
 - Explore 카드 5개의 제목·설명 (📄 Publications, 🎤 Talks, 🏆 Awards, 📚 Paper Dashboard, 🧠 Knowledge Wiki)
 - 빈 상태 문구("Publications will appear here soon.")
 
 ### 5.4 `TopNav.tsx` 링크 라벨 (코드 내 `<T>`)
+
 - CV / Publications / Projects / Talks / Awards / Wiki / Papers / Concepts
 - (TopNav는 공용 컴포넌트지만 랜딩에도 노출되므로 이번 범위에 포함. 하위 페이지에서도 자연히 이중 렌더되지만 토글 자체는 랜딩에만 배치)
 
 ### 5.5 `projects.yaml` 초록
+
 - 이미 `abstractKo`/`abstractEn` 존재 → 랜딩 카드 초록이 활성 언어에 맞춰 표시되도록 정렬(가능하면 `i18n-en/ko` 래핑으로 통일).
 
 ## 6. 엣지 케이스 / 주의점

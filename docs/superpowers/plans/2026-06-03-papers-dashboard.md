@@ -17,7 +17,7 @@
 - **`Reading-Status`** is usually a YAML list, so `frontmatter["Reading-Status"]` may be an array like `["☑️ Not Started"]`. Normalize defensively.
 - **Synthetic pages** (pages with no backing `.md`) are built with `defaultProcessedContent({ slug, frontmatter })` from `quartz/plugins/vfile.ts` (see `folderPage.tsx`).
 - **Stashing data for a component** follows the `BasesPage` pattern: assign to `vfile.data.<field>` and read it in the component via `props.fileData.<field>`. Type it with a `declare module "vfile" { interface DataMap { ... } }` augmentation (see `lastmod.ts`, `description.ts`).
-- **Page-body components** live in `quartz/components/pages/`. They attach styles via `Component.css = \`...\`` (a CSS string, as `pages/BasesPage.tsx` does) and client scripts via `Component.afterDOMLoaded = script` (importing a `*.inline.ts`, as `Graph.tsx` does).
+- **Page-body components** live in `quartz/components/pages/`. They attach styles via `Component.css = \`...\``(a CSS string, as`pages/BasesPage.tsx`does) and client scripts via`Component.afterDOMLoaded = script`(importing a`\*.inline.ts`, as `Graph.tsx` does).
 - **Relative links**: `resolveRelative(currentSlug, targetSlug)` from `quartz/util/path.ts`.
 - Run a single test file: `npx tsx --test quartz/util/papers.test.ts`
 - Type+style check: `npm run check`
@@ -27,23 +27,24 @@
 
 ## File Structure
 
-| File | Responsibility |
-|---|---|
-| `quartz/util/papers.ts` (create) | Pure data layer: types + `normalizeStatus`, `normalizeGrade`, `bucketCategory`, `parseYear`, `extractPaperRecord`, `aggregate`, `selectSpotlight`. Also the `vfile` `DataMap` augmentation for `papersData`. No rendering, no IO. |
-| `quartz/util/papers.test.ts` (create) | Unit tests for the pure functions, incl. missing-field / build-non-breaking cases. |
-| `quartz/components/pages/PapersDashboard.tsx` (create) | Reads `fileData.papersData`, server-renders stat cards + bar charts + spotlight + filter controls + list rows (with `data-*` attrs). Holds `.css` and wires `.afterDOMLoaded`. |
-| `quartz/components/scripts/papersDashboard.inline.ts` (create) | Vanilla-DOM search/filter/sort over the rendered rows. Zero dependencies. |
-| `quartz/plugins/emitters/papersDashboard.tsx` (create) | The emitter: filter `type:paper`, build `DashboardData`, stash on synthetic page, render, emit slug `papers`. |
-| `quartz/components/index.ts` (modify) | Export `PapersDashboard`. |
-| `quartz/plugins/emitters/index.ts` (modify) | Export `PapersDashboard`. |
-| `quartz.config.ts` (modify) | Add `Plugin.PapersDashboard()` to `emitters`. |
-| `content/index.md` (modify) | Add a `📚 [Papers 대시보드](/papers)` link. |
+| File                                                           | Responsibility                                                                                                                                                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quartz/util/papers.ts` (create)                               | Pure data layer: types + `normalizeStatus`, `normalizeGrade`, `bucketCategory`, `parseYear`, `extractPaperRecord`, `aggregate`, `selectSpotlight`. Also the `vfile` `DataMap` augmentation for `papersData`. No rendering, no IO. |
+| `quartz/util/papers.test.ts` (create)                          | Unit tests for the pure functions, incl. missing-field / build-non-breaking cases.                                                                                                                                                |
+| `quartz/components/pages/PapersDashboard.tsx` (create)         | Reads `fileData.papersData`, server-renders stat cards + bar charts + spotlight + filter controls + list rows (with `data-*` attrs). Holds `.css` and wires `.afterDOMLoaded`.                                                    |
+| `quartz/components/scripts/papersDashboard.inline.ts` (create) | Vanilla-DOM search/filter/sort over the rendered rows. Zero dependencies.                                                                                                                                                         |
+| `quartz/plugins/emitters/papersDashboard.tsx` (create)         | The emitter: filter `type:paper`, build `DashboardData`, stash on synthetic page, render, emit slug `papers`.                                                                                                                     |
+| `quartz/components/index.ts` (modify)                          | Export `PapersDashboard`.                                                                                                                                                                                                         |
+| `quartz/plugins/emitters/index.ts` (modify)                    | Export `PapersDashboard`.                                                                                                                                                                                                         |
+| `quartz.config.ts` (modify)                                    | Add `Plugin.PapersDashboard()` to `emitters`.                                                                                                                                                                                     |
+| `content/index.md` (modify)                                    | Add a `📚 [Papers 대시보드](/papers)` link.                                                                                                                                                                                       |
 
 ---
 
 ## Task 1: Pure data layer (`quartz/util/papers.ts`) — TDD
 
 **Files:**
+
 - Create: `quartz/util/papers.ts`
 - Test: `quartz/util/papers.test.ts`
 
@@ -156,15 +157,32 @@ describe("extractPaperRecord", () => {
 describe("aggregate", () => {
   const records = [
     extractPaperRecord(
-      { title: "A", "Published Year": 2024, Category: "Application", "Reading-Status": ["✅ Done"], "Evidence-Quality": "A" },
+      {
+        title: "A",
+        "Published Year": 2024,
+        Category: "Application",
+        "Reading-Status": ["✅ Done"],
+        "Evidence-Quality": "A",
+      },
       "a",
     ),
     extractPaperRecord(
-      { title: "B", "Published Year": 2024, Category: "Application", "Reading-Status": ["▶️ In progress"], "Evidence-Quality": "C" },
+      {
+        title: "B",
+        "Published Year": 2024,
+        Category: "Application",
+        "Reading-Status": ["▶️ In progress"],
+        "Evidence-Quality": "C",
+      },
       "b",
     ),
     extractPaperRecord(
-      { title: "C", "Published Year": 2019, Category: "Weird One-Off", "Reading-Status": ["☑️ Not Started"] },
+      {
+        title: "C",
+        "Published Year": 2019,
+        Category: "Weird One-Off",
+        "Reading-Status": ["☑️ Not Started"],
+      },
       "c",
     ),
   ]
@@ -198,9 +216,18 @@ describe("aggregate", () => {
 describe("selectSpotlight", () => {
   test("returns only In progress, newest Review-Date first, capped", () => {
     const recs = [
-      extractPaperRecord({ title: "old", "Reading-Status": ["▶️ In progress"], "Review-Date": "2025-01-01" }, "old"),
-      extractPaperRecord({ title: "new", "Reading-Status": ["▶️ In progress"], "Review-Date": "2025-06-01" }, "new"),
-      extractPaperRecord({ title: "done", "Reading-Status": ["✅ Done"], "Review-Date": "2025-09-01" }, "done"),
+      extractPaperRecord(
+        { title: "old", "Reading-Status": ["▶️ In progress"], "Review-Date": "2025-01-01" },
+        "old",
+      ),
+      extractPaperRecord(
+        { title: "new", "Reading-Status": ["▶️ In progress"], "Review-Date": "2025-06-01" },
+        "new",
+      ),
+      extractPaperRecord(
+        { title: "done", "Reading-Status": ["✅ Done"], "Review-Date": "2025-09-01" },
+        "done",
+      ),
     ]
     const s = selectSpotlight(recs, 6)
     assert.equal(s.length, 2)
@@ -428,9 +455,11 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ## Task 2: Client inline script (`papersDashboard.inline.ts`)
 
 **Files:**
+
 - Create: `quartz/components/scripts/papersDashboard.inline.ts`
 
 No unit test (DOM script); it is verified by the integration build in Task 5. The script operates on rows the component renders in Task 3, using this contract:
+
 - Container `#papers-dashboard`
 - Search input `#papers-search`
 - Filter chip buttons `button.papers-chip[data-filter-group][data-filter-value]` (toggle `.active`)
@@ -551,6 +580,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ## Task 3: Page-body component (`pages/PapersDashboard.tsx`)
 
 **Files:**
+
 - Create: `quartz/components/pages/PapersDashboard.tsx`
 
 Reads `props.fileData.papersData` (populated by the emitter in Task 4) and server-renders the whole dashboard. Charts are inline `<div>` bars sized by percentage — no chart library.
@@ -609,15 +639,11 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
     {
       label: "Year span",
       value:
-        aggregate.yearMin && aggregate.yearMax
-          ? `${aggregate.yearMin}–${aggregate.yearMax}`
-          : "—",
+        aggregate.yearMin && aggregate.yearMax ? `${aggregate.yearMin}–${aggregate.yearMax}` : "—",
     },
   ]
 
-  const presentCategories = TOP_CATEGORIES.filter((c) =>
-    records.some((r) => r.category === c),
-  )
+  const presentCategories = TOP_CATEGORIES.filter((c) => records.some((r) => r.category === c))
   if (records.some((r) => r.category === "Other")) presentCategories.push("Other" as never)
 
   const href = (r: PaperRecord) => resolveRelative(curSlug, r.slug as FullSlug)
@@ -670,17 +696,32 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
 
       <div class="papers-chipbar">
         {presentCategories.map((c) => (
-          <button class="papers-chip" data-filter-group="category" data-filter-value={c} key={`c-${c}`}>
+          <button
+            class="papers-chip"
+            data-filter-group="category"
+            data-filter-value={c}
+            key={`c-${c}`}
+          >
             {c}
           </button>
         ))}
         {STATUS_VALUES.map((s) => (
-          <button class="papers-chip" data-filter-group="status" data-filter-value={s} key={`s-${s}`}>
+          <button
+            class="papers-chip"
+            data-filter-group="status"
+            data-filter-value={s}
+            key={`s-${s}`}
+          >
             {s}
           </button>
         ))}
         {EVIDENCE_VALUES.map((e) => (
-          <button class="papers-chip" data-filter-group="evidence" data-filter-value={e} key={`e-${e}`}>
+          <button
+            class="papers-chip"
+            data-filter-group="evidence"
+            data-filter-value={e}
+            key={`e-${e}`}
+          >
             Ev {e}
           </button>
         ))}
@@ -804,6 +845,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ## Task 4: Emitter (`emitters/papersDashboard.tsx`)
 
 **Files:**
+
 - Create: `quartz/plugins/emitters/papersDashboard.tsx`
 
 Follows the `folderPage.tsx` synthetic-page pattern + the `BasesPage` stash pattern.
@@ -925,6 +967,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ## Task 5: Wire-up + integration build verification
 
 **Files:**
+
 - Modify: `quartz/components/index.ts`
 - Modify: `quartz/plugins/emitters/index.ts`
 - Modify: `quartz.config.ts`
@@ -965,6 +1008,7 @@ In `content/index.md`, under the `## 📚 주요 콘텐츠` heading, add a new e
 
 ```markdown
 ### [📚 Papers 대시보드](/papers)
+
 538편의 논문 리뷰를 카테고리·연도·평가 기준으로 한눈에 — 검색·필터·정렬 가능
 ```
 
@@ -1007,6 +1051,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ## Self-Review (completed by plan author)
 
 **Spec coverage:**
+
 - §3 data model → Task 1 (`extractPaperRecord`, types). ✓
 - §3.3 missing-field handling → Task 1 Step 1 "fills defaults when fields are missing" test. ✓
 - §3.3 Category bucketing (top 8 + Other) → Task 1 `bucketCategory` + `TOP_CATEGORIES`. ✓
@@ -1019,6 +1064,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 - §8 YAGNI (no chart lib, no heatmap, no JSON-embed-only) → bars are CSS; rows carry `data-*`. ✓
 
 **Deviations from spec (intentional, simpler):**
+
 - Spec §4.1 listed a separate `papersDashboard.scss`; this plan inlines CSS in the component as `pages/BasesPage.tsx` does (one fewer file, matches the closest analog).
 - Spec §5.1 described an embedded JSON index; this plan instead renders rows with `data-*` attributes and filters the DOM directly — lighter, no JSON parse, works without JS. The `categoryCount` stat uses `byCategory.length` (buckets present) per §3.
 
@@ -1027,4 +1073,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 **Type consistency:** `PaperRecord`, `DashboardData`, `CountBucket`, `TOP_CATEGORIES`, `normalizeStatus/Grade`, `bucketCategory`, `aggregate`, `selectSpotlight` are defined in Task 1 and consumed with identical names/signatures in Tasks 3–4. The component/script DOM contract (ids, `.papers-row`, `data-*`, `.papers-chip[data-filter-group|value]`) matches between Task 2 and Task 3.
 
 **One thing to watch during execution:** the inline-script import convention (`// @ts-ignore` + `import script from "../scripts/papersDashboard.inline"`). Open `quartz/components/Graph.tsx` and copy its exact import style for the inline script if `npm run check` complains in Task 3.
+
+```
+
 ```

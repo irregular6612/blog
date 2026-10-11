@@ -25,44 +25,46 @@
 
 **New files**
 
-| Path | Responsibility |
-| ---- | -------------- |
-| `data/profile.yaml` | Hero/about: name, role, affiliation, bio, about, photo, interests, contacts |
-| `data/news.yaml` | News timeline entries |
-| `data/publications.yaml` | Publications (empty list initially) |
-| `data/projects.yaml` | Projects with lab tags |
-| `data/talks.yaml` | Talks (empty list initially) |
-| `data/awards.yaml` | Awards (empty list initially) |
-| `data/cv.yaml` | CV: optional pdf, education, experience |
-| `quartz/util/portfolio.ts` | Types + YAML loader + `selectedPublications` + `labBadgeClass` + vfile augmentation |
-| `quartz/util/portfolio.test.ts` | Loader/helper unit tests |
-| `quartz/components/TopNav.tsx` | Shared top nav (brand, links, embedded Darkmode) + full-width grid override CSS |
-| `quartz/components/pages/Portfolio.tsx` | Landing page body |
-| `quartz/components/pages/CV.tsx` | CV page body |
-| `quartz/plugins/emitters/academicLanding.tsx` | Emits `/` (overrides markdown index by running last) |
-| `quartz/plugins/emitters/cvPage.tsx` | Emits `/cv` |
+| Path                                          | Responsibility                                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `data/profile.yaml`                           | Hero/about: name, role, affiliation, bio, about, photo, interests, contacts         |
+| `data/news.yaml`                              | News timeline entries                                                               |
+| `data/publications.yaml`                      | Publications (empty list initially)                                                 |
+| `data/projects.yaml`                          | Projects with lab tags                                                              |
+| `data/talks.yaml`                             | Talks (empty list initially)                                                        |
+| `data/awards.yaml`                            | Awards (empty list initially)                                                       |
+| `data/cv.yaml`                                | CV: optional pdf, education, experience                                             |
+| `quartz/util/portfolio.ts`                    | Types + YAML loader + `selectedPublications` + `labBadgeClass` + vfile augmentation |
+| `quartz/util/portfolio.test.ts`               | Loader/helper unit tests                                                            |
+| `quartz/components/TopNav.tsx`                | Shared top nav (brand, links, embedded Darkmode) + full-width grid override CSS     |
+| `quartz/components/pages/Portfolio.tsx`       | Landing page body                                                                   |
+| `quartz/components/pages/CV.tsx`              | CV page body                                                                        |
+| `quartz/plugins/emitters/academicLanding.tsx` | Emits `/` (overrides markdown index by running last)                                |
+| `quartz/plugins/emitters/cvPage.tsx`          | Emits `/cv`                                                                         |
 
 **Modified files**
 
-| Path | Change |
-| ---- | ------ |
-| `quartz.config.ts` | Typography + colors; register `AcademicLanding` + `CVPage` emitters (after `ContentPage`) |
-| `quartz.layout.ts` | Add `landingLayout`; import `TopNav` |
-| `quartz/components/index.ts` | Export `TopNav`, `Portfolio`, `CV` |
-| `quartz/plugins/emitters/index.ts` | Re-export `AcademicLanding`, `CVPage` |
-| `quartz/components/pages/PapersDashboard.tsx` | Restyle CSS + add `portfolio-root` marker class |
-| `quartz/plugins/emitters/papersDashboard.tsx` | Use `landingLayout` instead of `defaultContentPageLayout` |
+| Path                                          | Change                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `quartz.config.ts`                            | Typography + colors; register `AcademicLanding` + `CVPage` emitters (after `ContentPage`) |
+| `quartz.layout.ts`                            | Add `landingLayout`; import `TopNav`                                                      |
+| `quartz/components/index.ts`                  | Export `TopNav`, `Portfolio`, `CV`                                                        |
+| `quartz/plugins/emitters/index.ts`            | Re-export `AcademicLanding`, `CVPage`                                                     |
+| `quartz/components/pages/PapersDashboard.tsx` | Restyle CSS + add `portfolio-root` marker class                                           |
+| `quartz/plugins/emitters/papersDashboard.tsx` | Use `landingLayout` instead of `defaultContentPageLayout`                                 |
 
 ---
 
 ### Task 1: Portfolio data layer (types + loader)
 
 **Files:**
+
 - Create: `data/profile.yaml`, `data/news.yaml`, `data/publications.yaml`, `data/projects.yaml`, `data/talks.yaml`, `data/awards.yaml`, `data/cv.yaml`
 - Create: `quartz/util/portfolio.ts`
 - Test: `quartz/util/portfolio.test.ts`
 
 **Interfaces:**
+
 - Produces (consumed by Tasks 5, 7, 8):
   - `loadPortfolio(dataDir?: string): PortfolioData`
   - `selectedPublications(pubs: Publication[]): Publication[]`
@@ -73,6 +75,7 @@
 - [ ] **Step 1: Write the data files**
 
 `data/profile.yaml`:
+
 ```yaml
 name: Juhyeon Park
 role: Undergraduate Researcher
@@ -108,17 +111,23 @@ contacts:
 ```
 
 `data/news.yaml`:
+
 ```yaml
-- { date: 2026, html: "Joined the <a href='https://sundong.kim'>DS Lab</a> at GIST as an undergraduate researcher." }
+- {
+    date: 2026,
+    html: "Joined the <a href='https://sundong.kim'>DS Lab</a> at GIST as an undergraduate researcher.",
+  }
 - { date: 2025, html: "Worked in the Language Cognition and Brain Lab (LCBL)." }
 ```
 
 `data/publications.yaml`:
+
 ```yaml
 []
 ```
 
 `data/projects.yaml`:
+
 ```yaml
 - { name: "Generated Face Rating: AI vs. Human", lab: "LCBL", desc: "comparison study", url: "" }
 - { name: "KE Corpus", lab: "LCBL", desc: "corpus construction", url: "" }
@@ -128,23 +137,40 @@ contacts:
 ```
 
 `data/talks.yaml`:
+
 ```yaml
 []
 ```
 
 `data/awards.yaml`:
+
 ```yaml
 []
 ```
 
 `data/cv.yaml`:
+
 ```yaml
 pdf: ""
 education:
-  - { period: "2021–present", degree: "B.S.", field: "Electrical Engineering and Computer Science", org: "GIST" }
+  - {
+      period: "2021–present",
+      degree: "B.S.",
+      field: "Electrical Engineering and Computer Science",
+      org: "GIST",
+    }
 experience:
-  - { period: "2026–present", role: "Undergraduate Researcher", org: "DS Lab, GIST", url: "https://sundong.kim" }
-  - { period: "2025–2026", role: "Undergraduate Researcher", org: "Language Cognition and Brain Lab (LCBL)" }
+  - {
+      period: "2026–present",
+      role: "Undergraduate Researcher",
+      org: "DS Lab, GIST",
+      url: "https://sundong.kim",
+    }
+  - {
+      period: "2025–2026",
+      role: "Undergraduate Researcher",
+      org: "Language Cognition and Brain Lab (LCBL)",
+    }
 ```
 
 > Note: `cv.yaml` education field/dates are best-effort placeholders; the owner edits them later (open item — non-blocking).
@@ -152,6 +178,7 @@ experience:
 - [ ] **Step 2: Write the failing test**
 
 `quartz/util/portfolio.test.ts`:
+
 ```typescript
 import test, { describe } from "node:test"
 import assert from "node:assert/strict"
@@ -246,6 +273,7 @@ Expected: FAIL — cannot find module `./portfolio`.
 - [ ] **Step 4: Write the loader**
 
 `quartz/util/portfolio.ts`:
+
 ```typescript
 import fs from "fs"
 import path from "path"
@@ -404,14 +432,17 @@ git commit -m "feat(portfolio): add data files and YAML loader with tests"
 ### Task 2: Global theme refresh
 
 **Files:**
+
 - Modify: `quartz.config.ts` (typography block ~lines 30-34; colors block ~lines 35-58)
 
 **Interfaces:**
+
 - Produces: refreshed CSS variables (`--light`, `--dark`, `--secondary`, `--tertiary`, `--gray`, `--lightgray`) consumed by every component's CSS.
 
 - [ ] **Step 1: Replace the typography block**
 
 In `quartz.config.ts`, replace:
+
 ```typescript
       typography: {
         header: "Schibsted Grotesk",
@@ -419,7 +450,9 @@ In `quartz.config.ts`, replace:
         code: "IBM Plex Mono",
       },
 ```
+
 with:
+
 ```typescript
       typography: {
         header: "Newsreader",
@@ -431,6 +464,7 @@ with:
 - [ ] **Step 2: Replace the colors block**
 
 Replace the entire `colors: { lightMode: {...}, darkMode: {...} }` block with:
+
 ```typescript
       colors: {
         lightMode: {
@@ -481,16 +515,19 @@ git commit -m "feat(theme): adopt Classic Academic typography and color palette"
 ### Task 3: TopNav component (with embedded Darkmode + full-width grid override)
 
 **Files:**
+
 - Create: `quartz/components/TopNav.tsx`
 - Modify: `quartz/components/index.ts` (export `TopNav`)
 
 **Interfaces:**
+
 - Consumes: `Darkmode` component, `resolveRelative`, `concatenateResources`.
 - Produces (consumed by Task 4 layout): default export `QuartzComponentConstructor` `TopNav`. Renders `<nav class="topnav">`. Its CSS includes the `#quartz-body:has(.portfolio-root)` full-width grid override consumed by Tasks 5/7/8 (which render a `.portfolio-root` root element).
 
 - [ ] **Step 1: Write the component**
 
 `quartz/components/TopNav.tsx`:
+
 ```tsx
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { resolveRelative, FullSlug } from "../util/path"
@@ -525,7 +562,11 @@ const TopNav: QuartzComponent = (props: QuartzComponentProps) => {
       </a>
       <div class="topnav-links">
         {LINKS.map((l) => (
-          <a class="topnav-link" key={l.label} href={resolveRelative(slug, l.target) + (l.anchor ?? "")}>
+          <a
+            class="topnav-link"
+            key={l.label}
+            href={resolveRelative(slug, l.target) + (l.anchor ?? "")}
+          >
             {l.label}
           </a>
         ))}
@@ -578,9 +619,11 @@ export default (() => TopNav) satisfies QuartzComponentConstructor
 - [ ] **Step 2: Export it**
 
 In `quartz/components/index.ts` add an import near the others:
+
 ```typescript
 import TopNav from "./TopNav"
 ```
+
 and add `TopNav` to the `export { ... }` list.
 
 - [ ] **Step 3: Typecheck**
@@ -601,19 +644,24 @@ git commit -m "feat(portfolio): add shared TopNav with embedded dark-mode toggle
 ### Task 4: Sidebar-less `landingLayout`
 
 **Files:**
+
 - Modify: `quartz.layout.ts` (import + new export)
 
 **Interfaces:**
+
 - Consumes: `TopNav` from `quartz/components`; `FullPageLayout` type from `./quartz/cfg`.
 - Produces (consumed by Tasks 6, 7, 8): `landingLayout: Partial<FullPageLayout>` with `beforeBody: [TopNav()]`, empty `header`/`left`/`right`/`afterBody`.
 
 - [ ] **Step 1: Import `FullPageLayout`**
 
 In `quartz.layout.ts`, change the first import line:
+
 ```typescript
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 ```
+
 to:
+
 ```typescript
 import { PageLayout, SharedLayout, FullPageLayout } from "./quartz/cfg"
 ```
@@ -621,6 +669,7 @@ import { PageLayout, SharedLayout, FullPageLayout } from "./quartz/cfg"
 - [ ] **Step 2: Add the layout**
 
 After the existing `defaultListPageLayout` export, append:
+
 ```typescript
 // Sidebar-less layout for portfolio surfaces (landing, CV, papers dashboard).
 // Emitters spread sharedPageComponents first, then landingLayout — so header: []
@@ -652,16 +701,19 @@ git commit -m "feat(portfolio): add sidebar-less landingLayout"
 ### Task 5: Portfolio page component
 
 **Files:**
+
 - Create: `quartz/components/pages/Portfolio.tsx`
 - Modify: `quartz/components/index.ts` (export `Portfolio`)
 
 **Interfaces:**
+
 - Consumes: `fileData.portfolioData` (Task 1 type), `selectedPublications`, `labBadgeClass`, `resolveRelative`.
 - Produces (consumed by Task 6 emitter): default export `QuartzComponentConstructor` `Portfolio`. Renders a root `<div class="portfolio-root">` with `id="about"`, `id="publications"`, `id="projects"` section anchors (matching TopNav).
 
 - [ ] **Step 1: Write the component**
 
 `quartz/components/pages/Portfolio.tsx`:
+
 ```tsx
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative, FullSlug } from "../../util/path"
@@ -935,9 +987,11 @@ export default (() => Portfolio) satisfies QuartzComponentConstructor
 - [ ] **Step 2: Export it**
 
 In `quartz/components/index.ts` add:
+
 ```typescript
 import Portfolio from "./pages/Portfolio"
 ```
+
 and add `Portfolio` to the `export { ... }` list.
 
 - [ ] **Step 3: Typecheck**
@@ -958,17 +1012,20 @@ git commit -m "feat(portfolio): add Portfolio landing page component"
 ### Task 6: AcademicLanding emitter (owns `/`)
 
 **Files:**
+
 - Create: `quartz/plugins/emitters/academicLanding.tsx`
 - Modify: `quartz/plugins/emitters/index.ts` (re-export)
 - Modify: `quartz.config.ts` (register emitter AFTER `ContentPage`)
 
 **Interfaces:**
+
 - Consumes: `loadPortfolio` (Task 1), `Portfolio` (Task 5), `landingLayout` (Task 4), `sharedPageComponents`.
 - Produces: emits `index.html` at `/`, injecting `vfile.data.portfolioData`. Runs after `ContentPage` so it overwrites the markdown-derived index (no need to edit the gitignored vault).
 
 - [ ] **Step 1: Write the emitter**
 
 `quartz/plugins/emitters/academicLanding.tsx`:
+
 ```tsx
 import { QuartzEmitterPlugin } from "../types"
 import { QuartzComponentProps } from "../../components/types"
@@ -1046,6 +1103,7 @@ export const AcademicLanding: QuartzEmitterPlugin<Partial<FullPageLayout>> = (us
 - [ ] **Step 2: Re-export from emitters index**
 
 In `quartz/plugins/emitters/index.ts` add (next to the other re-exports):
+
 ```typescript
 export { AcademicLanding } from "./academicLanding"
 ```
@@ -1053,6 +1111,7 @@ export { AcademicLanding } from "./academicLanding"
 - [ ] **Step 3: Register in config, after ContentPage**
 
 In `quartz.config.ts`, in the `emitters` array, add `Plugin.AcademicLanding()` on the line **immediately after** `Plugin.ContentPage(),`:
+
 ```typescript
       Plugin.ContentPage(),
       Plugin.AcademicLanding(),
@@ -1087,6 +1146,7 @@ git commit -m "feat(portfolio): emit academic landing page at site root"
 ### Task 7: CV page (component + emitter)
 
 **Files:**
+
 - Create: `quartz/components/pages/CV.tsx`
 - Create: `quartz/plugins/emitters/cvPage.tsx`
 - Modify: `quartz/components/index.ts` (export `CV`)
@@ -1094,12 +1154,14 @@ git commit -m "feat(portfolio): emit academic landing page at site root"
 - Modify: `quartz.config.ts` (register `CVPage`)
 
 **Interfaces:**
+
 - Consumes: `fileData.portfolioData.cv`, `landingLayout`, `loadPortfolio`.
 - Produces: `/cv` page; default export `CV` component (root `<div class="portfolio-root">`).
 
 - [ ] **Step 1: Write the CV component**
 
 `quartz/components/pages/CV.tsx`:
+
 ```tsx
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import type { CVEntry } from "../../util/portfolio"
@@ -1109,10 +1171,10 @@ function EntryRow({ e }: { e: CVEntry }) {
     <div class="cv-row">
       <span class="cv-period">{e.period}</span>
       <span class="cv-main">
-        <b>
-          {e.role ?? [e.degree, e.field].filter(Boolean).join(", ")}
-        </b>
-        {e.org ? <span class="cv-org"> — {e.url ? <a href={e.url}>{e.org}</a> : e.org}</span> : null}
+        <b>{e.role ?? [e.degree, e.field].filter(Boolean).join(", ")}</b>
+        {e.org ? (
+          <span class="cv-org"> — {e.url ? <a href={e.url}>{e.org}</a> : e.org}</span>
+        ) : null}
       </span>
     </div>
   )
@@ -1185,6 +1247,7 @@ export default (() => CV) satisfies QuartzComponentConstructor
 - [ ] **Step 2: Write the CV emitter**
 
 `quartz/plugins/emitters/cvPage.tsx`:
+
 ```tsx
 import { QuartzEmitterPlugin } from "../types"
 import { QuartzComponentProps } from "../../components/types"
@@ -1261,17 +1324,21 @@ export const CVPage: QuartzEmitterPlugin<Partial<FullPageLayout>> = (userOpts) =
 - [ ] **Step 3: Wire exports + registration**
 
 In `quartz/components/index.ts`:
+
 ```typescript
 import CV from "./pages/CV"
 ```
+
 and add `CV` to the `export { ... }` list.
 
 In `quartz/plugins/emitters/index.ts`:
+
 ```typescript
 export { CVPage } from "./cvPage"
 ```
 
 In `quartz.config.ts` emitters array, after `Plugin.AcademicLanding(),`:
+
 ```typescript
       Plugin.AcademicLanding(),
       Plugin.CVPage(),
@@ -1299,15 +1366,18 @@ git commit -m "feat(portfolio): add data-driven /cv page"
 ### Task 8: Restyle the Papers dashboard (drop sidebars, match design)
 
 **Files:**
+
 - Modify: `quartz/plugins/emitters/papersDashboard.tsx` (swap layout)
 - Modify: `quartz/components/pages/PapersDashboard.tsx` (marker class + CSS polish)
 
 **Interfaces:**
+
 - Consumes: `landingLayout` (Task 4). No change to `util/papers.ts` or the inline script (search/filter/sort behavior preserved).
 
 - [ ] **Step 1: Swap the dashboard layout**
 
 In `quartz/plugins/emitters/papersDashboard.tsx`:
+
 - Change the import line
   ```typescript
   import { defaultContentPageLayout, sharedPageComponents } from "../../../quartz.layout"
@@ -1317,12 +1387,15 @@ In `quartz/plugins/emitters/papersDashboard.tsx`:
   import { landingLayout, sharedPageComponents } from "../../../quartz.layout"
   ```
 - Change the opts spread
+
   ```typescript
     ...sharedPageComponents,
     ...defaultContentPageLayout,
     pageBody: PapersDashboardComponent(),
   ```
+
   to
+
   ```typescript
     ...sharedPageComponents,
     ...landingLayout,
@@ -1332,10 +1405,13 @@ In `quartz/plugins/emitters/papersDashboard.tsx`:
 - [ ] **Step 2: Add the full-width marker class to the dashboard root**
 
 In `quartz/components/pages/PapersDashboard.tsx`, change the root element class:
+
 ```tsx
     <div id="papers-dashboard" class="papers-dashboard">
 ```
+
 to
+
 ```tsx
     <div id="papers-dashboard" class="papers-dashboard portfolio-root">
 ```
@@ -1345,19 +1421,53 @@ to
 In `quartz/components/pages/PapersDashboard.tsx`, update these rules inside the `PapersDashboard.css` template (replace the existing matching rules; leave others as-is):
 
 ```css
-.papers-dashboard h1, #papers-dashboard { font-family: var(--bodyFont); }
-.papers-statcard b { display: block; font-family: var(--headerFont); font-size: 1.5rem; color: var(--dark); line-height: 1.1; }
-.papers-bar { height: 0.55rem; background: linear-gradient(90deg, var(--tertiary), var(--secondary)); border-radius: 4px; min-width: 2px; }
-.papers-statcard { border: 1px solid var(--lightgray); border-radius: 11px; padding: 0.7rem 0.9rem; text-align: center; min-width: 5.5rem; background: var(--light); }
-.papers-row { border-left: 3px solid transparent; }
-.papers-spot-card { border-left: 3px solid var(--tertiary); }
+.papers-dashboard h1,
+#papers-dashboard {
+  font-family: var(--bodyFont);
+}
+.papers-statcard b {
+  display: block;
+  font-family: var(--headerFont);
+  font-size: 1.5rem;
+  color: var(--dark);
+  line-height: 1.1;
+}
+.papers-bar {
+  height: 0.55rem;
+  background: linear-gradient(90deg, var(--tertiary), var(--secondary));
+  border-radius: 4px;
+  min-width: 2px;
+}
+.papers-statcard {
+  border: 1px solid var(--lightgray);
+  border-radius: 11px;
+  padding: 0.7rem 0.9rem;
+  text-align: center;
+  min-width: 5.5rem;
+  background: var(--light);
+}
+.papers-row {
+  border-left: 3px solid transparent;
+}
+.papers-spot-card {
+  border-left: 3px solid var(--tertiary);
+}
 ```
 
 Append these new rules at the end of the template (before the closing backtick):
+
 ```css
-.papers-chart { border-radius: 11px; }
-.papers-spotlight { border-radius: 11px; }
-.papers-chip.active { background: var(--secondary); color: var(--light); border-color: var(--secondary); }
+.papers-chart {
+  border-radius: 11px;
+}
+.papers-spotlight {
+  border-radius: 11px;
+}
+.papers-chip.active {
+  background: var(--secondary);
+  color: var(--light);
+  border-color: var(--secondary);
+}
 ```
 
 - [ ] **Step 4: Build and verify no sidebars + restyle present**
@@ -1425,4 +1535,7 @@ git commit -m "chore(portfolio): integration verification pass" --allow-empty
 - **ORCID/Scholar:** fill `href` in `data/profile.yaml` and remove `soon: true` when IDs exist.
 - **"Wiki" nav target** is `AI` (a garden folder page). Change `LINKS` in `TopNav.tsx` to retarget.
 - **Adding content** (publication/talk/award/news/project) is YAML-only — no component edits.
+
+```
+
 ```

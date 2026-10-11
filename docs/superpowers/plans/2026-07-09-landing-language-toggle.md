@@ -24,12 +24,14 @@
 ## File Structure
 
 **Create:**
+
 - `quartz/components/LangText.tsx` — `<T en ko>` helper rendering both-language spans.
 - `quartz/components/LangToggle.tsx` — the slide-switch component.
 - `quartz/components/scripts/langtoggle.inline.ts` — client script (dark-mode twin).
 - `quartz/components/styles/langtoggle.scss` — switch styles + global i18n show/hide rules.
 
 **Modify:**
+
 - `quartz/util/portfolio.ts` — `Localized<T>` type, `localizedPair()` helper, retype `Profile.role/bio/about` and `NewsItem.html`.
 - `quartz/util/portfolio.test.ts` — tests for `localizedPair`.
 - `index.d.ts` — add `langchange` to `CustomEventMap`.
@@ -46,10 +48,12 @@
 ## Task 1: Localized data type + resolver helper
 
 **Files:**
+
 - Modify: `quartz/util/portfolio.ts`
 - Test: `quartz/util/portfolio.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type Localized<T> = T | { en: T; ko: T }`
   - `function localizedPair(v: Localized<string>): { en: string; ko: string }`
@@ -106,6 +110,7 @@ export function localizedPair(v: Localized<string>): { en: string; ko: string } 
 ```
 
 Then retype the interface fields:
+
 - `Profile.role` → `role: Localized<string>`
 - `Profile.bio` → `bio: Localized<string>`
 - `Profile.about?` → `about?: Localized<string>`
@@ -131,10 +136,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 2: `<T>` bilingual text helper component
 
 **Files:**
+
 - Create: `quartz/components/LangText.tsx`
 - Modify: `quartz/components/index.ts`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `T`, a plain Preact function component (NOT a `QuartzComponentConstructor`) — `function T({ en, ko }: { en: string; ko: string }): JSX.Element`. Renders `<span class="i18n-en">{en}</span><span class="i18n-ko">{ko}</span>`. Exported as a named export `T` from `quartz/components/index.ts`.
 
@@ -187,10 +194,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 3: `langchange` event type + inline toggle script
 
 **Files:**
+
 - Modify: `index.d.ts`
 - Create: `quartz/components/scripts/langtoggle.inline.ts`
 
 **Interfaces:**
+
 - Consumes: `CustomEventMap` (global), `window.addCleanup` (global, used across `*.inline.ts`).
 - Produces:
   - `CustomEventMap["langchange"]: CustomEvent<{ lang: "en" | "ko" }>`
@@ -201,7 +210,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 In `index.d.ts`, add inside `interface CustomEventMap` after the `readermodechange` line:
 
 ```typescript
-  langchange: CustomEvent<{ lang: "en" | "ko" }>
+langchange: CustomEvent<{ lang: "en" | "ko" }>
 ```
 
 - [ ] **Step 2: Create the inline script**
@@ -231,8 +240,7 @@ document.addEventListener("nav", () => {
   syncToggleState(current)
 
   const switchLang = () => {
-    const newLang =
-      document.documentElement.getAttribute("saved-lang") === "ko" ? "en" : "ko"
+    const newLang = document.documentElement.getAttribute("saved-lang") === "ko" ? "en" : "ko"
     document.documentElement.setAttribute("saved-lang", newLang)
     localStorage.setItem("lang", newLang)
     syncToggleState(newLang)
@@ -266,10 +274,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 4: LangToggle component + styles
 
 **Files:**
+
 - Create: `quartz/components/LangToggle.tsx`
 - Create: `quartz/components/styles/langtoggle.scss`
 
 **Interfaces:**
+
 - Consumes: the inline script from Task 3, `QuartzComponent`/`QuartzComponentConstructor`/`QuartzComponentProps` from `./types`, `classNames` from `../util/lang`.
 - Produces: default export `() => LangToggle satisfies QuartzComponentConstructor`, with `LangToggle.beforeDOMLoaded = langToggleScript` and `LangToggle.css = styles`. Root element has `class="langtoggle"` (+ `displayClass`), `role="switch"`, `aria-checked="false"`, `aria-label`, `tabIndex={0}`.
 
@@ -416,9 +426,11 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 5: Wire LangToggle into TopNav + translate nav labels
 
 **Files:**
+
 - Modify: `quartz/components/TopNav.tsx`
 
 **Interfaces:**
+
 - Consumes: `LangToggle` (default import), `T` (from `./LangText`), the existing `DarkmodeInner` pattern.
 - Produces: TopNav renders `LangToggleInner` immediately before `DarkmodeInner`, but only when `props.fileData.slug === "index"`. Nav link labels render through `<T>`. `LangToggleInner.css` is concatenated into `TopNav.css`; its `beforeDOMLoaded` is chained onto `TopNav.beforeDOMLoaded`.
 
@@ -481,32 +493,34 @@ In the `TopNav` component body (lines 41-76), add the slug/home lines already pr
 Replace the parent link label render (line 55-56):
 
 ```tsx
-              <a class="topnav-link topnav-parent" href={hrefOf(l)}>
-                <T en={l.label} ko={l.labelKo} /> <span class="topnav-caret">▾</span>
-              </a>
+<a class="topnav-link topnav-parent" href={hrefOf(l)}>
+  <T en={l.label} ko={l.labelKo} /> <span class="topnav-caret">▾</span>
+</a>
 ```
 
 Replace the dropdown child link (lines 59-61):
 
 ```tsx
-                  <a class="topnav-dropdown-link" key={c.label} href={hrefOf(c)}>
-                    <T en={c.label} ko={c.labelKo} />
-                  </a>
+<a class="topnav-dropdown-link" key={c.label} href={hrefOf(c)}>
+  <T en={c.label} ko={c.labelKo} />
+</a>
 ```
 
 Replace the plain link (lines 66-69):
 
 ```tsx
-            <a class="topnav-link" key={l.label} href={hrefOf(l)}>
-              <T en={l.label} ko={l.labelKo} />
-            </a>
+<a class="topnav-link" key={l.label} href={hrefOf(l)}>
+  <T en={l.label} ko={l.labelKo} />
+</a>
 ```
 
 Replace the darkmode render (line 72) with the toggle (index-only) placed before darkmode:
 
 ```tsx
-        {slug === "index" && <LangToggleInner {...props} />}
-        <DarkmodeInner {...props} />
+{
+  slug === "index" && <LangToggleInner {...props} />
+}
+;<DarkmodeInner {...props} />
 ```
 
 - [ ] **Step 4: Register LangToggle resources**
@@ -551,11 +565,13 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 6: Localize Portfolio content, CV role, and project abstracts
 
 **Files:**
+
 - Modify: `quartz/components/pages/Portfolio.tsx`
 - Modify: `quartz/components/pages/CV.tsx`
 - Modify: `quartz/components/pages/Projects.tsx`
 
 **Interfaces:**
+
 - Consumes: `T` and `localizedPair`.
 - Produces: no new exports; Portfolio/CV render localized profile fields; `ProjectCard` abstract blocks carry `i18n-en`/`i18n-ko` classes.
 
@@ -573,22 +589,24 @@ import { T } from "../LangText"
 Replace line 105:
 
 ```tsx
-          <p class="pf-role">
-            <T {...localizedPair(profile.role)} />
-          </p>
+<p class="pf-role">
+  <T {...localizedPair(profile.role)} />
+</p>
 ```
 
 Replace lines 123-124:
 
 ```tsx
-          <p class="pf-bio">
-            <T {...localizedPair(profile.bio)} />
-          </p>
-          {profile.about && (
-            <p class="pf-bio-about">
-              <T {...localizedPair(profile.about)} />
-            </p>
-          )}
+;<p class="pf-bio">
+  <T {...localizedPair(profile.bio)} />
+</p>
+{
+  profile.about && (
+    <p class="pf-bio-about">
+      <T {...localizedPair(profile.about)} />
+    </p>
+  )
+}
 ```
 
 - [ ] **Step 3: Localize the contact card label and "soon" suffix**
@@ -596,20 +614,20 @@ Replace lines 123-124:
 Replace line 128 (`<h2 class="pf-label">Contact</h2>`):
 
 ```tsx
-            <h2 class="pf-label">
-              <T en="Contact" ko="연락처" />
-            </h2>
+<h2 class="pf-label">
+  <T en="Contact" ko="연락처" />
+</h2>
 ```
 
 Replace the soon row (lines 132-135) inner text so `— soon` translates:
 
 ```tsx
-                  <span class="pf-contactrow pf-soon" key={c.label}>
-                    <ContactIcon kind={c.kind} />
-                    <span>
-                      {c.label} — <T en="soon" ko="준비 중" />
-                    </span>
-                  </span>
+<span class="pf-contactrow pf-soon" key={c.label}>
+  <ContactIcon kind={c.kind} />
+  <span>
+    {c.label} — <T en="soon" ko="준비 중" />
+  </span>
+</span>
 ```
 
 - [ ] **Step 4: Localize the section labels**
@@ -617,17 +635,17 @@ Replace the soon row (lines 132-135) inner text so `— soon` translates:
 Replace the Research Interests label (line 155):
 
 ```tsx
-        <h2 class="pf-label">
-          <T en="Research Interests" ko="연구 관심사" />
-        </h2>
+<h2 class="pf-label">
+  <T en="Research Interests" ko="연구 관심사" />
+</h2>
 ```
 
 Replace the News label (line 167):
 
 ```tsx
-          <h2 class="pf-label">
-            <T en="News" ko="소식" />
-          </h2>
+<h2 class="pf-label">
+  <T en="News" ko="소식" />
+</h2>
 ```
 
 - [ ] **Step 5: Localize the news rows (dangerouslySetInnerHTML, both variants)**
@@ -635,18 +653,20 @@ Replace the News label (line 167):
 Replace the news row map (lines 169-175). Because each `html` is now `Localized<string>` and contains markup, render two spans, each with its own `dangerouslySetInnerHTML`:
 
 ```tsx
-            {news.map((n, idx) => {
-              const html = localizedPair(n.html)
-              return (
-                <div class="pf-news-row" key={idx}>
-                  <span class="pf-news-date">{n.date}</span>
-                  <span class="pf-news-text">
-                    <span class="i18n-en" dangerouslySetInnerHTML={{ __html: html.en }} />
-                    <span class="i18n-ko" dangerouslySetInnerHTML={{ __html: html.ko }} />
-                  </span>
-                </div>
-              )
-            })}
+{
+  news.map((n, idx) => {
+    const html = localizedPair(n.html)
+    return (
+      <div class="pf-news-row" key={idx}>
+        <span class="pf-news-date">{n.date}</span>
+        <span class="pf-news-text">
+          <span class="i18n-en" dangerouslySetInnerHTML={{ __html: html.en }} />
+          <span class="i18n-ko" dangerouslySetInnerHTML={{ __html: html.ko }} />
+        </span>
+      </div>
+    )
+  })
+}
 ```
 
 - [ ] **Step 6: Localize Selected Publications header + see-all + empty state**
@@ -654,25 +674,25 @@ Replace the news row map (lines 169-175). Because each `html` is now `Localized<
 Replace the Selected Publications label (line 181):
 
 ```tsx
-          <h2 class="pf-label">
-            <T en="Selected Publications" ko="주요 논문" />
-          </h2>
+<h2 class="pf-label">
+  <T en="Selected Publications" ko="주요 논문" />
+</h2>
 ```
 
 Replace the see-all link text (lines 183-185):
 
 ```tsx
-            <a class="pf-seeall" href={publicationsHref}>
-              <T en="All publications →" ko="전체 논문 →" />
-            </a>
+<a class="pf-seeall" href={publicationsHref}>
+  <T en="All publications →" ko="전체 논문 →" />
+</a>
 ```
 
 Replace the empty state (line 195):
 
 ```tsx
-          <p class="pf-empty">
-            <T en="Publications will appear here soon." ko="논문이 곧 여기에 올라옵니다." />
-          </p>
+<p class="pf-empty">
+  <T en="Publications will appear here soon." ko="논문이 곧 여기에 올라옵니다." />
+</p>
 ```
 
 - [ ] **Step 7: Localize the Explore section + cards**
@@ -680,9 +700,9 @@ Replace the empty state (line 195):
 Replace the Explore label (line 200):
 
 ```tsx
-        <h2 class="pf-label">
-          <T en="Explore" ko="둘러보기" />
-        </h2>
+<h2 class="pf-label">
+  <T en="Explore" ko="둘러보기" />
+</h2>
 ```
 
 Replace the five cards (lines 202-221):
@@ -757,9 +777,9 @@ import { T } from "../LangText"
 Replace line 28 (`<p class="pf-role">{profile.role}</p>`):
 
 ```tsx
-          <p class="pf-role">
-            <T {...localizedPair(profile.role)} />
-          </p>
+<p class="pf-role">
+  <T {...localizedPair(profile.role)} />
+</p>
 ```
 
 (Leave line 9 `e.role` untouched — that is `CVEntry.role`, a different field.)
@@ -769,18 +789,22 @@ Replace line 28 (`<p class="pf-role">{profile.role}</p>`):
 In `quartz/components/pages/Projects.tsx`, in `ProjectCard`, replace the two abstract blocks so each responds to the toggle. Change the Korean block wrapper `class="pf-abstract-block"` → `class="pf-abstract-block i18n-ko"` and the English block wrapper `class="pf-abstract-block"` → `class="pf-abstract-block i18n-en"`:
 
 ```tsx
-              {pr.abstractKo && (
-                <div class="pf-abstract-block i18n-ko">
-                  <span class="pf-abstract-lang">한국어</span>
-                  <p>{pr.abstractKo}</p>
-                </div>
-              )}
-              {pr.abstractEn && (
-                <div class="pf-abstract-block i18n-en">
-                  <span class="pf-abstract-lang">English</span>
-                  <p>{pr.abstractEn}</p>
-                </div>
-              )}
+{
+  pr.abstractKo && (
+    <div class="pf-abstract-block i18n-ko">
+      <span class="pf-abstract-lang">한국어</span>
+      <p>{pr.abstractKo}</p>
+    </div>
+  )
+}
+{
+  pr.abstractEn && (
+    <div class="pf-abstract-block i18n-en">
+      <span class="pf-abstract-lang">English</span>
+      <p>{pr.abstractEn}</p>
+    </div>
+  )
+}
 ```
 
 - [ ] **Step 10: Verify type-check**
@@ -803,10 +827,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 7: Add Korean translations to the data files
 
 **Files:**
+
 - Modify: `data/profile.yaml`
 - Modify: `data/news.yaml`
 
 **Interfaces:**
+
 - Consumes: `Localized<string>` schema (`{ en, ko }`) from Task 1.
 - Produces: `profile.role/bio/about` and every `news[].html` carry `{ en, ko }`.
 
@@ -918,6 +944,7 @@ Expected: `0` — the switch renders only on the landing page (the inline script
 - [ ] **Step 4: Manual browser check**
 
 Run: `npx quartz build --serve`, open the landing page, and confirm:
+
 - Default load shows English (fresh session / cleared `localStorage`).
 - Clicking the slide switch flips it (knob slides, KO/EN emphasis swaps) and all landing text (role, bio, about, News, section labels, Explore cards, nav labels, project abstracts) switches to Korean with no page reload.
 - Reloading keeps the chosen language (persisted in `localStorage`).

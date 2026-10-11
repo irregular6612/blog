@@ -1,4 +1,12 @@
-type Group = "category" | "status" | "evidence"
+type Group =
+  | "category"
+  | "status"
+  | "evidence"
+  | "profile"
+  | "sourceCoverage"
+  | "readingDecision"
+  | "decisionConfidence"
+  | "qualityStatus"
 
 function setupPapersDashboard() {
   const root = document.getElementById("papers-dashboard")
@@ -15,6 +23,11 @@ function setupPapersDashboard() {
     category: new Set(),
     status: new Set(),
     evidence: new Set(),
+    profile: new Set(),
+    sourceCoverage: new Set(),
+    readingDecision: new Set(),
+    decisionConfidence: new Set(),
+    qualityStatus: new Set(),
   }
 
   function rowMatches(row: HTMLElement): boolean {
@@ -23,7 +36,16 @@ function setupPapersDashboard() {
       const hay = `${row.dataset.title ?? ""} ${row.dataset.author ?? ""}`.toLowerCase()
       if (!hay.includes(q)) return false
     }
-    for (const group of ["category", "status", "evidence"] as Group[]) {
+    for (const group of [
+      "category",
+      "status",
+      "evidence",
+      "profile",
+      "sourceCoverage",
+      "readingDecision",
+      "decisionConfidence",
+      "qualityStatus",
+    ] as Group[]) {
       const set = active[group]
       if (set.size > 0 && !set.has(row.dataset[group] ?? "")) return false
     }

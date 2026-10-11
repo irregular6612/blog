@@ -5,8 +5,8 @@ root-relative path (no leading slash):
 
 ```yaml
 - name: "LLM Squid Game: ..."
-  link: "https://gist-dslab.github.io/LLM-Squid-Game/"   # → "Link" button
-  pdf: "static/papers/llm-squid-game.pdf"                # → "PDF" button
+  link: "https://gist-dslab.github.io/LLM-Squid-Game/" # → "Link" button
+  pdf: "static/papers/llm-squid-game.pdf" # → "PDF" button
 ```
 
 - Files here are served at `/<baseUrl>/static/papers/<file>.pdf`.

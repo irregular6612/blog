@@ -13,7 +13,7 @@ Transform the site's first impression from a generic "digital garden" wiki into 
 Juhyeon Park is, his research focus, publications, projects, and how to reach him —
 in English, with the polish of a faculty/researcher homepage. The existing Quartz
 garden (notes + Papers dashboard) remains, but is reframed as something the
-portfolio *links into*, not the front door.
+portfolio _links into_, not the front door.
 
 ### Success criteria
 
@@ -50,15 +50,15 @@ portfolio *links into*, not the front door.
 
 ## 3. Design direction — "A: Classic Academic"
 
-| Token            | Light                       | Dark                        |
-| ---------------- | --------------------------- | --------------------------- |
-| Page background  | `#fbfbf9`                   | `#161618`                   |
-| Heading / ink    | `#16233d` (navy)            | `#ebebec`                   |
-| Accent (links)   | `#3a567d`                   | `#7b97aa`                   |
-| Accent strong    | `#284b63` → `#3a6a8a` (bars)| same gradient, tuned        |
-| Muted / labels   | `#9aa3af`                   | `#8a8f98`                   |
-| Card surface     | `#ffffff`                   | `#1e1e20`                   |
-| Hairline border  | `#ececec` / `#e9e9e4`       | `#2c2c30`                   |
+| Token           | Light                        | Dark                 |
+| --------------- | ---------------------------- | -------------------- |
+| Page background | `#fbfbf9`                    | `#161618`            |
+| Heading / ink   | `#16233d` (navy)             | `#ebebec`            |
+| Accent (links)  | `#3a567d`                    | `#7b97aa`            |
+| Accent strong   | `#284b63` → `#3a6a8a` (bars) | same gradient, tuned |
+| Muted / labels  | `#9aa3af`                    | `#8a8f98`            |
+| Card surface    | `#ffffff`                    | `#1e1e20`            |
+| Hairline border | `#ececec` / `#e9e9e4`        | `#2c2c30`            |
 
 **Typography** (Google Fonts, already the font mechanism in `quartz.config.ts`):
 
@@ -171,7 +171,7 @@ files. Unit-tested.
 ```yaml
 # data/profile.yaml
 name: Juhyeon Park
-role: Undergraduate Researcher        # see open item 9.1
+role: Undergraduate Researcher # see open item 9.1
 affiliation:
   lab: { name: DS Lab, url: https://sundong.kim }
   pi: { name: Sundong Kim, url: https://sundong.kim }
@@ -181,9 +181,17 @@ bio: >
   self and motivation to shape how AI behaves and is built. Starting from a simple
   question — what makes us human? — I work to translate those traits into the design
   and implementation of intelligent agents.
-photo: /static/profile/profile.jpg     # optional; monogram fallback
-interests: [Human-like AI, Self & Motivation, Artificial Intelligence,
-            Deep Learning, Statistics, Reinforcement Learning, Neuroscience]
+photo: /static/profile/profile.jpg # optional; monogram fallback
+interests:
+  [
+    Human-like AI,
+    Self & Motivation,
+    Artificial Intelligence,
+    Deep Learning,
+    Statistics,
+    Reinforcement Learning,
+    Neuroscience,
+  ]
 contacts:
   - { kind: email, label: juhyeon-park@gm.gist.ac.kr, href: "mailto:juhyeon-park@gm.gist.ac.kr" }
   - { kind: email, label: Gmail, href: "mailto:irregular6612@gmail.com" }
@@ -194,7 +202,10 @@ contacts:
 
 ```yaml
 # data/news.yaml  (list, newest first)
-- { date: 2026, html: "Joined the [DS Lab](https://sundong.kim) at GIST as an undergraduate researcher." }
+- {
+    date: 2026,
+    html: "Joined the [DS Lab](https://sundong.kim) at GIST as an undergraduate researcher.",
+  }
 - { date: 2025, html: "Worked in the Language Cognition and Brain Lab (LCBL)." }
 ```
 
@@ -207,10 +218,10 @@ contacts:
 ```yaml
 # data/projects.yaml
 - { name: "Generated Face Rating: AI vs. Human", lab: LCBL, desc: "comparison study", url: "" }
-- { name: "KE Corpus",            lab: LCBL,  desc: "corpus construction", url: "" }
-- { name: "Phonetic Convergence", lab: LCBL,  desc: "speech / cognition",  url: "" }
-- { name: "LLM-Squid Game",       lab: DS Lab, desc: "LLM agent benchmark", url: "" }
-- { name: "AgentnessArena",       lab: DS Lab, desc: "agent evaluation",    url: "" }
+- { name: "KE Corpus", lab: LCBL, desc: "corpus construction", url: "" }
+- { name: "Phonetic Convergence", lab: LCBL, desc: "speech / cognition", url: "" }
+- { name: "LLM-Squid Game", lab: DS Lab, desc: "LLM agent benchmark", url: "" }
+- { name: "AgentnessArena", lab: DS Lab, desc: "agent evaluation", url: "" }
 ```
 
 ```yaml
@@ -220,12 +231,21 @@ contacts:
 
 ```yaml
 # data/cv.yaml
-pdf: ""                                 # optional /static/cv/...
+pdf: "" # optional /static/cv/...
 education:
   - { period: "20XX–present", degree: "B.S.", field: "...", org: "GIST" }
 experience:
-  - { period: "2026–present", role: "Undergraduate Researcher", org: "DS Lab, GIST", url: https://sundong.kim }
-  - { period: "2025–2026",    role: "Undergraduate Researcher", org: "Language Cognition and Brain Lab (LCBL)" }
+  - {
+      period: "2026–present",
+      role: "Undergraduate Researcher",
+      org: "DS Lab, GIST",
+      url: https://sundong.kim,
+    }
+  - {
+      period: "2025–2026",
+      role: "Undergraduate Researcher",
+      org: "Language Cognition and Brain Lab (LCBL)",
+    }
 ```
 
 `lab` values map to badge styles (`LCBL` → green, `DS Lab` → navy); unknown labs get
@@ -235,28 +255,28 @@ a neutral badge.
 
 **New**
 
-| Path | Purpose |
-| ---- | ------- |
-| `data/*.yaml` (7 files) | Portfolio content (profile, news, publications, projects, talks, awards, cv) |
-| `quartz/util/portfolio.ts` | Load + validate + type portfolio data |
-| `quartz/util/portfolio.test.ts` | Loader unit tests |
-| `quartz/components/TopNav.tsx` | Shared top navigation |
-| `quartz/components/pages/Portfolio.tsx` | Landing page body |
-| `quartz/components/pages/CV.tsx` | CV page body |
-| `quartz/plugins/emitters/academicLanding.tsx` | Emits `/` |
-| `quartz/plugins/emitters/cvPage.tsx` | Emits `/cv` |
-| `quartz/components/styles/portfolio.scss`, `topnav.scss`, `cv.scss` | Styles |
+| Path                                                                | Purpose                                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `data/*.yaml` (7 files)                                             | Portfolio content (profile, news, publications, projects, talks, awards, cv) |
+| `quartz/util/portfolio.ts`                                          | Load + validate + type portfolio data                                        |
+| `quartz/util/portfolio.test.ts`                                     | Loader unit tests                                                            |
+| `quartz/components/TopNav.tsx`                                      | Shared top navigation                                                        |
+| `quartz/components/pages/Portfolio.tsx`                             | Landing page body                                                            |
+| `quartz/components/pages/CV.tsx`                                    | CV page body                                                                 |
+| `quartz/plugins/emitters/academicLanding.tsx`                       | Emits `/`                                                                    |
+| `quartz/plugins/emitters/cvPage.tsx`                                | Emits `/cv`                                                                  |
+| `quartz/components/styles/portfolio.scss`, `topnav.scss`, `cv.scss` | Styles                                                                       |
 
 **Modified**
 
-| Path | Change |
-| ---- | ------ |
-| `quartz.config.ts` | Fonts + color palette; register `AcademicLanding`, `CVPage` emitters |
-| `quartz.layout.ts` | Add `landingLayout`; export TopNav usage |
-| `quartz/components/index.ts` | Export `TopNav`, `Portfolio`, `CV` |
-| `quartz/components/pages/PapersDashboard.tsx` + its SCSS | Restyle |
-| `quartz/plugins/emitters/papersDashboard.tsx` | Use `landingLayout` |
-| `content/index.md` | Mark `draft: true` (emitter owns `/`) |
+| Path                                                     | Change                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `quartz.config.ts`                                       | Fonts + color palette; register `AcademicLanding`, `CVPage` emitters |
+| `quartz.layout.ts`                                       | Add `landingLayout`; export TopNav usage                             |
+| `quartz/components/index.ts`                             | Export `TopNav`, `Portfolio`, `CV`                                   |
+| `quartz/components/pages/PapersDashboard.tsx` + its SCSS | Restyle                                                              |
+| `quartz/plugins/emitters/papersDashboard.tsx`            | Use `landingLayout`                                                  |
+| `content/index.md`                                       | Mark `draft: true` (emitter owns `/`)                                |
 
 ## 7. Styling approach
 

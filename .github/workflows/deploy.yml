@@ -42,6 +42,10 @@ jobs:
 
       - name: Install Dependencies
         run: npm ci
+      - name: Validate Wiki summary
+        run: |
+          CONTENT_REVISION="$(git -C content rev-parse HEAD)"
+          node scripts/wiki-summary-ci.mjs content/_generated/wiki-summary.json "$CONTENT_REVISION"
       - name: Build Quartz
         run: npx quartz build
 

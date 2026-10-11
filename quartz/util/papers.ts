@@ -1,5 +1,35 @@
+import {
+  auditPaperBody,
+  normalizeReadDepth,
+  type BodyFormat,
+  type PaperManagement,
+} from "./paperBody"
+
 export type QualityGrade = "A" | "B" | "C" | "D" | "Unknown"
 export type ReadingStatus = "Not Started" | "In progress" | "Done" | "Unknown"
+export const PAPER_PROFILES = [
+  "empirical",
+  "theoretical",
+  "survey",
+  "position",
+  "dataset-benchmark",
+  "general-article",
+] as const
+export const SOURCE_COVERAGE_VALUES = [
+  "fulltext",
+  "section-extract",
+  "abstract-only",
+  "unknown",
+] as const
+export const READING_DECISION_VALUES = ["read", "skim", "skip"] as const
+export const DECISION_CONFIDENCE_VALUES = ["high", "medium", "low"] as const
+export const QUALITY_STATUS_VALUES = ["inbox", "draft", "review", "ready", "archived"] as const
+export type LegacyValue = "legacy/unset"
+export type PaperProfile = (typeof PAPER_PROFILES)[number] | LegacyValue
+export type SourceCoverage = (typeof SOURCE_COVERAGE_VALUES)[number] | LegacyValue
+export type ReadingDecision = (typeof READING_DECISION_VALUES)[number] | LegacyValue
+export type DecisionConfidence = (typeof DECISION_CONFIDENCE_VALUES)[number] | LegacyValue
+export type QualityStatus = (typeof QUALITY_STATUS_VALUES)[number] | LegacyValue
 
 export interface PaperRecord {
   title: string
@@ -10,11 +40,20 @@ export interface PaperRecord {
   rawCategory: string
   topic: string
   status: ReadingStatus
+  readDepth: string
+  bodyFormat: BodyFormat
+  management: PaperManagement
+  bodyReasons: string[]
   reviewDate: string | null
   evidence: QualityGrade
   reproducibility: QualityGrade
   url: string | null
   arxivId: string | null
+  profile: PaperProfile
+  sourceCoverage: SourceCoverage
+  readingDecision: ReadingDecision
+  decisionConfidence: DecisionConfidence
+  qualityStatus: QualityStatus
 }
 
 export interface CountBucket {
@@ -74,6 +113,14 @@ function firstValue(raw: unknown): string {
   return raw == null ? "" : String(raw)
 }
 
+function normalizePrereadValue<T extends string>(
+  raw: unknown,
+  allowed: readonly T[],
+): T | LegacyValue {
+  const value = firstValue(raw).trim().toLowerCase()
+  return allowed.includes(value as T) ? (value as T) : "legacy/unset"
+}
+
 export function normalizeStatus(raw: unknown): ReadingStatus {
   const v = firstValue(raw).toLowerCase()
   if (v.includes("progress")) return "In progress"
@@ -105,14 +152,22 @@ function slugTitle(slug: string): string {
 export function extractPaperRecord(
   frontmatter: Record<string, unknown>,
   slug: string,
+  body = "",
 ): PaperRecord {
   const fm = frontmatter ?? {}
+  const audit = auditPaperBody(body)
+  const signals = { ...fm, ...audit.meta }
   const rawCategory = firstValue(fm["Category"])
   const title = firstValue(fm["title"]) || slugTitle(slug)
   const author = firstValue(fm["Author"]) || "—"
   const topic = firstValue(fm["Topic"]) || "—"
   const url = firstValue(fm["URL"]) || null
-  const arxivId = firstValue(fm["arXiv-ID"]) || null
+  const arxivId =
+    url?.match(
+      /^https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?(?:[?#].*)?$/i,
+    )?.[1] ||
+    firstValue(fm["arXiv-ID"]) ||
+    null
   const reviewDateRaw = firstValue(fm["Review-Date"])
   const reviewDate = /^\d{4}-\d{2}-\d{2}$/.test(reviewDateRaw) ? reviewDateRaw : null
 
@@ -125,11 +180,23 @@ export function extractPaperRecord(
     rawCategory: rawCategory || "—",
     topic,
     status: normalizeStatus(fm["Reading-Status"]),
+    readDepth: normalizeReadDepth(fm["Read-Depth"]),
+    bodyFormat: audit.format,
+    management: audit.management,
+    bodyReasons: audit.reasons,
     reviewDate,
     evidence: normalizeGrade(fm["Evidence-Quality"]),
     reproducibility: normalizeGrade(fm["Reproducibility"]),
     url,
     arxivId,
+    profile: normalizePrereadValue(signals["profile"], PAPER_PROFILES),
+    sourceCoverage: normalizePrereadValue(signals["source-coverage"], SOURCE_COVERAGE_VALUES),
+    readingDecision: normalizePrereadValue(signals["reading-decision"], READING_DECISION_VALUES),
+    decisionConfidence: normalizePrereadValue(
+      signals["decision-confidence"],
+      DECISION_CONFIDENCE_VALUES,
+    ),
+    qualityStatus: normalizePrereadValue(signals["quality-status"], QUALITY_STATUS_VALUES),
   }
 }
 
@@ -140,6 +207,37 @@ function countBy(records: PaperRecord[], key: (r: PaperRecord) => string): Map<s
     m.set(k, (m.get(k) ?? 0) + 1)
   }
   return m
+}
+
+function presentValues<T extends string>(
+  records: PaperRecord[],
+  select: (record: PaperRecord) => T | LegacyValue,
+  order: readonly T[],
+): (T | LegacyValue)[] {
+  const present = new Set(records.map(select))
+  return [...order, "legacy/unset" as const].filter((value) => present.has(value))
+}
+
+export function collectPrereadFilterValues(records: PaperRecord[]) {
+  return {
+    profile: presentValues(records, (record) => record.profile, PAPER_PROFILES),
+    sourceCoverage: presentValues(
+      records,
+      (record) => record.sourceCoverage,
+      SOURCE_COVERAGE_VALUES,
+    ),
+    readingDecision: presentValues(
+      records,
+      (record) => record.readingDecision,
+      READING_DECISION_VALUES,
+    ),
+    decisionConfidence: presentValues(
+      records,
+      (record) => record.decisionConfidence,
+      DECISION_CONFIDENCE_VALUES,
+    ),
+    qualityStatus: presentValues(records, (record) => record.qualityStatus, QUALITY_STATUS_VALUES),
+  }
 }
 
 export function aggregate(records: PaperRecord[]): PaperAggregate {
