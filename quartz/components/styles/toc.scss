@@ -1,66 +1,57 @@
 @use "../../styles/variables.scss" as *;
 
+// Mockup `.rail ol`: hairline list, the active section gets an --accent bar.
 .toc {
   display: flex;
   flex-direction: column;
-  overflow-y: hidden;
-  min-height: 1.4rem;
-  flex: 0 0.5 auto;
-  &:has(button.toc-header.collapsed) {
-    flex: 0 1 1.4rem;
+  min-height: 0;
+  font-size: 0.86rem;
+
+  & > .toc-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mute);
+    margin-bottom: 0.45rem;
   }
 }
 
-button.toc-header {
-  background-color: transparent;
-  border: none;
-  text-align: left;
-  cursor: pointer;
+ol.toc-content {
+  list-style: none;
+  margin: 0;
   padding: 0;
-  color: var(--dark);
-  display: flex;
-  align-items: center;
+  border-left: 1px solid var(--line);
 
-  & h3 {
-    font-size: 1rem;
-    display: inline-block;
+  & > li {
     margin: 0;
-  }
+    line-height: 1.45;
 
-  & .fold {
-    margin-left: 0.5rem;
-    transition: transform 0.3s ease;
-    opacity: 0.8;
-  }
+    & > a {
+      display: block;
+      padding: 0.22rem 0 0.22rem 0.8rem;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
+      color: var(--mute);
+      font-weight: 400;
+      text-decoration: none;
+      background: none;
+      border-radius: 0;
+      transition: color 0.15s ease;
 
-  &.collapsed .fold {
-    transform: rotateZ(-90deg);
-  }
-}
+      &:hover {
+        color: var(--pen);
+      }
 
-ul.toc-content.overflow {
-  list-style: none;
-  position: relative;
-  margin: 0.5rem 0;
-  padding: 0;
-  max-height: calc(100% - 2rem);
-  overscroll-behavior: contain;
-  list-style: none;
-
-  & > li > a {
-    color: var(--dark);
-    opacity: 0.35;
-    transition:
-      0.5s ease opacity,
-      0.3s ease color;
-    &.in-view {
-      opacity: 0.75;
+      &.on {
+        color: var(--ink);
+        font-weight: 600;
+        border-left-color: var(--accent);
+      }
     }
   }
 
-  @for $i from 0 through 6 {
-    & .depth-#{$i} {
-      padding-left: calc(1rem * #{$i});
+  @for $i from 1 through 6 {
+    & > li.depth-#{$i} > a {
+      padding-left: calc(0.8rem + 0.8rem * #{$i});
     }
   }
 }

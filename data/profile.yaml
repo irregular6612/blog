@@ -31,6 +31,12 @@ about:
     향해 계속 나아갑니다. 저는 자기 자신에 대한 인지, 동기, 그리고 무언가를 원하는 마음 같은 지극히
     인간적인 습성을 연구하고 싶습니다. 그리고 AI에서 이러한 것들을 평가하고, 그것들을 이식하는
     방법을 연구하고 싶습니다.
+question:
+  en: "What makes us human?"
+  ko: "무엇이 우리를 사람으로 만드는가?"
+questionMark:
+  en: human
+  ko: 사람으로
 photo: static/profile/profile.jpg
 interests:
   - Human-like AI

@@ -14,19 +14,19 @@ export const sharedPageComponents: SharedLayout = {
 }
 
 // components for pages that display a single page (e.g. a single note)
+// Note layout (mockup #pg-note): TopNav, then a main column (crumbs line, title, NoteMeta card)
+// and a right rail (search, TOC, connections, backlinks). NoteCrumbs carries the `.note-root`
+// marker that quartz/styles/note.scss uses to swap the Quartz grid for the note frame.
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
-    Component.ConditionalRender({
-      component: Component.Breadcrumbs(),
-      condition: (page) => page.fileData.slug !== "index",
+    Component.TopNav(),
+    Component.NoteCrumbs({
+      breadcrumbs: Component.Breadcrumbs({ showCurrentPage: false }),
+      meta: Component.ContentMeta(),
     }),
-    Component.ArticleTitle(),
+    Component.ArticleTitle({ promoteBodyHeading: true }),
     Component.ConditionalRender({
-      component: Component.ContentMeta(),
-      condition: (page) => page.fileData.slug !== "index",
-    }),
-    Component.ConditionalRender({
-      component: Component.TagList(),
+      component: Component.NoteMeta(),
       condition: (page) => page.fileData.slug !== "index",
     }),
   ],
@@ -41,40 +41,20 @@ export const defaultContentPageLayout: PageLayout = {
       condition: (page) => page.fileData.slug === "index",
     }),
     Component.ConditionalRender({
+      component: Component.TagList(),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
+    Component.ConditionalRender({
       component: Component.SocialShare(),
       condition: (page) => page.fileData.slug !== "index",
     }),
   ],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-        { Component: Component.ReaderMode() },
-      ],
-    }),
-    Component.Explorer({
-      mapFn: (node) => {
-        // Show .base and .canvas files with their extensions
-        if (node.data?.filePath?.endsWith(".base")) {
-          node.displayName = node.displayName + ".base"
-        } else if (node.data?.filePath?.endsWith(".canvas")) {
-          node.displayName = node.displayName + ".canvas"
-        }
-        return node
-      },
-    }),
-  ],
+  left: [],
   right: [
-    Component.Graph(),
-    Component.DesktopOnly(Component.TableOfContents()),
+    Component.Search(),
+    Component.TableOfContents({ hideTitleHeading: true }),
     Component.ConditionalRender({
-      component: Component.Properties(),
+      component: Component.NoteLinks(),
       condition: (page) => page.fileData.slug !== "index",
     }),
     Component.Backlinks(),

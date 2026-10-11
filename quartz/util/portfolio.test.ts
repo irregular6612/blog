@@ -9,6 +9,9 @@ import {
   labBadgeClass,
   projectsByYear,
   localizedPair,
+  splitSentences,
+  markPhrase,
+  ledeLines,
 } from "./portfolio"
 import type { Publication, Project } from "./portfolio"
 
@@ -120,5 +123,76 @@ describe("localizedPair", () => {
       en: "Researcher",
       ko: "연구생",
     })
+  })
+})
+
+describe("splitSentences", () => {
+  test("splits at sentence ends and keeps the punctuation", () => {
+    assert.deepEqual(splitSentences("I want to build AI. So I keep asking! Why?"), [
+      "I want to build AI.",
+      "So I keep asking!",
+      "Why?",
+    ])
+  })
+  test("splits Korean sentences and trims folded whitespace", () => {
+    assert.deepEqual(splitSentences("  저는 AI를 만들고 싶습니다.\n그래서 고민합니다.  "), [
+      "저는 AI를 만들고 싶습니다.",
+      "그래서 고민합니다.",
+    ])
+  })
+  test("keeps a closing quote with its sentence", () => {
+    assert.deepEqual(splitSentences('He asked "why?" Then left.'), [
+      'He asked "why?"',
+      "Then left.",
+    ])
+  })
+  test("does not split on punctuation without trailing whitespace", () => {
+    assert.deepEqual(splitSentences("Version 4.2 is out"), ["Version 4.2 is out"])
+  })
+  test("drops empty input", () => {
+    assert.deepEqual(splitSentences("   "), [])
+  })
+})
+
+describe("markPhrase", () => {
+  test("splits around the first occurrence", () => {
+    assert.deepEqual(markPhrase("무엇이 우리를 사람으로 만드는가?", "사람으로"), {
+      before: "무엇이 우리를 ",
+      mark: "사람으로",
+      after: " 만드는가?",
+    })
+  })
+  test("works at the end of the text", () => {
+    assert.deepEqual(markPhrase("Jini Tae, Juhyeon Park", "Juhyeon Park"), {
+      before: "Jini Tae, ",
+      mark: "Juhyeon Park",
+      after: "",
+    })
+  })
+  test("returns null when the phrase is missing or empty", () => {
+    assert.equal(markPhrase("What makes us human?", "robot"), null)
+    assert.equal(markPhrase("What makes us human?", ""), null)
+  })
+})
+
+describe("ledeLines", () => {
+  test("drops the quoted question and splits the rest into lines", () => {
+    const bio =
+      'I want to build human-like AI. So I keep pondering one question: "What makes us\nhuman?"\n'
+    assert.deepEqual(ledeLines(bio, "What makes us human?"), [
+      "I want to build human-like AI.",
+      "So I keep pondering one question:",
+    ])
+  })
+  test("drops a question that stands as its own sentence", () => {
+    const bio =
+      '저는 AI를 만들고 싶습니다. 그래서 계속 고민합니다. "무엇이 우리를\n사람으로 만드는가?"'
+    assert.deepEqual(ledeLines(bio, "무엇이 우리를 사람으로 만드는가?"), [
+      "저는 AI를 만들고 싶습니다.",
+      "그래서 계속 고민합니다.",
+    ])
+  })
+  test("without a question it only splits", () => {
+    assert.deepEqual(ledeLines("One. Two."), ["One.", "Two."])
   })
 })

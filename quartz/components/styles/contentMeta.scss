@@ -1,6 +1,6 @@
 .content-meta {
   margin-top: 0;
-  color: var(--darkgray);
+  color: var(--mute);
 
   &[show-comma="true"] {
     > *:not(:last-child) {
@@ -9,6 +9,23 @@
       &::after {
         content: ",";
       }
+    }
+  }
+}
+
+// On note pages the date and reading time sit small at the right end of the crumbs line.
+.note-crumbs .content-meta {
+  margin: 0 0 0 auto;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  &[show-comma="true"] > *:not(:last-child) {
+    margin-right: 0.35rem;
+
+    &::after {
+      content: " ·";
     }
   }
 }

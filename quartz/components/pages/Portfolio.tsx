@@ -1,8 +1,16 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative, pathToRoot, joinSegments, FullSlug } from "../../util/path"
-import { publishedProjects, localizedPair } from "../../util/portfolio"
-import { ProjectCard } from "./Projects"
+import {
+  publishedProjects,
+  localizedPair,
+  labBadgeClass,
+  ledeLines,
+  markPhrase,
+} from "../../util/portfolio"
+import type { Project } from "../../util/portfolio"
 import { T } from "../LangText"
+import { Fragment } from "preact"
+import type { JSX } from "preact"
 
 function monogram(name: string): string {
   return name
@@ -14,7 +22,7 @@ function monogram(name: string): string {
     .toUpperCase()
 }
 
-// Inline SVG icon per contact kind (16×16, inherits color via currentColor).
+// Inline SVG icon per contact kind (15px, inherits color via currentColor).
 function ContactIcon({ kind }: { kind: string }) {
   switch (kind) {
     case "email":
@@ -71,6 +79,114 @@ function ContactIcon({ kind }: { kind: string }) {
   }
 }
 
+// Root-relative static paths (e.g. "static/papers/x.pdf") are resolved against
+// the page so they survive the GitHub Pages "/blog" baseUrl; absolute URLs pass
+// through untouched.
+function resolveAsset(slug: FullSlug, v: string): string {
+  return /^https?:\/\//.test(v) ? v : joinSegments(pathToRoot(slug), v)
+}
+
+// Text with the first occurrence of `mark` wrapped in `wrap` (or plain text
+// when the phrase is absent).
+function Marked({
+  text,
+  mark,
+  wrap,
+}: {
+  text: string
+  mark?: string
+  wrap: (s: string) => JSX.Element
+}) {
+  const m = mark ? markPhrase(text, mark) : null
+  if (!m) return <>{text}</>
+  return (
+    <>
+      {m.before}
+      {wrap(m.mark)}
+      {m.after}
+    </>
+  )
+}
+
+function Lines({ lines }: { lines: string[] }) {
+  return (
+    <>
+      {lines.map((l, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          {l}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+function Pub({ pr, slug, me }: { pr: Project; slug: FullSlug; me: string }) {
+  const summary = pr.summary ? localizedPair(pr.summary) : undefined
+  const hasBoth = Boolean(pr.abstractKo && pr.abstractEn)
+  return (
+    <div class="pub">
+      <span class="y">{pr.year ?? ""}</span>
+      <div>
+        <div class="t">
+          {pr.name}
+          <span class={`lab ${labBadgeClass(pr.lab)}`}>{pr.lab}</span>
+        </div>
+        {pr.authors && (
+          <div class="au">
+            <Marked text={pr.authors} mark={me} wrap={(s) => <b>{s}</b>} />
+          </div>
+        )}
+        {pr.venue && <div class="ve">{pr.venue}</div>}
+        {summary ? (
+          <div class="ve">
+            <T {...summary} />
+          </div>
+        ) : (
+          pr.desc && <div class="ve">{pr.desc}</div>
+        )}
+        <div class="acts">
+          {(pr.abstractKo || pr.abstractEn) && (
+            <details class="abs">
+              <summary class="chip">
+                <T en="Abstract" ko="초록" />
+              </summary>
+              <div class="abs-body">
+                {pr.abstractEn && <p class={hasBoth ? "i18n-en" : undefined}>{pr.abstractEn}</p>}
+                {pr.abstractKo && <p class={hasBoth ? "i18n-ko" : undefined}>{pr.abstractKo}</p>}
+              </div>
+            </details>
+          )}
+          {pr.link && (
+            <a
+              class="chip"
+              href={resolveAsset(slug, pr.link)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <T en="Project page" ko="프로젝트 페이지" />
+            </a>
+          )}
+          {pr.pdf ? (
+            <a
+              class="chip"
+              href={resolveAsset(slug, pr.pdf)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PDF
+            </a>
+          ) : (
+            <span class="chip dis" aria-disabled="true">
+              <T en="PDF soon" ko="PDF 준비 중" />
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const data = fileData.portfolioData
   if (!data) return <p>No portfolio data.</p>
@@ -78,13 +194,7 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const slug = fileData.slug!
   const aff = profile.affiliation
   const pubs = publishedProjects(data.projects)
-  const papersHref = resolveRelative(slug, "papers" as FullSlug)
   const publicationsHref = resolveRelative(slug, "publications" as FullSlug)
-  const talksHref = resolveRelative(slug, "talks" as FullSlug)
-  const awardsHref = resolveRelative(slug, "awards" as FullSlug)
-  // Trailing slash: "AI" is a folder index. Without it, relative links on the
-  // destination (e.g. PageTitle's "..") resolve against the user root and 404.
-  const wikiHref = resolveRelative(slug, "AI" as FullSlug) + "/"
   // The photo lives in quartz/static (served at <root>/static/...). Resolve it
   // against the page root so it survives the GitHub Pages "/blog" baseUrl; pass
   // absolute URLs through untouched.
@@ -93,235 +203,237 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
       ? joinSegments(pathToRoot(slug), profile.photo)
       : profile.photo
 
+  const bio = localizedPair(profile.bio)
+  const question = profile.question ? localizedPair(profile.question) : undefined
+  const qMark = profile.questionMark ? localizedPair(profile.questionMark) : undefined
+  const lede = {
+    en: ledeLines(bio.en, question?.en),
+    ko: ledeLines(bio.ko, question?.ko),
+  }
+  const underline = (s: string) => <span class="u">{s}</span>
+  const link = (x: { name: string; url?: string }) =>
+    x.url ? <a href={x.url}>{x.name}</a> : <>{x.name}</>
+
   return (
     <div class="portfolio-root">
-      <section class="pf-hero">
-        {photoSrc ? (
-          <img class="pf-photo" src={photoSrc} alt={profile.name} />
-        ) : (
-          <div class="pf-photo pf-monogram">{monogram(profile.name)}</div>
-        )}
-        <div class="pf-hero-main">
-          <h1 class="pf-name">{profile.name}</h1>
-          <p class="pf-role">
+      <div class="home">
+        <aside class="me">
+          {photoSrc ? (
+            <img src={photoSrc} alt={profile.name} />
+          ) : (
+            <div class="ph" aria-hidden="true">
+              {monogram(profile.name)}
+            </div>
+          )}
+          <h1>{profile.name}</h1>
+          <p class="role">
             <T {...localizedPair(profile.role)} />
           </p>
-          <p class="pf-affil">
-            {aff.lab && (aff.lab.url ? <a href={aff.lab.url}>{aff.lab.name}</a> : aff.lab.name)}
+          <p class="aff">
+            {aff.lab && link(aff.lab)}
+            {aff.lab && aff.institution && ", "}
+            {aff.institution && link(aff.institution)}
             {aff.pi && (
-              <> (PI: {aff.pi.url ? <a href={aff.pi.url}>{aff.pi.name}</a> : aff.pi.name})</>
-            )}
-            {aff.institution && (
               <>
-                {" · "}
-                {aff.institution.url ? (
-                  <a href={aff.institution.url}>{aff.institution.name}</a>
-                ) : (
-                  aff.institution.name
-                )}
-                {aff.institution.country ? `, ${aff.institution.country}` : ""}
+                {(aff.lab || aff.institution) && <br />}
+                PI {link(aff.pi)}
               </>
             )}
           </p>
-          <p class="pf-bio">
-            <T {...localizedPair(profile.bio)} />
+          {profile.contacts.length > 0 && (
+            <ul class="contacts">
+              {profile.contacts.map((c) => (
+                <li key={c.label}>
+                  {c.soon || !c.href ? (
+                    <span class="soon">
+                      <ContactIcon kind={c.kind} />
+                      <span>
+                        {c.label}, <T en="soon" ko="준비 중" />
+                      </span>
+                    </span>
+                  ) : (
+                    <a
+                      href={c.href}
+                      target={c.href.startsWith("http") ? "_blank" : undefined}
+                      rel="noopener noreferrer"
+                    >
+                      <ContactIcon kind={c.kind} />
+                      {c.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+
+        <main>
+          <p class="lede">
+            <span class="i18n-en">
+              <Lines lines={lede.en} />
+            </span>
+            <span class="i18n-ko">
+              <Lines lines={lede.ko} />
+            </span>
           </p>
+          {question && (
+            <h2 class="statement">
+              <span class="i18n-en">
+                <Marked text={question.en} mark={qMark?.en} wrap={underline} />
+              </span>
+              <span class="i18n-ko">
+                <Marked text={question.ko} mark={qMark?.ko} wrap={underline} />
+              </span>
+            </h2>
+          )}
           {profile.about && (
-            <p class="pf-bio-about">
+            <p class="about">
               <T {...localizedPair(profile.about)} />
             </p>
           )}
-        </div>
-        {profile.contacts.length > 0 && (
-          <aside class="pf-contactcard">
-            <h2 class="pf-label">
-              <T en="Contact" ko="연락처" />
-            </h2>
-            <div class="pf-contactlist">
-              {profile.contacts.map((c) =>
-                c.soon || !c.href ? (
-                  <span class="pf-contactrow pf-soon" key={c.label}>
-                    <ContactIcon kind={c.kind} />
-                    <span>
-                      {c.label} — <T en="soon" ko="준비 중" />
-                    </span>
-                  </span>
-                ) : (
-                  <a
-                    class="pf-contactrow"
-                    key={c.label}
-                    href={c.href}
-                    target={c.href.startsWith("http") ? "_blank" : undefined}
-                    rel="noopener noreferrer"
-                  >
-                    <ContactIcon kind={c.kind} />
-                    <span>{c.label}</span>
-                  </a>
-                ),
-              )}
+          {profile.interests.length > 0 && (
+            <div class="interests">
+              {profile.interests.map((i) => (
+                <span class="chip" key={i}>
+                  {i}
+                </span>
+              ))}
             </div>
-          </aside>
-        )}
-      </section>
-
-      <section class="pf-section">
-        <h2 class="pf-label">
-          <T en="Research Interests" ko="연구 관심사" />
-        </h2>
-        <div class="pf-chips">
-          {profile.interests.map((i) => (
-            <span class="pf-chip" key={i}>
-              {i}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {news.length > 0 && (
-        <section class="pf-section">
-          <h2 class="pf-label">
-            <T en="News" ko="소식" />
-          </h2>
-          <div class="pf-news">
-            {news.map((n, idx) => {
-              const html = localizedPair(n.html)
-              return (
-                <div class="pf-news-row" key={idx}>
-                  <span class="pf-news-date">{n.date}</span>
-                  <span class="pf-news-text">
-                    <span class="i18n-en" dangerouslySetInnerHTML={{ __html: html.en }} />
-                    <span class="i18n-ko" dangerouslySetInnerHTML={{ __html: html.ko }} />
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      <section id="publications" class="pf-section">
-        <div class="pf-label-row">
-          <h2 class="pf-label">
-            <T en="Selected Publications" ko="주요 논문" />
-          </h2>
-          {pubs.length > 0 && (
-            <a class="pf-seeall" href={publicationsHref}>
-              <T en="All publications →" ko="전체 논문 →" />
-            </a>
           )}
-        </div>
-        {pubs.length > 0 ? (
-          <div class="pf-projects">
-            {pubs.map((pr, idx) => (
-              <ProjectCard pr={pr} slug={slug} key={idx} />
-            ))}
-          </div>
-        ) : (
-          <p class="pf-empty">
-            <T en="Publications will appear here soon." ko="논문이 곧 여기에 올라옵니다." />
-          </p>
-        )}
-      </section>
 
-      <section class="pf-section">
-        <h2 class="pf-label">
-          <T en="Explore" ko="둘러보기" />
-        </h2>
-        <div class="pf-explore">
-          <a class="pf-card" href={publicationsHref}>
-            <h3>
-              📄 <T en="Publications →" ko="논문 →" />
-            </h3>
-            <p>
-              <T
-                en="The full list of publications, including consortium and workshop papers."
-                ko="컨소시엄·워크숍 논문을 포함한 전체 논문 목록입니다."
-              />
-            </p>
-          </a>
-          <a class="pf-card" href={talksHref}>
-            <h3>
-              🎤 <T en="Talks →" ko="발표 →" />
-            </h3>
-            <p>
-              <T
-                en="Invited talks, conference presentations, and seminar slides."
-                ko="초청 강연, 학회 발표, 세미나 슬라이드입니다."
-              />
-            </p>
-          </a>
-          <a class="pf-card" href={awardsHref}>
-            <h3>
-              🏆 <T en="Awards →" ko="수상 →" />
-            </h3>
-            <p>
-              <T
-                en="Honors, scholarships, and competition results."
-                ko="수상, 장학금, 대회 결과입니다."
-              />
-            </p>
-          </a>
-          <a class="pf-card" href={papersHref}>
-            <h3>
-              📚 <T en="Paper Dashboard →" ko="논문 대시보드 →" />
-            </h3>
-            <p>
-              <T
-                en="An interactive dashboard of paper reviews — searchable and filterable."
-                ko="검색과 필터가 가능한 인터랙티브 논문 리뷰 대시보드입니다."
-              />
-            </p>
-          </a>
-          <a class="pf-card" href={wikiHref}>
-            <h3>
-              🧠 <T en="Knowledge Wiki →" ko="지식 위키 →" />
-            </h3>
-            <p>
-              <T
-                en="My digital garden of linked notes, maintained as an LLM-curated wiki."
-                ko="LLM이 큐레이션하는 위키로 관리하는, 서로 연결된 노트들의 디지털 가든입니다."
-              />
-            </p>
-          </a>
-        </div>
-      </section>
+          {news.length > 0 && (
+            <section class="hsec">
+              <h2>
+                <T en="News" ko="소식" />
+              </h2>
+              <div class="news">
+                {news.map((n, idx) => {
+                  const html = localizedPair(n.html)
+                  return (
+                    <Fragment key={idx}>
+                      <span class="y">{n.date}</span>
+                      <span>
+                        <span class="i18n-en" dangerouslySetInnerHTML={{ __html: html.en }} />
+                        <span class="i18n-ko" dangerouslySetInnerHTML={{ __html: html.ko }} />
+                      </span>
+                    </Fragment>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          <section id="publications" class="hsec">
+            <div class="head">
+              <h2>
+                <T en="Selected publications" ko="주요 논문" />
+              </h2>
+              <a class="lnk" href={publicationsHref}>
+                <T en="All publications" ko="전체 논문 보기" />
+              </a>
+            </div>
+            {pubs.length > 0 ? (
+              pubs.map((pr, idx) => <Pub pr={pr} slug={slug} me={profile.name} key={idx} />)
+            ) : (
+              <p class="empty">
+                <T en="Publications will appear here soon." ko="논문이 곧 여기에 올라옵니다." />
+              </p>
+            )}
+          </section>
+        </main>
+      </div>
+      <div class="foot">
+        <T
+          en={`${profile.name}, GIST. Notes on this site are written in Obsidian and published with Quartz.`}
+          ko={`${profile.name}, GIST. 이 사이트의 노트는 Obsidian에서 쓰고 Quartz로 게시합니다.`}
+        />
+      </div>
     </div>
   )
 }
 
-Portfolio.css = `
-.portfolio-root { display: flex; flex-direction: column; }
+const homeCss = `
+.portfolio-root { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 1.5rem; }
+.portfolio-root .home { display: grid; grid-template-columns: 17rem 1fr; gap: 4rem; padding-block: 3rem 2rem; align-items: start; }
+.portfolio-root .home > main { min-width: 0; }
+.portfolio-root .me { position: sticky; top: calc(64px + 2rem + env(safe-area-inset-top, 0px)); }
+.portfolio-root .me img { width: 100%; max-width: 17rem; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: var(--r); display: block; margin: 0; }
+.portfolio-root .me .ph { width: 100%; max-width: 17rem; aspect-ratio: 4 / 5; border-radius: var(--r); background: var(--ink); color: var(--bg); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 3.4rem; }
+.portfolio-root .me h1 { font-size: 1.75rem; margin: 1.1rem 0 0; }
+.portfolio-root .me .role { font-weight: 600; color: var(--ink); margin: 0.3rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+.portfolio-root .me .aff { font-size: 0.88rem; color: var(--mute); margin: 0.15rem 0 1rem; line-height: 1.6; }
+.portfolio-root .me .aff a { color: var(--mute); font-weight: 400; text-decoration: none; border-bottom: 1px solid var(--line); }
+.portfolio-root .me .aff a:hover { color: var(--pen); }
+.portfolio-root .contacts { list-style: none; margin: 0; padding: 0.9rem 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.45rem; }
+.portfolio-root .contacts li { margin: 0; line-height: 1.5; }
+.portfolio-root .contacts a, .portfolio-root .contacts .soon { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; font-weight: 400; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+.portfolio-root .contacts a:hover { color: var(--pen); }
+.portfolio-root .contacts svg { width: 15px; height: 15px; color: var(--mute); flex: 0 0 auto; }
+.portfolio-root .contacts .soon { color: var(--mute); }
+.portfolio-root .lede { font-size: 1.15rem; line-height: 1.6; color: var(--fg); margin: 0.2rem 0 0.7rem; }
+.portfolio-root .statement { font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.25; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 1.4rem; font-family: var(--kr); white-space: nowrap; }
+.portfolio-root .statement .u { background: linear-gradient(transparent 70%, var(--accent) 70%, var(--accent) 94%, transparent 94%); }
+.portfolio-root .about { font-size: 1.05rem; line-height: 1.75; max-width: 60ch; margin: 0 0 1.2rem; }
+.portfolio-root .interests { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 2.6rem; }
+.portfolio-root .hsec { padding-top: 1.8rem; margin-top: 1.8rem; border-top: 1px solid var(--line); }
+.portfolio-root .hsec h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+.portfolio-root .hsec .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.portfolio-root .hsec .head h2 { margin: 0; }
+.portfolio-root .hsec .head .lnk { white-space: nowrap; }
+.portfolio-root .news { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; font-size: 0.98rem; line-height: 1.6; }
+.portfolio-root .news .y, .portfolio-root .pub .y { font-family: var(--display); font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.portfolio-root .pub { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; padding: 1rem 0; border-top: 1px solid var(--line2); }
+.portfolio-root .hsec .head + .pub { border-top: 0; padding-top: 0; }
+.portfolio-root .pub .y { padding-top: 0.15rem; }
+.portfolio-root .pub .t { font-weight: 600; color: var(--ink); font-size: 1.05rem; line-height: 1.4; }
+.portfolio-root .pub .au { font-size: 0.9rem; color: var(--fg); margin-top: 0.15rem; }
+.portfolio-root .pub .au b { font-weight: 600; color: var(--ink); }
+.portfolio-root .pub .ve { font-size: 0.86rem; color: var(--mute); margin-top: 0.1rem; }
+.portfolio-root .pub .acts { display: flex; gap: 0.45rem; margin-top: 0.6rem; flex-wrap: wrap; align-items: flex-start; }
+.portfolio-root .pub .acts .chip { cursor: pointer; text-decoration: none; }
+.portfolio-root .pub .acts a.chip:hover { color: var(--pen); border-color: var(--pen); }
+.portfolio-root .pub .acts .chip.dis { color: var(--mute); border-style: dashed; cursor: default; }
+.portfolio-root .pub .abs { flex: 0 0 auto; }
+.portfolio-root .pub .abs[open] { flex: 1 1 100%; }
+.portfolio-root .pub .abs > summary { list-style: none; width: fit-content; }
+.portfolio-root .pub .abs > summary::-webkit-details-marker { display: none; }
+.portfolio-root .pub .abs > summary::marker { content: ""; }
+.portfolio-root .pub .abs[open] > summary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.portfolio-root .pub .abs-body p { margin: 0.6rem 0 0; font-size: 0.92rem; line-height: 1.65; max-width: 68ch; }
+.portfolio-root .lab { font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--tint); color: var(--ink); margin-left: 0.4rem; vertical-align: 0.1em; white-space: nowrap; }
+.portfolio-root .empty { font-size: 0.95rem; color: var(--mute); margin: 0; }
+.portfolio-root .foot { padding-block: 1.4rem 4.5rem; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--mute); margin-top: 3rem; }
+@media (max-width: 960px) {
+  .portfolio-root .home { grid-template-columns: 1fr; gap: 2rem; }
+  .portfolio-root .me { position: static; display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.4rem; align-items: start; }
+  .portfolio-root .me img, .portfolio-root .me .ph { grid-row: span 4; }
+  .portfolio-root .me .ph { font-size: 2.4rem; }
+  .portfolio-root .contacts { grid-column: 2; }
+}
+@media (max-width: 560px) {
+  .portfolio-root { padding-inline: 1rem; }
+  .portfolio-root .statement { white-space: normal; }
+  .portfolio-root .me { grid-template-columns: 1fr; }
+  .portfolio-root .me img, .portfolio-root .me .ph { max-width: 10rem; grid-row: auto; }
+  .portfolio-root .contacts { grid-column: auto; }
+  .portfolio-root .news, .portfolio-root .pub { grid-template-columns: 3.2rem 1fr; }
+}
+`
+
+// Shared .pf-* rules still used by the other portfolio pages (CV, Projects,
+// Publications, Talks, Awards). Component CSS is bundled globally, so they
+// live here alongside the landing rules.
+const sharedPfCss = `
 .pf-hero { display: flex; gap: 1.8rem; align-items: flex-start; margin: 1rem 0 0.5rem; }
-.pf-photo { width: 168px; height: 168px; border-radius: 16px; flex: 0 0 auto; object-fit: cover; object-position: 50% 12%; align-self: stretch; min-height: 168px; }
-.pf-monogram { background: var(--dark); color: var(--light); display: flex; align-items: center; justify-content: center; font-family: var(--headerFont); font-size: 3.4rem; }
+.pf-hero-main { flex: 1; min-width: 0; }
 .pf-name { font-family: var(--headerFont); font-weight: 500; font-size: 2.4rem; color: var(--dark); margin: 0 0 0.2rem; }
 .pf-role { font-size: 1.1rem; color: var(--secondary); font-weight: 600; margin: 0 0 0.15rem; }
-.pf-affil { font-size: 0.98rem; color: var(--gray); margin: 0 0 0.7rem; }
-.pf-bio { font-size: 1.08rem; line-height: 1.6; margin: 0.3rem 0 0; }
-.pf-bio-about { font-size: 1.02rem; line-height: 1.65; margin: 0.7rem 0 0; color: var(--darkgray); }
-.pf-hero-main { flex: 1; min-width: 0; }
-.pf-contactcard { flex: 0 0 auto; min-width: 12rem; max-width: 16rem; align-self: stretch; border-left: 1px solid var(--lightgray); padding-left: 1.5rem; }
-.pf-contactlist { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.7rem; }
-.pf-contactrow { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--secondary); text-decoration: none; }
-.pf-contactrow svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--gray); }
-.pf-contactrow:hover { color: var(--dark); }
-.pf-contactrow:hover svg { color: var(--secondary); }
-.pf-soon { color: var(--gray); }
-.pf-soon svg { opacity: 0.7; }
 .pf-section { padding-top: 1.3rem; margin-top: 1.3rem; border-top: 1px solid var(--lightgray); }
 .pf-label { font-family: var(--bodyFont); font-size: 0.76rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gray); font-weight: 600; margin: 0 0 0.7rem; }
-.pf-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.pf-chip { font-size: 0.92rem; padding: 0.32rem 0.8rem; border-radius: 7px; background: var(--highlight); color: var(--secondary); }
 .pf-news { display: flex; flex-direction: column; }
 .pf-news-row { display: flex; gap: 0.9rem; font-size: 1rem; padding: 0.38rem 0; line-height: 1.55; }
 .pf-news-date { color: var(--gray); white-space: nowrap; flex: 0 0 5rem; font-variant-numeric: tabular-nums; }
 .pf-news-text a { color: var(--secondary); }
-.pf-pubs { display: flex; flex-direction: column; }
-.pf-pub { display: flex; gap: 0.9rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px dotted var(--lightgray); font-size: 0.98rem; line-height: 1.5; }
-.pf-pub-year { color: var(--gray); flex: 0 0 3rem; font-variant-numeric: tabular-nums; }
-.pf-pub-main { flex: 1; }
-.pf-pub-links { white-space: nowrap; display: flex; gap: 0.5rem; }
-.pf-pub-links a { font-size: 0.86rem; color: var(--secondary); }
 .pf-projects { display: flex; flex-direction: column; gap: 0.6rem; }
 .pf-project { display: flex; flex-direction: column; gap: 0.32rem; padding: 0.8rem 1rem; border: 1px solid var(--lightgray); border-radius: 9px; }
 .pf-project-head { display: flex; align-items: baseline; gap: 0.7rem; }
@@ -341,7 +453,6 @@ Portfolio.css = `
 .pf-abstract summary::marker { content: ""; }
 .pf-abstract[open] > summary { background: var(--secondary); color: var(--light); border-color: var(--secondary); }
 .pf-abstract-body { margin-top: 0.55rem; }
-.pf-abstract-inline { margin-top: 0.25rem; }
 .pf-abstract-lang { display: inline-block; font-size: 0.7rem; letter-spacing: 0.11em; text-transform: uppercase; color: var(--gray); font-weight: 600; margin-bottom: 0.2rem; }
 .pf-abstract-block p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
 .pf-badge { margin-left: auto; font-size: 0.74rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 600; white-space: nowrap; }
@@ -349,19 +460,11 @@ Portfolio.css = `
 .pf-badge.lab-ds { background: var(--highlight); color: var(--secondary); border: 1px solid var(--lightgray); }
 .pf-badge.lab-other { background: var(--lightgray); color: var(--darkgray); }
 .pf-empty { font-size: 0.95rem; color: var(--gray); font-style: italic; }
-.pf-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.pf-seeall { font-size: 0.84rem; color: var(--secondary); text-decoration: none; white-space: nowrap; }
-.pf-seeall:hover { text-decoration: underline; }
-.pf-explore { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
-.pf-card { border: 1px solid var(--lightgray); border-radius: 11px; padding: 1rem 1.1rem; text-decoration: none; }
-.pf-card h3 { font-family: var(--headerFont); font-weight: 600; color: var(--dark); font-size: 1.12rem; margin: 0 0 0.3rem; }
-.pf-card p { margin: 0; font-size: 0.92rem; color: var(--gray); line-height: 1.5; }
 @media all and (max-width: 600px) {
   .pf-hero { flex-direction: column; gap: 1rem; }
-  .pf-explore { grid-template-columns: 1fr; }
-  .pf-contactcard { max-width: none; width: 100%; border-left: none; border-top: 1px solid var(--lightgray); padding-left: 0; padding-top: 1rem; }
-  .pf-contactlist { flex-flow: row wrap; gap: 0.4rem 1.1rem; }
 }
 `
+
+Portfolio.css = homeCss + sharedPfCss
 
 export default (() => Portfolio) satisfies QuartzComponentConstructor

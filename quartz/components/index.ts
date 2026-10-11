@@ -6,6 +6,7 @@ import CanvasPage from "./pages/CanvasPage"
 import BasesPage from "./pages/BasesPage"
 import PapersDashboard from "./pages/PapersDashboard"
 import ConceptsDashboard from "./pages/ConceptsDashboard"
+import WikiDashboard from "./pages/WikiDashboard"
 import ArticleTitle from "./ArticleTitle"
 import Darkmode from "./Darkmode"
 import ReaderMode from "./ReaderMode"
@@ -27,7 +28,9 @@ import Breadcrumbs from "./Breadcrumbs"
 import Comments from "./Comments"
 import Flex from "./Flex"
 import ConditionalRender from "./ConditionalRender"
-import Properties from "./Properties"
+import NoteMeta from "./NoteMeta"
+import NoteLinks from "./NoteLinks"
+import NoteCrumbs from "./NoteCrumbs"
 import ReadingProgress from "./ReadingProgress"
 import SocialShare from "./SocialShare"
 import KeyboardShortcuts from "./KeyboardShortcuts"
@@ -49,6 +52,7 @@ export {
   BasesPage,
   PapersDashboard,
   ConceptsDashboard,
+  WikiDashboard,
   Darkmode,
   ReaderMode,
   Head,
@@ -70,7 +74,9 @@ export {
   Comments,
   Flex,
   ConditionalRender,
-  Properties,
+  NoteMeta,
+  NoteLinks,
+  NoteCrumbs,
   ReadingProgress,
   SocialShare,
   KeyboardShortcuts,

@@ -10,11 +10,13 @@
   text-align: inherit;
   flex-shrink: 0;
 
+  // Icon size is overridable (TopNav sets --darkmode-icon: 16px on its round button).
   & svg {
     position: absolute;
-    width: 20px;
-    height: 20px;
-    top: calc(50% - 10px);
+    width: var(--darkmode-icon, 20px);
+    height: var(--darkmode-icon, 20px);
+    top: calc(50% - var(--darkmode-icon, 20px) / 2);
+    left: calc(50% - var(--darkmode-icon, 20px) / 2);
     fill: var(--darkgray);
     transition: opacity 0.1s ease;
   }

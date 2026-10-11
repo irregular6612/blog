@@ -1,0 +1,492 @@
+// Paper-note reading page (workstream B). Visual source: mockup.html `#pg-note`.
+//
+// Content pages (defaultContentPageLayout) render NoteCrumbs, which carries the `.note-root`
+// marker. Like `.portfolio-root` in TopNav.tsx, the marker switches #quartz-body from Quartz's
+// 3-column grid to the note frame: a 1120px wrap holding the main column (max 44rem) and a
+// 13.5rem right rail, 3.5rem apart. TopNav lives inside .center (A gives .page-header and
+// .popover-hint `display: contents`), so its full-bleed offset is recomputed for the frame.
+// Colours come from the tokens in custom.scss only, so dark mode follows `saved-theme`.
+
+$note: "#quartz-body:has(.note-root)";
+$wrap: 1120px;
+$nav: 64px;
+$lead: 2.2rem; // mockup .note padding-top
+
+// ---------------------------------------------------------------------------
+// Frame
+// ---------------------------------------------------------------------------
+.page > #{$note} {
+  --note-gutter: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13.5rem;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "grid-center grid-sidebar-right"
+    "grid-footer grid-footer";
+  column-gap: 3.5rem;
+  row-gap: 0;
+  max-width: $wrap;
+  margin: 0 auto;
+  padding: 0 var(--note-gutter);
+  box-sizing: border-box;
+
+  & > .sidebar.left {
+    display: none !important;
+  }
+
+  // custom.scss pins `.center { max-width: 100% !important }`; base.scss adds min-width: 100%.
+  & > .center {
+    grid-area: grid-center;
+    width: 100%;
+    min-width: 0;
+    max-width: 44rem !important;
+    margin: 0;
+    padding-bottom: 2rem;
+  }
+
+  // The shared header only holds the fixed reading-progress bar.
+  & > .center > .page-header > header {
+    margin: 0;
+  }
+
+  // .center starts at the wrap's content edge, not the viewport centre, so the 100vw bar
+  // shifts left by the side margin plus the gutter.
+  & .topnav {
+    margin-left: calc(-1 * (max(0px, (100vw - #{$wrap}) / 2) + var(--note-gutter)));
+  }
+
+  & > .center > hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2.5rem 0 1.5rem;
+  }
+
+  & > footer {
+    grid-area: grid-footer;
+  }
+
+  // Right rail: Search, TOC, connections, backlinks.
+  & > .sidebar.right {
+    grid-area: grid-sidebar-right;
+    position: sticky;
+    top: calc(#{$nav} + 2rem + env(safe-area-inset-top, 0px));
+    align-self: start;
+    height: auto;
+    max-height: calc(100vh - #{$nav} - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin: calc(#{$nav} + #{$lead}) 0 0;
+    padding: 0 0 1rem;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    font-size: 0.86rem;
+    z-index: auto;
+
+    & > * {
+      flex: 0 0 auto;
+      max-height: none;
+    }
+
+    & > .toc {
+      display: flex;
+    }
+  }
+}
+
+// Canvas and Base pages keep the frame but need the full main column.
+.page > #quartz-body:has(.note-wide) > .center {
+  max-width: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// Header: crumbs line, title, metadata card, chips, comment lead
+// (also styled inside link-preview popovers, which reuse the .popover-hint blocks)
+// ---------------------------------------------------------------------------
+#{$note},
+.popover-inner {
+  .note-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    margin: calc(#{$lead} - 1.5rem) 0 1.2rem; // TopNav already leaves 1.5rem below itself
+    font-size: 0.84rem;
+    color: var(--mute);
+  }
+
+  .note-title {
+    font-family: var(--kr);
+    font-size: 2.05rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 1.3rem;
+    text-wrap: pretty;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+
+    &:has(+ .note-en) {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  .note-en {
+    font-family: var(--display);
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--mute);
+    margin: 0 0 1.3rem;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  .note-meta {
+    & .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem 1.4rem;
+      margin: 0 0 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: var(--r);
+      background: var(--card);
+      border: 1px solid var(--line);
+
+      &.meta-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      & > div {
+        min-width: 0;
+      }
+
+      & dt {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--mute);
+        margin: 0;
+      }
+
+      & dd {
+        margin: 0.05rem 0 0;
+        color: var(--ink);
+        font-weight: 500;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        & a {
+          color: var(--pen);
+          font-weight: 500;
+          text-decoration: none;
+          background: none;
+          padding: 0;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+
+    & .chips {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.4rem;
+    }
+
+    & .comment {
+      margin: 0 0 2rem;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--ink);
+      padding: 0.1rem 0 0.1rem 1rem;
+      border-left: 4px solid var(--accent);
+    }
+
+    & > :last-child {
+      margin-bottom: 2rem;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rail blocks
+  // ---------------------------------------------------------------------------
+  .sidebar.right {
+    & .lab2 {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--mute);
+      margin-bottom: 0.45rem;
+    }
+
+    & > .search {
+      min-width: 0;
+      max-width: none;
+
+      & > .search-button {
+        height: 2.1rem;
+        padding: 0 0.8rem 0 0;
+        font-size: 0.84rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+
+        & > p {
+          color: var(--mute);
+        }
+
+        & svg .search-path {
+          stroke: var(--mute);
+        }
+
+        &:hover {
+          border-color: var(--mute);
+        }
+      }
+    }
+  }
+
+  .note-links dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 0.7rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+
+    & dt {
+      color: var(--mute);
+      margin: 0;
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--fg);
+      min-width: 0;
+      overflow-wrap: anywhere;
+
+      & a {
+        color: var(--pen);
+        font-weight: 500;
+        background: none;
+        padding: 0;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Body typography (mockup `.body`)
+// ---------------------------------------------------------------------------
+#{$note} .center > article {
+  font-size: 1.02rem;
+  line-height: 1.78;
+  color: var(--fg);
+
+  // base.scss fixes p/li/tbody at 1.6rem; let them follow the body rhythm.
+  & p,
+  & li,
+  & tbody {
+    line-height: inherit;
+  }
+
+  & h2 {
+    font-family: var(--kr);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 2.4rem 0 0.8rem;
+  }
+
+  & h3 {
+    font-family: var(--kr);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 1.8rem 0 0.6rem;
+  }
+
+  & h2,
+  & h3 {
+    scroll-margin-top: calc(#{$nav} + 1.5rem);
+  }
+
+  & p {
+    margin: 0 0 1rem;
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.2rem;
+    margin: 0 0 1rem;
+  }
+
+  & li {
+    margin-bottom: 0.35rem;
+  }
+
+  & li > ul,
+  & li > ol {
+    margin: 0.35rem 0 0;
+  }
+
+  & strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  // Leading "> **Digest**" blockquote reads as the mockup `.digest` card.
+  & > blockquote {
+    margin: 0 0 1.4rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    font-size: 0.98rem;
+
+    & > p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Tables: scroll wrapper + 2px ink rule under the header row.
+  & .table-container {
+    overflow-x: auto;
+    margin: 0.6rem 0 1.2rem;
+
+    & > table {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+
+      & > * {
+        line-height: 1.6;
+      }
+    }
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  & tr {
+    border-bottom: 0;
+  }
+
+  & th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 0.5rem 0.6rem;
+    border-bottom: 2px solid var(--ink);
+    font-size: 0.84rem;
+  }
+
+  & td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  // Callouts: one thin box; the kind shows only in the title colour (callouts.scss --color).
+  & .callout {
+    border-radius: var(--r);
+    padding: 0 1.1rem;
+    margin: 0 0 1.2rem;
+
+    & .callout-title {
+      font-size: 0.9rem;
+    }
+
+    & .callout-content p {
+      font-size: 0.95rem;
+    }
+  }
+
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2rem 0;
+  }
+}
+
+// The body h1 that ArticleTitle promoted to the page title.
+#quartz-body:has(.note-title[data-body-title]) .center > article > h1:first-child,
+.popover-inner:has(.note-title[data-body-title]) > article > h1:first-child {
+  display: none;
+}
+
+// Previews reuse the beforeBody block; the site nav has no place in them.
+.popover-inner .topnav {
+  display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Highlights: Obsidian's inline yellow spans / <font> tags become the --mark marker.
+// (-webkit- first: lightningcss drops the unprefixed property if it comes before.)
+// ---------------------------------------------------------------------------
+article mark,
+article .text-highlight,
+article span[style*="#d4b106"],
+article font[color="#ffff00"] {
+  background: var(--mark) !important;
+  color: var(--markink) !important;
+  padding: 0.04em 0.22em;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+article font[color="#ff0000"] {
+  color: var(--red) !important;
+  font-weight: 600;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 960px) {
+  .page > #{$note} {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "grid-center"
+      "grid-sidebar-right"
+      "grid-footer";
+    row-gap: 1.5rem;
+
+    & > .sidebar.right {
+      position: static;
+      max-height: none;
+      max-width: 44rem;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .page > #{$note} {
+    --note-gutter: 1rem;
+  }
+
+  #{$note} {
+    .note-title {
+      font-size: 1.7rem;
+    }
+
+    .note-meta .meta,
+    .note-meta .meta.meta-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

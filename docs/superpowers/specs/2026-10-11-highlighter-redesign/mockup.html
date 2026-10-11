@@ -1,0 +1,772 @@
+<title>Juhyeon Park 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Gaegu:wght@700&display=swap">
+<style>
+/* 형광펜 identity, refined. One family across three pages: home (quiet), wiki dashboard (analytics), paper note (reading).
+   Type: Bricolage Grotesque for Latin display and numerals, IBM Plex Sans KR for everything Korean, Plex Mono for codes,
+   Gaegu only for the one hand-written annotation. Radius lock 12px (chips 999). Accent lock: yellow marker + ballpoint blue. */
+:root {
+  --bg: #fffdf7; --card: #ffffff; --tint: #fff6c2; --line: #ebe6d6; --line2: #f3efe2;
+  --ink: #14213d; --fg: #303a55; --mute: #6f7890;
+  --accent: #ffe14d; --pen: #1f4fe0; --mark: #ffe566; --markink: #14213d;
+  --red: #d6453a; --amber: #e39a2c; --green: #2e8b57;
+  --n1: #ffe14d; --n2: #ffb3c7; --n3: #b9f0d6; --n4: #cfe0ff;
+  --shadow: 0 1px 2px rgba(20, 33, 61, 0.04), 0 8px 24px rgba(20, 33, 61, 0.06);
+  --display: "Bricolage Grotesque", "IBM Plex Sans KR", system-ui, sans-serif;
+  --kr: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --hand: "Gaegu", "Nanum Pen Script", cursive;
+  --r: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12141a; --card: #191c24; --tint: #332d12; --line: #272c37; --line2: #1f232c;
+    --ink: #f1f2f5; --fg: #c8cdd6; --mute: #8a92a3;
+    --accent: #ffd93d; --pen: #96abff; --mark: #5a4a10; --markink: #ffeaa7;
+    --red: #ff8a7a; --amber: #f0b45a; --green: #6fcf97;
+    --n1: #e8c83a; --n2: #e39ab0; --n3: #8fd4b4; --n4: #a9bff0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12141a; --card: #191c24; --tint: #332d12; --line: #272c37; --line2: #1f232c;
+  --ink: #f1f2f5; --fg: #c8cdd6; --mute: #8a92a3;
+  --accent: #ffd93d; --pen: #96abff; --mark: #5a4a10; --markink: #ffeaa7;
+  --red: #ff8a7a; --amber: #f0b45a; --green: #6fcf97;
+  --n1: #e8c83a; --n2: #e39ab0; --n3: #8fd4b4; --n4: #a9bff0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--kr); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--pen); }
+h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--display); }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 1.5rem; }
+.pg[hidden] { display: none; }
+button { font: inherit; }
+
+/* ---------- nav ---------- */
+.topnav { height: 64px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topnav .wrap { display: flex; align-items: center; gap: 1.4rem; height: 100%; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-right: auto; text-decoration: none; letter-spacing: -0.01em; }
+.links { display: flex; align-items: center; gap: 1.3rem; }
+.links a { font-size: 0.9rem; font-weight: 500; color: var(--mute); text-decoration: none; }
+.links a.on { color: var(--ink); }
+.links a:hover { color: var(--pen); }
+.theme { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.theme svg { width: 16px; height: 16px; }
+.theme .sun { display: none; }
+:root[data-theme="dark"] .theme .sun { display: block; } :root[data-theme="dark"] .theme .moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme .sun { display: block; } :root:not([data-theme="light"]) .theme .moon { display: none; } }
+.btn { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.92rem; padding: 0.6rem 1.05rem; border-radius: var(--r); background: var(--ink); color: var(--bg); text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.lnk { font-weight: 500; color: var(--pen); text-decoration: none; font-size: 0.92rem; }
+.lnk:hover { text-decoration: underline; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 500; padding: 0.22rem 0.7rem; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.foot { padding-block: 1.4rem 4.5rem; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--mute); margin-top: 3rem; }
+
+/* ---------- switcher ---------- */
+.switch { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; display: flex; gap: 2px; padding: 3px; background: #14213d; border-radius: 999px; box-shadow: 0 12px 32px rgba(10, 16, 40, 0.3); }
+.switch button { appearance: none; border: 0; background: transparent; color: #fff; font-size: 0.8rem; font-weight: 600; padding: 0.45rem 0.95rem; border-radius: 999px; cursor: pointer; opacity: 0.72; }
+.switch button:hover { opacity: 1; }
+.switch button[aria-pressed="true"] { background: #fff; color: #14213d; opacity: 1; }
+
+/* =========================================================
+   HOME
+   ========================================================= */
+.home { display: grid; grid-template-columns: 17rem 1fr; gap: 4rem; padding-block: 3rem 2rem; align-items: start; }
+.me { position: sticky; top: calc(64px + 2rem + env(safe-area-inset-top, 0px)); }
+.me img { width: 100%; max-width: 17rem; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: var(--r); display: block; }
+.me h1 { font-size: 1.75rem; margin-top: 1.1rem; }
+.me .role { font-weight: 600; color: var(--ink); margin: 0.3rem 0 0; font-size: 0.95rem; }
+.me .aff { font-size: 0.88rem; color: var(--mute); margin: 0.15rem 0 1rem; }
+.me .aff a { color: var(--mute); text-decoration: none; border-bottom: 1px solid var(--line); }
+.contacts { list-style: none; margin: 0; padding: 0.9rem 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.45rem; }
+.contacts a, .contacts span { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; color: var(--fg); text-decoration: none; }
+.contacts a:hover { color: var(--pen); }
+.contacts svg { width: 15px; height: 15px; color: var(--mute); flex: 0 0 auto; }
+.contacts .soon { color: var(--mute); }
+.lede { font-size: 1.15rem; line-height: 1.6; color: var(--fg); margin: 0.2rem 0 0.7rem; }
+.statement { font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.25; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 1.4rem; font-family: var(--kr); white-space: nowrap; }
+@media (max-width: 560px) { .statement { white-space: normal; } }
+.statement .u { background: linear-gradient(transparent 70%, var(--accent) 70%, var(--accent) 94%, transparent 94%); }
+.about { font-size: 1.05rem; line-height: 1.75; max-width: 60ch; margin: 0 0 1.2rem; }
+.interests { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 2.6rem; }
+.hsec { padding-top: 1.8rem; margin-top: 1.8rem; border-top: 1px solid var(--line); }
+.hsec h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+.hsec .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.hsec .head h2 { margin: 0; }
+.news { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; font-size: 0.98rem; }
+.news .y { font-family: var(--display); font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.pub { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; padding: 1rem 0; border-top: 1px solid var(--line2); }
+.pub:first-of-type { border-top: 0; padding-top: 0; }
+.pub .y { font-family: var(--display); font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+.pub .t { font-weight: 600; color: var(--ink); font-size: 1.05rem; line-height: 1.4; }
+.pub .au { font-size: 0.9rem; color: var(--fg); margin-top: 0.15rem; }
+.pub .au b { font-weight: 600; color: var(--ink); }
+.pub .ve { font-size: 0.86rem; color: var(--mute); margin-top: 0.1rem; }
+.pub .acts { display: flex; gap: 0.45rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.pub .acts .chip { cursor: pointer; }
+.pub .acts .chip.dis { color: var(--mute); border-style: dashed; }
+.lab { font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--tint); color: var(--ink); margin-left: 0.4rem; vertical-align: 0.1em; }
+.explore { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+.ex { padding: 1rem 1.1rem; text-decoration: none; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; transition: border-color 0.15s ease; }
+.ex:hover { border-color: var(--ink); }
+.ex .k { font-size: 0.82rem; color: var(--mute); font-weight: 500; }
+.ex b { font-family: var(--display); font-weight: 700; font-size: 1.9rem; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink); }
+.ex .s { font-size: 0.8rem; color: var(--mute); }
+.ex .spark { display: flex; align-items: flex-end; gap: 2px; height: 26px; margin-top: 0.5rem; }
+.ex .spark i { flex: 1; background: var(--line); border-radius: 2px 2px 0 0; }
+.ex .spark i.on { background: var(--accent); }
+.ex .mini { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 0.7rem; background: var(--line2); }
+.ex .mini i { display: block; height: 100%; }
+
+/* =========================================================
+   WIKI DASHBOARD
+   ========================================================= */
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-block: 2.4rem 1.4rem; flex-wrap: wrap; }
+.dash-head h1 { font-size: 2.1rem; }
+.dash-head p { margin: 0.3rem 0 0; color: var(--mute); max-width: 44rem; font-size: 0.98rem; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--mute); font-size: 0.86rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button .c { font-family: var(--display); font-weight: 500; margin-left: 0.3rem; opacity: 0.75; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; position: relative; }
+.metric { padding: 1.1rem 1.2rem 1rem; min-width: 0; display: flex; flex-direction: column; }
+.metric .k { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.86rem; color: var(--mute); font-weight: 500; }
+.metric .k a { font-size: 0.8rem; }
+.metric .v { font-family: var(--display); font-weight: 700; font-size: 2.2rem; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink); margin: 0.35rem 0 0.2rem; }
+.metric .v small { font-family: var(--kr); font-size: 0.82rem; font-weight: 500; letter-spacing: 0; color: var(--mute); margin-left: 0.35rem; }
+.metric .v .up { color: var(--green); font-family: var(--display); font-size: 0.9rem; font-weight: 600; margin-left: 0.4rem; letter-spacing: 0; }
+.mrows { display: flex; flex-direction: column; gap: 0.38rem; margin-top: 0.8rem; font-size: 0.8rem; }
+.mrow { display: grid; grid-template-columns: 5.2rem 1fr 2.6rem; gap: 0.5rem; align-items: center; color: var(--fg); }
+.mrow .b { height: 5px; border-radius: 3px; background: var(--line2); overflow: hidden; }
+.mrow .b i { display: block; height: 100%; background: var(--pen); border-radius: 3px; }
+.mrow .b i.y { background: var(--accent); }
+.mrow .b i.r { background: var(--red); }
+.mrow .n { text-align: right; font-family: var(--display); font-weight: 600; color: var(--ink); }
+.mbars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin-top: 0.9rem; }
+.mbars i { flex: 1; background: var(--line); border-radius: 3px 3px 0 0; }
+.mbars i.on { background: var(--pen); }
+.mbars i.hot { background: var(--accent); }
+.mbars-l { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--mute); margin-top: 0.3rem; font-family: var(--display); }
+.annot { position: absolute; right: -0.4rem; top: -2.1rem; font-family: var(--hand); font-size: 1.25rem; color: var(--pen); transform: rotate(-3deg); pointer-events: none; }
+.annot::after { content: ""; position: absolute; left: -1.6rem; top: 0.95rem; width: 1.3rem; height: 1.3rem; border-left: 2px solid var(--pen); border-bottom: 2px solid var(--pen); border-radius: 0 0 0 14px; transform: rotate(10deg); }
+.charts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.9rem; margin-top: 0.9rem; }
+.chart { padding: 1.1rem 1.2rem 1rem; min-width: 0; }
+.chart .k { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.92rem; font-weight: 600; color: var(--ink); margin-bottom: 0.2rem; }
+.chart .k span { font-size: 0.8rem; font-weight: 500; color: var(--mute); }
+.cols { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.45rem; align-items: end; height: 150px; margin-top: 1rem; }
+.cols div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: 0.3rem; min-width: 0; }
+.cols i { display: block; background: var(--pen); border-radius: 4px 4px 2px 2px; position: relative; }
+.cols i.hot { background: var(--accent); }
+.cols i::after { content: attr(data-v); position: absolute; top: -1.2rem; left: 0; right: 0; text-align: center; font-family: var(--display); font-size: 0.72rem; font-weight: 600; color: var(--ink); }
+.cols span { font-size: 0.72rem; color: var(--mute); text-align: center; font-family: var(--display); }
+.hbars { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.86rem; }
+.hbar { display: grid; grid-template-columns: 8.5rem 1fr 3rem; gap: 0.6rem; align-items: center; }
+.hbar .l { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar .b { height: 10px; border-radius: 5px; background: var(--line2); overflow: hidden; }
+.hbar .b i { display: block; height: 100%; background: var(--ink); border-radius: 5px; }
+.hbar:first-child .b i { background: var(--accent); }
+.hbar .n { text-align: right; font-family: var(--display); font-weight: 600; color: var(--ink); }
+
+/* keyword graph */
+.graphbox { margin-top: 0.9rem; padding: 1.2rem 1.3rem 0.6rem; }
+.gh { display: flex; justify-content: space-between; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
+.gh h2 { font-size: 1.2rem; }
+.gh .sub { margin: 0.25rem 0 0; color: var(--mute); font-size: 0.88rem; max-width: 46rem; }
+.gl { display: flex; gap: 1rem; align-items: center; font-size: 0.8rem; color: var(--mute); white-space: nowrap; }
+.gl i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--ink); margin-right: 0.35rem; vertical-align: -0.05em; }
+.gl i.hot { background: var(--accent); border: 1px solid var(--ink); }
+.gl b { color: var(--ink); }
+#graph { width: 100%; height: auto; display: block; margin-top: 0.4rem; }
+#graph line { stroke: var(--line); stroke-linecap: round; transition: opacity 0.15s ease, stroke 0.15s ease; }
+#graph .node { cursor: pointer; }
+#graph .node circle { fill: var(--ink); stroke: var(--card); stroke-width: 2; transition: opacity 0.15s ease; }
+#graph .node.hot circle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+#graph .node text { font-family: var(--display); font-weight: 600; font-size: 12px; fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+#graph .node text.in { stroke: none; font-size: 11px; }
+#graph .node.hot text.in { fill: var(--markink); }
+#graph .node:not(.hot) text.in { fill: var(--bg); }
+#graph.has-focus line { opacity: 0.12; }
+#graph.has-focus line.lit { opacity: 1; stroke: var(--pen); }
+#graph.has-focus .node { opacity: 0.22; }
+#graph.has-focus .node.lit { opacity: 1; }
+#graph .node.sel circle { stroke: var(--pen); stroke-width: 3; }
+/* explorer */
+.explorer { margin-top: 2rem; }
+.explorer h2 { font-size: 1.35rem; }
+.explorer .sub { color: var(--mute); margin: 0.2rem 0 1rem; font-size: 0.92rem; }
+.toolbar { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; padding: 0.8rem; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); position: sticky; top: calc(64px + 0.6rem + env(safe-area-inset-top, 0px)); z-index: 3; box-shadow: var(--shadow); }
+.search { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 16rem; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.85rem; background: var(--bg); }
+.search svg { width: 15px; height: 15px; color: var(--mute); flex: 0 0 auto; }
+.search input { border: 0; background: transparent; color: var(--ink); width: 100%; min-width: 0; outline: none; font-size: 0.92rem; }
+.search input::placeholder { color: var(--mute); }
+.sel { border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 0.86rem; font-weight: 500; padding: 0.38rem 0.85rem; }
+.count { font-size: 0.84rem; color: var(--mute); margin-left: auto; white-space: nowrap; }
+.count b { color: var(--ink); font-family: var(--display); }
+.facets { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.9rem 0 1rem; }
+.facet { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.facet .fl { font-size: 0.8rem; font-weight: 600; color: var(--mute); width: 4.6rem; flex: 0 0 auto; }
+.fchip { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 500; padding: 0.22rem 0.72rem; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+.fchip .c { font-family: var(--display); color: var(--mute); font-weight: 500; }
+.fchip:hover { border-color: var(--ink); }
+.fchip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.fchip[aria-pressed="true"] .c { color: var(--accent); }
+.clear { appearance: none; border: 0; background: transparent; color: var(--pen); font-size: 0.82rem; font-weight: 500; cursor: pointer; padding: 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 820px; }
+thead th { text-align: left; font-size: 0.76rem; font-weight: 600; color: var(--mute); padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+thead th:hover { color: var(--ink); }
+thead th[aria-sort] { color: var(--ink); }
+thead th[aria-sort="ascending"]::after { content: " ↑"; } thead th[aria-sort="descending"]::after { content: " ↓"; }
+tbody td { padding: 0.72rem 0.9rem; border-bottom: 1px solid var(--line2); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--tint) 45%, var(--card)); }
+tbody tr[hidden] { display: none; }
+td.t a { color: var(--ink); font-weight: 600; text-decoration: none; display: block; max-width: 34rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.t a:hover { color: var(--pen); }
+td.t small { display: block; color: var(--mute); font-size: 0.78rem; font-weight: 400; }
+td.y, td.r { font-family: var(--display); color: var(--fg); white-space: nowrap; }
+.pill { display: inline-block; font-size: 0.76rem; font-weight: 600; padding: 0.12rem 0.55rem; border-radius: 999px; background: var(--line2); color: var(--fg); white-space: nowrap; }
+.pill.done { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.pill.prog { background: var(--tint); color: var(--ink); }
+.depth { display: inline-flex; gap: 3px; align-items: center; }
+.depth i { width: 9px; height: 9px; border-radius: 2px; background: var(--line); }
+.depth i.on { background: var(--pen); }
+.depth span { font-size: 0.78rem; color: var(--mute); margin-left: 0.3rem; }
+.empty { padding: 2rem; text-align: center; color: var(--mute); font-size: 0.92rem; }
+.queues { display: grid; grid-template-columns: 1.1fr repeat(5, 1fr); gap: 0; margin-top: 2rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.queues > div { padding: 1.1rem 1.2rem; border-left: 1px solid var(--line2); min-width: 0; }
+.queues > div:first-child { border-left: 0; background: var(--ink); color: #c9d2ea; }
+.queues .big { font-family: var(--display); font-weight: 700; font-size: 2.4rem; letter-spacing: -0.03em; line-height: 1; color: #fff; }
+.queues .big small { font-family: var(--kr); font-size: 0.8rem; font-weight: 500; letter-spacing: 0; color: #aeb8d4; margin-left: 0.3rem; }
+.queues h2 { color: #fff; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.queues p { font-size: 0.8rem; margin: 0.6rem 0 0; color: #aeb8d4; }
+.queues .q i { display: block; width: 1.8rem; height: 0.4rem; border-radius: 3px; margin-bottom: 0.45rem; }
+.queues .q b { font-family: var(--display); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; color: var(--ink); display: block; line-height: 1.1; }
+.queues .q span { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+.queues .q small { display: block; font-size: 0.76rem; color: var(--mute); }
+.queues .q code { display: block; font-family: var(--mono); font-size: 0.64rem; color: var(--mute); margin-top: 0.4rem; line-height: 1.45; word-break: break-word; }
+
+/* =========================================================
+   NOTE
+   ========================================================= */
+.note { display: grid; grid-template-columns: minmax(0, 1fr) 13.5rem; gap: 3.5rem; padding-block: 2.2rem 2rem; }
+.note-main { min-width: 0; max-width: 44rem; }
+.crumbs { font-size: 0.84rem; color: var(--mute); margin-bottom: 1.2rem; }
+.crumbs a { color: var(--mute); text-decoration: none; }
+.crumbs a:hover { color: var(--pen); }
+.note-title { font-size: 2.05rem; line-height: 1.25; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 0.5rem; font-family: var(--kr); text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.note-en { font-family: var(--display); font-size: 0.98rem; color: var(--mute); margin: 0 0 1.3rem; font-weight: 500; }
+.meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem 1.4rem; margin: 0 0 1rem; padding: 1rem 1.2rem; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
+.meta div { min-width: 0; }
+.meta dt { font-size: 0.72rem; font-weight: 600; color: var(--mute); }
+.meta dd { margin: 0.05rem 0 0; color: var(--ink); font-weight: 500; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta dd a { color: var(--pen); text-decoration: none; }
+.chips { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.comment { margin: 0 0 2rem; font-size: 1.05rem; line-height: 1.65; color: var(--ink); padding: 0.1rem 0 0.1rem 1rem; border-left: 4px solid var(--accent); }
+.body { font-size: 1.02rem; line-height: 1.78; }
+.body h2 { font-size: 1.45rem; margin: 2.4rem 0 0.8rem; font-family: var(--kr); font-weight: 700; }
+.body h3 { font-size: 1.12rem; margin: 1.8rem 0 0.6rem; font-family: var(--kr); font-weight: 700; }
+.body p { margin: 0 0 1rem; }
+.body ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+.body li { margin-bottom: 0.35rem; }
+.body strong { color: var(--ink); font-weight: 600; }
+.body .digest { margin: 0 0 1.4rem; padding: 1.1rem 1.3rem; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); font-size: 0.98rem; }
+.body .digest p { margin: 0; }
+.body .digest strong:first-child { font-family: var(--display); font-weight: 700; }
+.body table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.6rem 0 1.2rem; min-width: 0; }
+.body th { text-align: left; font-weight: 600; color: var(--ink); padding: 0.5rem 0.6rem; border-bottom: 2px solid var(--ink); font-size: 0.84rem; }
+.body td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.body .tblx { overflow-x: auto; }
+.body mark, .body .text-highlight, .body span[style*="#d4b106"], .body font[color="#ffff00"] {
+  background: var(--mark) !important; color: var(--markink) !important;
+  padding: 0.04em 0.22em; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.body font[color="#ff0000"] { color: var(--red) !important; font-weight: 600; }
+.body .callout { border: 1px solid var(--line); border-radius: var(--r); padding: 0.85rem 1.1rem; margin: 0 0 1.2rem; background: var(--card); }
+.body .callout .ct { font-weight: 600; color: var(--pen); font-size: 0.84rem; margin-bottom: 0.2rem; }
+.body .callout p { margin: 0; font-size: 0.95rem; }
+.rail { position: sticky; top: calc(64px + 2rem + env(safe-area-inset-top, 0px)); align-self: start; font-size: 0.86rem; }
+.rail .lab2 { font-size: 0.74rem; font-weight: 600; color: var(--mute); margin-bottom: 0.45rem; }
+.rail ol { list-style: none; margin: 0 0 1.5rem; padding: 0; border-left: 1px solid var(--line); }
+.rail li a { display: block; padding: 0.22rem 0 0.22rem 0.8rem; color: var(--mute); text-decoration: none; margin-left: -1px; border-left: 2px solid transparent; }
+.rail li a.on { color: var(--ink); font-weight: 600; border-left-color: var(--accent); }
+.rail li.sub a { padding-left: 1.6rem; }
+.rail dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.7rem; font-size: 0.82rem; }
+.rail dt { color: var(--mute); } .rail dd { margin: 0; color: var(--fg); }
+.progress { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); height: 3px; width: 32%; background: var(--accent); z-index: 6; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .home { grid-template-columns: 1fr; gap: 2rem; }
+  .me { position: static; display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.4rem; align-items: start; }
+  .me img { grid-row: span 4; }
+  .contacts { grid-column: 2; }
+  .explore, .metrics { grid-template-columns: repeat(2, 1fr); }
+  .charts { grid-template-columns: 1fr; }
+  .queues { grid-template-columns: repeat(3, 1fr); }
+  .queues > div:first-child { grid-column: 1 / -1; border-left: 0; }
+  .queues > div:nth-child(2), .queues > div:nth-child(5) { border-left: 0; }
+  .queues > div:nth-child(n+5) { border-top: 1px solid var(--line2); }
+  .note { grid-template-columns: 1fr; gap: 1.5rem; }
+  .rail { position: static; }
+  .annot { display: none; }
+}
+@media (max-width: 560px) {
+  .wrap { padding-inline: 1rem; }
+  .links a:nth-child(-n+4) { display: none; }
+  .me { grid-template-columns: 1fr; }
+  .me img { max-width: 10rem; grid-row: auto; }
+  .explore, .metrics, .queues { grid-template-columns: 1fr; }
+  .queues > div { border-left: 0 !important; border-top: 1px solid var(--line2); }
+  .cols { height: 120px; gap: 0.25rem; }
+  .cols i::after { display: none; }
+  .meta { grid-template-columns: 1fr 1fr; }
+  .note-title { font-size: 1.7rem; }
+  .news, .pub { grid-template-columns: 3.2rem 1fr; }
+  .facet .fl { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<!-- ============================== NAV ============================== -->
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="#home" data-go="home">Juhyeon Park</a>
+  <div class="links">
+    <a href="#home" data-go="home" id="nav-home">홈</a><a href="#home">CV</a><a href="#home">논문</a><a href="#home">발표</a><a href="#home">수상</a><a href="#wiki" data-go="wiki" id="nav-wiki">위키</a>
+    <button class="theme" id="theme" type="button" aria-label="테마 전환">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+    </button>
+  </div>
+</div></nav>
+
+<!-- ============================== HOME ============================== -->
+<div class="pg" id="pg-home">
+  <div class="wrap">
+    <div class="home">
+      <aside class="me">
+        <img src="__PHOTO__" alt="박주현">
+        <h1>Juhyeon Park</h1>
+        <p class="role">학부 연구생</p>
+        <p class="aff"><a href="https://sundong.kim">DS Lab</a>, GIST<br>PI <a href="https://sundong.kim">Sundong Kim</a></p>
+        <ul class="contacts">
+          <li><a href="mailto:juhyeon-park@gm.gist.ac.kr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>juhyeon-park@gm.gist.ac.kr</a></li>
+          <li><a href="mailto:irregular6612@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Gmail</a></li>
+          <li><a href="https://github.com/irregular6612"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.5v-1.8c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.6.8.5 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>GitHub</a></li>
+          <li><a href="https://orcid.org/0009-0006-1293-4398"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM9.1 7.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm.9 9.6H8.1V9.3H10v7.7zm6.3 0h-3.4V9.3h3.2c2.3 0 3.6 1.6 3.6 3.8 0 2.4-1.6 3.9-3.4 3.9zm-.2-6.1h-1.3v4.5h1.3c1.4 0 2.3-.9 2.3-2.3 0-1.5-.8-2.2-2.3-2.2z"/></svg>ORCID</a></li>
+          <li><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.1 2.7 2.8 6 2.8s6-1.7 6-2.8v-4.5"/></svg>Google Scholar, 준비 중</span></li>
+        </ul>
+      </aside>
+
+      <main>
+        <p class="lede">저는 인간 같은 AI를 만들고 싶습니다.<br>그래서 한 가지 질문을 계속 붙들고 있습니다.</p>
+        <h2 class="statement">무엇이 우리를 <span class="u">사람으로</span> 만드는가?</h2>
+        <p class="about">AI가 질문에 잘 답하는 것을 넘어, 자기 자신과 자신만의 욕구를 가진 것처럼 행동할 수 있을까요? 지금의 AI 연구는 대부분 더 많은 답을 맞히는 데 맞춰져 있습니다. 하지만 제가 꿈꾸는 인간적인 AI를 만들기에는 정답만으로는 부족합니다. 사람은 틀리면 생각을 바꿔 다시 시도하고, 아무도 시키지 않아도 목표를 향해 갑니다. 저는 자기 자신에 대한 인지, 동기, 무언가를 원하는 마음 같은 지극히 인간적인 습성을 AI에서 어떻게 평가하고 이식할지 연구하고 싶습니다.</p>
+        <div class="interests">
+          <span class="chip">Human-like AI</span><span class="chip">Self</span><span class="chip">Motivation</span><span class="chip">Cognition</span><span class="chip">Drive</span><span class="chip">Theory of Mind</span><span class="chip">Metacognition</span><span class="chip">Benchmark</span><span class="chip">LLM</span>
+        </div>
+
+        <section class="hsec">
+          <h2>소식</h2>
+          <div class="news">
+            <span class="y">2026</span><span>GIST <a href="https://sundong.kim">DS Lab</a>에 학부 연구생으로 합류했습니다.</span>
+            <span class="y">2025</span><span>GIST <a href="https://lcbl.gist.ac.kr/lcbl/index.do">LCBL</a>(Language Cognition and Brain Lab)에 학부 연구생으로 합류했습니다.</span>
+            <span class="y">2021</span><span>GIST 학부생으로 입학했습니다.</span>
+          </div>
+        </section>
+
+        <section class="hsec">
+          <div class="head"><h2>주요 논문</h2><a class="lnk" href="#home">전체 논문 보기</a></div>
+          <div class="pub">
+            <span class="y">2025</span>
+            <div>
+              <div class="t">AI Generated Face Rating: AI vs Human<span class="lab">LCBL</span></div>
+              <div class="au">Jini Tae, <b>Juhyeon Park</b>, Wonil Choi</div>
+              <div class="ve">생성형 얼굴 이미지 1,440장으로 사람 1,000명과 AI 모델 2종의 정서가, 각성 평정을 비교</div>
+              <div class="acts"><span class="chip">초록</span><span class="chip dis">PDF 준비 중</span></div>
+            </div>
+          </div>
+          <div class="pub">
+            <span class="y">2025</span>
+            <div>
+              <div class="t">Korean English Corpus<span class="lab">LCBL</span></div>
+              <div class="au">Hyeonah Baek, <b>Juhyeon Park</b>, Wonil Choi</div>
+              <div class="ve">수능과 고등학교 교과서로 만든 한국 영어교육 코퍼스(지문 4,195편, 859,346 토큰)로 L2 어휘 처리 예측력을 검증</div>
+              <div class="acts"><span class="chip">초록</span><span class="chip dis">PDF 준비 중</span></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+  <footer class="foot"><div class="wrap">Juhyeon Park, GIST. 이 사이트의 노트는 Obsidian에서 쓰고 Quartz로 게시합니다.</div></footer>
+</div>
+
+<!-- ============================== WIKI DASHBOARD ============================== -->
+<div class="pg" id="pg-wiki" hidden>
+  <div class="wrap">
+    <header class="dash-head">
+      <div>
+        <h1>Research Wiki</h1>
+        <p>Obsidian 노트 1,124장을 LLM이 색인하고 점검합니다. 노트 본문은 그대로 두고, 아래 숫자는 전부 노트에서 다시 계산됩니다.</p>
+      </div>
+      <div class="seg" role="group" aria-label="노트 유형">
+        <button type="button" aria-pressed="true">전체<span class="c">1,124</span></button>
+        <button type="button" aria-pressed="false">논문<span class="c">632</span></button>
+        <button type="button" aria-pressed="false">개념<span class="c">405</span></button>
+        <button type="button" aria-pressed="false">강의<span class="c">60</span></button>
+      </div>
+    </header>
+
+    <div class="metrics">
+      <div class="annot">lint가 자동으로 만든 리포트</div>
+      <div class="card metric">
+        <div class="k"><span>노트</span><a class="lnk" href="#wiki">보기</a></div>
+        <div class="v">1,124<span class="up">+51</span><small>이번 달</small></div>
+        <div class="mrows">
+          <div class="mrow"><span>논문</span><div class="b"><i style="width:56%"></i></div><span class="n">632</span></div>
+          <div class="mrow"><span>개념</span><div class="b"><i style="width:36%"></i></div><span class="n">405</span></div>
+          <div class="mrow"><span>강의</span><div class="b"><i style="width:5%"></i></div><span class="n">60</span></div>
+        </div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span>읽은 깊이</span><a class="lnk" href="#wiki">보기</a></div>
+        <div class="v">209<small>/ 632 논문에 손을 댐</small></div>
+        <div class="mrows">
+          <div class="mrow"><span>Full paper</span><div class="b"><i class="y" style="width:21%"></i></div><span class="n">31</span></div>
+          <div class="mrow"><span>Summary</span><div class="b"><i class="y" style="width:100%"></i></div><span class="n">144</span></div>
+          <div class="mrow"><span>Abstract</span><div class="b"><i class="y" style="width:32%"></i></div><span class="n">46</span></div>
+        </div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span>점검 대기</span><a class="lnk" href="#wiki">큐 보기</a></div>
+        <div class="v">634<small>노트, 56%</small></div>
+        <div class="mrows">
+          <div class="mrow"><span>미연결</span><div class="b"><i style="width:100%"></i></div><span class="n">550</span></div>
+          <div class="mrow"><span>끊김</span><div class="b"><i class="r" style="width:22%"></i></div><span class="n">122</span></div>
+          <div class="mrow"><span>오래됨</span><div class="b"><i style="width:18%"></i></div><span class="n">101</span></div>
+        </div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span>리뷰 활동</span><a class="lnk" href="#wiki">보기</a></div>
+        <div class="v">685<small>올해, 월 평균 76</small></div>
+        <div class="mbars"><i style="height:67%"></i><i style="height:100%"></i><i style="height:96%"></i><i style="height:8%"></i><i style="height:62%"></i><i style="height:20%"></i><i style="height:49%"></i><i style="height:5%"></i><i class="hot" style="height:33%"></i></div>
+        <div class="mbars-l"><span>2월</span><span>10월</span></div>
+      </div>
+    </div>
+
+    <section class="card graphbox" id="graphbox">
+      <div class="gh">
+        <div><h2>관심 지도</h2><p class="sub">논문 노트의 Topic 키워드를 같은 논문에 함께 쓰인 횟수로 이었습니다. 원이 클수록 그 키워드가 붙은 논문이 많고, 원을 누르면 아래 표가 그 키워드로 걸러집니다.</p></div>
+        <div class="gl"><span><i class="hot"></i>논문 25편 이상</span><span><i></i>그 외 키워드</span><span id="gsel" hidden>선택: <b></b> <button type="button" class="clear" id="gclear">해제</button></span></div>
+      </div>
+      <svg id="graph" viewBox="0 0 760 520" role="img" aria-label="논문 키워드 공출현 그래프. 가장 큰 키워드는 AI Safety 59, Benchmark 48, Theory of Mind 46, LLM agents 42, LLM evaluation 34, Interpretability 33"></svg>
+    </section>
+
+    <div class="charts">
+      <div class="card chart">
+        <div class="k">월별 리뷰 수<span>2026년, Review-Date 기준</span></div>
+        <div class="cols num" role="img" aria-label="월별 리뷰 수: 2월 104, 3월 156, 4월 149, 5월 12, 6월 97, 7월 31, 8월 77, 9월 8, 10월 51">
+          <div><i data-v="104" style="height:67%"></i><span>2월</span></div>
+          <div><i data-v="156" style="height:100%"></i><span>3월</span></div>
+          <div><i data-v="149" style="height:96%"></i><span>4월</span></div>
+          <div><i data-v="12" style="height:8%"></i><span>5월</span></div>
+          <div><i data-v="97" style="height:62%"></i><span>6월</span></div>
+          <div><i data-v="31" style="height:20%"></i><span>7월</span></div>
+          <div><i data-v="77" style="height:49%"></i><span>8월</span></div>
+          <div><i data-v="8" style="height:5%"></i><span>9월</span></div>
+          <div><i class="hot" data-v="51" style="height:33%"></i><span>10월</span></div>
+        </div>
+      </div>
+      <div class="card chart">
+        <div class="k">분야<span>16개 중 상위 7</span></div>
+        <div class="hbars num">
+          <div class="hbar"><span class="l">AI</span><div class="b"><i style="width:100%"></i></div><span class="n">823</span></div>
+          <div class="hbar"><span class="l">Psychology</span><div class="b"><i style="width:8.1%"></i></div><span class="n">67</span></div>
+          <div class="hbar"><span class="l">Study</span><div class="b"><i style="width:7.3%"></i></div><span class="n">60</span></div>
+          <div class="hbar"><span class="l">Mathematics</span><div class="b"><i style="width:5%"></i></div><span class="n">41</span></div>
+          <div class="hbar"><span class="l">Statistics</span><div class="b"><i style="width:4%"></i></div><span class="n">33</span></div>
+          <div class="hbar"><span class="l">DS Lab</span><div class="b"><i style="width:3.8%"></i></div><span class="n">31</span></div>
+          <div class="hbar"><span class="l">Reinforcement Learning</span><div class="b"><i style="width:2.4%"></i></div><span class="n">20</span></div>
+          <div class="hbar"><span class="l" style="color:var(--mute)">그 외 9개 분야</span><div class="b"><i style="width:6%;background:var(--line)"></i></div><span class="n">49</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="explorer" id="explorer">
+      <h2>논문 노트 탐색</h2>
+      <p class="sub">위 지도에서 키워드를 고르거나 칩을 눌러 거르고, 열 머리글을 눌러 정렬합니다. 아래는 최근 리뷰한 14편입니다.</p>
+      <div class="toolbar">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="제목, 저자, 학회로 검색" autocomplete="off"></label>
+        <select class="sel" id="sort" aria-label="정렬">
+          <option value="review">최근 리뷰순</option>
+          <option value="year">발표 연도순</option>
+          <option value="title">제목순</option>
+        </select>
+        <span class="count"><b id="cnt">14</b> / 14편</span>
+      </div>
+      <div class="facets" id="facets">
+        <div class="facet"><span class="fl">카테고리</span>
+          <button class="fchip" data-f="cat" data-v="Benchmark/Evaluation">Benchmark<span class="c">174</span></button>
+          <button class="fchip" data-f="cat" data-v="Application">Application<span class="c">188</span></button>
+          <button class="fchip" data-f="cat" data-v="Architecture">Architecture<span class="c">107</span></button>
+          <button class="fchip" data-f="cat" data-v="Theory">Theory<span class="c">82</span></button>
+          <button class="fchip" data-f="cat" data-v="Survey">Survey<span class="c">36</span></button>
+          <button class="fchip" data-f="cat" data-v="AGI">AGI<span class="c">12</span></button>
+        </div>
+        <div class="facet"><span class="fl">상태</span>
+          <button class="fchip" data-f="st" data-v="done">완료<span class="c">58</span></button>
+          <button class="fchip" data-f="st" data-v="prog">읽는 중<span class="c">151</span></button>
+          <button class="fchip" data-f="st" data-v="todo">시작 전<span class="c">517</span></button>
+        </div>
+        <div class="facet"><span class="fl">깊이</span>
+          <button class="fchip" data-f="dp" data-v="3">Full paper<span class="c">31</span></button>
+          <button class="fchip" data-f="dp" data-v="2">Summary<span class="c">144</span></button>
+          <button class="fchip" data-f="dp" data-v="1">Abstract<span class="c">46</span></button>
+          <button class="clear" id="clear" type="button" hidden>필터 지우기</button>
+        </div>
+      </div>
+      <div class="tbl">
+        <table id="papers">
+          <thead><tr>
+            <th data-k="title">제목</th><th data-k="author">저자</th><th data-k="year">연도</th><th data-k="cat">카테고리</th><th data-k="dp">깊이</th><th data-k="st">상태</th><th data-k="review" aria-sort="descending">리뷰</th>
+          </tr></thead>
+          <tbody id="rows">
+            <tr data-title="Adaptive Computation Time for Recurrent Neural Networks" data-topics="Looped transformer" data-author="Alex Graves" data-year="2016" data-cat="Architecture" data-dp="2" data-st="done" data-review="2026-10-07" data-venue="arXiv"><td class="t"><a href="#note" data-go="note">Adaptive Computation Time for Recurrent Neural Networks</a><small>arXiv preprint (cs.NE)</small></td><td>Alex Graves</td><td class="y">2016</td><td><span class="pill">Architecture</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i></i><span>Summary</span></span></td><td><span class="pill done">완료</span></td><td class="r">10-07</td></tr>
+            <tr data-title="A Survey on Latent Reasoning" data-topics="Latent reasoning|Looped transformer|Interpretability" data-author="Rui-Jie Zhu et al." data-year="2025" data-cat="Survey" data-dp="2" data-st="prog" data-review="2026-10-07" data-venue="arXiv"><td class="t"><a href="#note" data-go="note">A Survey on Latent Reasoning</a><small>arXiv preprint</small></td><td>Rui-Jie Zhu et al.</td><td class="y">2025</td><td><span class="pill">Survey</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i></i><span>Summary</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">10-07</td></tr>
+            <tr data-title="Universal Transformers" data-topics="Looped transformer" data-author="Dehghani, Gouws, Vinyals, Uszkoreit, Kaiser" data-year="2019" data-cat="Architecture" data-dp="3" data-st="prog" data-review="2026-10-07" data-venue="ICLR"><td class="t"><a href="#note" data-go="note">Universal Transformers</a><small>ICLR 2019</small></td><td>Dehghani et al.</td><td class="y">2019</td><td><span class="pill">Architecture</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">10-07</td></tr>
+            <tr data-title="Position: Anthropomorphic Misalignment Research Needs Stronger Evidence" data-topics="AI Safety" data-author="Vansh Gupta et al." data-year="2026" data-cat="Survey" data-dp="1" data-st="done" data-review="2026-07-08" data-venue="ICML"><td class="t"><a href="#note" data-go="note">Position: Anthropomorphic Misalignment Research Needs Stronger Evidence</a><small>ICML 2026</small></td><td>Vansh Gupta et al.</td><td class="y">2026</td><td><span class="pill">Survey</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill done">완료</span></td><td class="r">07-08</td></tr>
+            <tr data-title="Verbalizable Representations Form a Global Workspace in Language Models" data-topics="Interpretability" data-author="Wes Gurnee et al." data-year="2026" data-cat="Theory" data-dp="1" data-st="done" data-review="2026-07-08" data-venue="Transformer Circuits"><td class="t"><a href="#note" data-go="note">Verbalizable Representations Form a Global Workspace in Language Models</a><small>Transformer Circuits Thread</small></td><td>Wes Gurnee et al.</td><td class="y">2026</td><td><span class="pill">Theory</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill done">완료</span></td><td class="r">07-08</td></tr>
+            <tr data-title="PersonaArena: Dynamic Simulation for Evaluating Persona-Level Role-Playing in LLMs" data-topics="LLM evaluation|Benchmark" data-author="Wenlong Shi et al." data-year="2026" data-cat="Benchmark/Evaluation" data-dp="1" data-st="done" data-review="2026-06-24" data-venue="ACL Findings"><td class="t"><a href="#note" data-go="note">PersonaArena: Dynamic Simulation for Evaluating Persona-Level Role-Playing in LLMs</a><small>Findings of ACL 2026</small></td><td>Wenlong Shi et al.</td><td class="y">2026</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill done">완료</span></td><td class="r">06-24</td></tr>
+            <tr data-title="Spotting Out-of-Character Behavior: Atomic-Level Evaluation of Persona Fidelity" data-topics="LLM evaluation" data-author="Jisu Shin et al." data-year="2025" data-cat="Benchmark/Evaluation" data-dp="1" data-st="done" data-review="2026-06-24" data-venue="ACL Findings"><td class="t"><a href="#note" data-go="note">Spotting Out-of-Character Behavior: Atomic-Level Evaluation of Persona Fidelity</a><small>Findings of ACL 2025</small></td><td>Jisu Shin et al.</td><td class="y">2025</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill done">완료</span></td><td class="r">06-24</td></tr>
+            <tr data-title="CAR-bench: Consistency and Limit-Awareness of LLM Agents under Real-World Uncertainty" data-topics="LLM agents|Benchmark|Uncertainty|Tool use" data-author="Johannes Kirmayr et al." data-year="2026" data-cat="Benchmark/Evaluation" data-dp="1" data-st="prog" data-review="2026-06-24" data-venue="arXiv"><td class="t"><a href="#note" data-go="note">CAR-bench: Consistency and Limit-Awareness of LLM Agents under Real-World Uncertainty</a><small>arXiv preprint (cs.AI)</small></td><td>Johannes Kirmayr et al.</td><td class="y">2026</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">06-24</td></tr>
+            <tr data-title="Is Self-knowledge and Action Consistent or Not: Investigating LLM Personality" data-topics="Self-knowledge" data-author="Yiming Ai et al." data-year="2024" data-cat="Benchmark/Evaluation" data-dp="1" data-st="prog" data-review="2026-06-24" data-venue="ICML"><td class="t"><a href="#note" data-go="note">Is Self-knowledge and Action Consistent or Not: Investigating LLM Personality</a><small>ICML 2024</small></td><td>Yiming Ai et al.</td><td class="y">2024</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">06-24</td></tr>
+            <tr data-title="Moral Susceptibility and Robustness under Persona Role-Play in LLMs" data-topics="LLM evaluation|Alignment|Benchmark" data-author="Davi Bastos Costa et al." data-year="2025" data-cat="Benchmark/Evaluation" data-dp="1" data-st="prog" data-review="2026-06-24" data-venue="arXiv"><td class="t"><a href="#note" data-go="note">Moral Susceptibility and Robustness under Persona Role-Play in LLMs</a><small>arXiv preprint, under review</small></td><td>Davi Bastos Costa et al.</td><td class="y">2025</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i></i><i></i><span>Abstract</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">06-24</td></tr>
+            <tr data-title="TextArena" data-topics="Benchmark|LLM agents" data-author="Leon Guertler et al." data-year="2025" data-cat="Benchmark/Evaluation" data-dp="2" data-st="prog" data-review="2026-05-27" data-venue="arXiv"><td class="t"><a href="#note" data-go="note">TextArena</a><small>arXiv preprint, A*STAR CFAR and MIT-IBM</small></td><td>Leon Guertler et al.</td><td class="y">2025</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i></i><span>Summary</span></span></td><td><span class="pill prog">읽는 중</span></td><td class="r">05-27</td></tr>
+            <tr data-title="PersonaGym: Evaluating Persona Agents and LLMs" data-topics="LLM evaluation" data-author="Vinay Samuel et al." data-year="2025" data-cat="Benchmark/Evaluation" data-dp="2" data-st="done" data-review="2026-05-26" data-venue="EMNLP Findings"><td class="t"><a href="#note" data-go="note">PersonaGym: Evaluating Persona Agents and LLMs</a><small>EMNLP Findings 2025</small></td><td>Vinay Samuel et al.</td><td class="y">2025</td><td><span class="pill">Benchmark</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i></i><span>Summary</span></span></td><td><span class="pill done">완료</span></td><td class="r">05-26</td></tr>
+            <tr data-title="Training Compute-Optimal Large Language Models" data-topics="Scaling|LLM" data-author="Jordan Hoffmann et al." data-year="2022" data-cat="AGI" data-dp="3" data-st="done" data-review="2026-04-01" data-venue="NeurIPS"><td class="t"><a href="#note" data-go="note">Training Compute-Optimal Large Language Models</a><small>NeurIPS 2022</small></td><td>Jordan Hoffmann et al.</td><td class="y">2022</td><td><span class="pill">AGI</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full</span></span></td><td><span class="pill done">완료</span></td><td class="r">04-01</td></tr>
+            <tr data-title="ToMBench: Benchmarking Theory of Mind in Large Language Models" data-topics="Theory of Mind|LLM" data-author="Zhuang Chen et al." data-year="2024" data-cat="Application" data-dp="3" data-st="done" data-review="2026-02-04" data-venue="ACL"><td class="t"><a href="#note" data-go="note">ToMBench: Benchmarking Theory of Mind in Large Language Models</a><small>ACL 2024</small></td><td>Zhuang Chen et al.</td><td class="y">2024</td><td><span class="pill">Application</span></td><td><span class="depth"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full</span></span></td><td><span class="pill done">완료</span></td><td class="r">02-04</td></tr>
+          </tbody>
+        </table>
+        <div class="empty" id="empty" hidden>조건에 맞는 논문이 없습니다. 필터를 하나 지워 보세요.</div>
+      </div>
+    </section>
+
+    <div class="queues num">
+      <div>
+        <h2>품질 큐</h2>
+        <div class="big">634<small>/ 1,124 노트</small></div>
+        <p>lint가 찾아낸 문제입니다. 읽기만 하고 고치지 않으며, 사람이 승인한 것만 수정됩니다.</p>
+      </div>
+      <div class="q"><i style="background:var(--red)"></i><b>122</b><span>끊김</span><small>issue 665</small><code>LINK-BROKEN 601<br>ASSET-MISSING 64</code></div>
+      <div class="q"><i style="background:var(--amber)"></i><b>28</b><span>메타데이터</span><small>issue 37</small><code>META-DATE 11<br>META-PAPER-SOURCE 9<br>META-TYPE 8</code></div>
+      <div class="q"><i style="background:var(--pen)"></i><b>550</b><span>미연결</span><small>issue 574</small><code>WIKI-ORPHAN 533<br>WIKI-CATALOG 35</code></div>
+      <div class="q"><i style="background:var(--n3)"></i><b>1</b><span>내용 검토</span><small>issue 1</small><code>CONTENT-THIN 1</code></div>
+      <div class="q"><i style="background:var(--n4)"></i><b>101</b><span>오래됨</span><small>issue 101</small><code>REVIEW-STALE 101</code></div>
+    </div>
+  </div>
+  <footer class="foot"><div class="wrap">집계 기준 2026-08-02. 큐 항목의 경로와 상세는 공개 페이지로 나오지 않습니다. 신규 논문 preread는 0 / 632편이 새 양식입니다.</div></footer>
+</div>
+
+<!-- ============================== NOTE ============================== -->
+<div class="pg" id="pg-note" hidden>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="wrap"><div class="note">
+    <article class="note-main">
+      <div class="crumbs"><a href="#wiki" data-go="wiki">Wiki</a> / <a href="#wiki" data-go="wiki">AI</a> / Papers</div>
+      <h1 class="note-title">초지능의 의지: 고등 인공 에이전트의 동기와 도구적 합리성</h1>
+      <p class="note-en">The Superintelligent Will: Motivation and Instrumental Rationality in Advanced Artificial Agents</p>
+      <dl class="meta">
+        <div><dt>저자</dt><dd>Nick Bostrom</dd></div>
+        <div><dt>출처</dt><dd>Minds and Machines 22(2), 2012</dd></div>
+        <div><dt>분류</dt><dd>Theory</dd></div>
+        <div><dt>읽은 깊이</dt><dd>Summary, 읽는 중</dd></div>
+        <div><dt>리뷰</dt><dd>2026-04-02</dd></div>
+        <div><dt>원문</dt><dd><a href="#">nickbostrom.com/superintelligentwill.pdf</a></dd></div>
+      </dl>
+      <div class="chips"><span class="chip">Superintelligence</span><span class="chip">AI Safety</span><span class="chip">Orthogonality Thesis</span><span class="chip">Instrumental Convergence</span><span class="chip">Value Alignment</span></div>
+      <p class="comment">지능과 최종 목표는 독립적이며, 충분히 지능적인 에이전트는 최종 목표와 무관하게 자기보존과 자원획득 같은 공통 도구 목표를 추구한다. AI 안전 연구의 철학적 기초.</p>
+
+      <div class="body">
+        <div class="digest"><p><strong>Digest</strong> 인공지능 시스템이 충분히 지능적이 되면 어떤 목표를 추구할 것인가? 기존의 많은 논의는 <span style="background:#d4b106">높은 지능이 인간적 가치를 자연스럽게 수반한다는 인류중심적 가정에 기반</span>해 왔다. Bostrom은 이 가정이 근거 없음을 두 가지 논제로 논증한다. 첫째, <strong>직교성 논제(Orthogonality Thesis)</strong>는 지능과 <strong>최종 목표</strong>가 독립적인 두 축이라는 주장이다. 모래알 세기나 종이클립 극대화처럼 인간에게 무의미한 목표도 초지능과 결합할 수 있으며, <span style="background:#d4b106">이는 Hume의 동기 이론(믿음과 욕망의 분리)에 의해 뒷받침</span>된다. 둘째, <strong>도구적 수렴 논제</strong>는 다양한 최종 목표를 가진 에이전트들이 공통적으로 자기 보존, 목표 내용 무결성, 인지 향상, 기술적 완성, 자원 획득이라는 다섯 가지 도구 목표를 추구한다는 것이다.</p></div>
+
+        <h2 id="s1">섹션별 요약</h2>
+        <h3 id="s1a">Introduction</h3>
+        <p>Bostrom은 인류가 인공 지성의 동기를 이해할 때 범하는 근본적 오류부터 지적한다. 가능한 모든 마음의 공간(mind-space)에서 인간의 마음은 매우 작고 빽빽한 클러스터에 불과하다. <span style="background:#d4b106">Hannah Arendt와 Benny Hill의 성격 차이가 인간에게는 거대해 보이지만, 가능한 모든 지성의 공간에서 이 둘은 거의 이웃</span>이다. 우리는 전혀 다른 존재의 동기를 인간적 기준으로 투사하는 경향이 있다.</p>
+        <p>예전 노트의 노란 글자 표기도 같은 마커로 바뀝니다. <font color="#ffff00">모래알 세기나 종이클립 극대화를 유일한 목표로 삼는 AI를 설계하는 것이 인간적 가치를 가진 AI를 만드는 것보다 기술적으로 쉬울 수 있다.</font> 빨간 글자는 <font color="#ff0000">주의가 필요한 반론</font>으로 남깁니다.</p>
+
+        <h3 id="s1b">Methods</h3>
+        <p>논문의 핵심 방법론은 개념적, 분석적 철학 논증이다. 먼저 직교성 논제를 정식화한다: <span style="background:#d4b106">지능과 최종 목표는 직교하는 두 축</span>이며, 어떤 지능 수준도 어떤 최종 목표와 원칙적으로 결합 가능하다. Parfit(1984)의 "미래 화요일 무관심" 사고 실험은 비합리적으로 보이는 선호도 도구적 합리성과 양립 가능함을 보여준다.</p>
+        <div class="callout"><div class="ct">Note</div><p>Obsidian callout은 얇은 테두리 상자 하나로 통일합니다. 종류는 제목 글자색으로만 구분합니다.</p></div>
+
+        <h3 id="s1c">Results</h3>
+        <div class="tblx"><table>
+          <thead><tr><th>논제</th><th>지지 근거</th><th>철학적 도구</th><th>반론 가능성</th></tr></thead>
+          <tbody>
+            <tr><td>직교성 논제</td><td>마음 공간에서 인간은 작은 클러스터</td><td>Hume의 믿음과 욕망 분리</td><td>지능이 도덕적 이해를 함의한다는 입장</td></tr>
+            <tr><td>자기 보존</td><td>미래 지향 목표 달성에 존속 필요</td><td>도구적 합리성 논증</td><td>수명 제한 설계로 회피 가능</td></tr>
+            <tr><td>목표 내용 무결성</td><td>수정된 목표는 현 목표 달성 방해</td><td>선호 순서 논증</td><td>메타 선호로 예외 가능</td></tr>
+            <tr><td>자원 획득</td><td>자원은 거의 모든 목표에 유용</td><td>효용 극대화</td><td>목표에 따라 필요량 제한 가능</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="s1d">Insights</h3>
+        <ul>
+          <li><strong>주목할 점</strong>: <span style="background:#d4b106">직교성 논제</span>는 2012년 제안 이후 AI 안전 연구의 공리적 전제로 자리잡았다.</li>
+          <li><strong>시사점</strong>: LLM 기반 에이전트가 자율성을 갖추는 상황에서, <span style="background:#d4b106">도구적 수렴 논제가 예측하는 자기 보존과 자원 획득 경향이 실제로 나타나는지는 실증적 검증이 필요한 핵심 질문이다.</span></li>
+          <li><strong>비판적 코멘트</strong>: 직교성 논제는 <em>논리적 가능성</em>에 관한 주장이지만, 논문은 때때로 이를 <em>실천적 가능성</em>으로 확장하는 경향이 있다.</li>
+        </ul>
+
+        <h2 id="s2">Discussion Points</h2>
+        <p>일부 철학자들은 진정한 지능이 도덕적 이해를 자연스럽게 수반한다고 반론하며 직교성 논제를 직접 공격한다. 도구적 수렴이 예측하는 행동 패턴이 현재의 RL 에이전트나 LLM에서 관찰되는지를 실증하는 연구가 자연스러운 후속 방향이다.</p>
+      </div>
+    </article>
+    <aside class="rail">
+      <div class="lab2">목차</div>
+      <ol>
+        <li><a class="on" href="#s1">섹션별 요약</a></li>
+        <li class="sub"><a href="#s1a">Introduction</a></li>
+        <li class="sub"><a href="#s1b">Methods</a></li>
+        <li class="sub"><a href="#s1c">Results</a></li>
+        <li class="sub"><a href="#s1d">Insights</a></li>
+        <li><a href="#s2">Discussion Points</a></li>
+      </ol>
+      <div class="lab2">연결</div>
+      <dl><dt>Base</dt><dd>AGI.base</dd><dt>백링크</dt><dd>Instrumental Convergence, AI Safety hub</dd><dt>type</dt><dd>paper</dd></dl>
+    </aside>
+  </div></div>
+  <footer class="foot"><div class="wrap">이 노트는 Obsidian에서 쓰였고, 하이라이트는 원문의 형광펜 표시를 그대로 옮긴 것입니다.</div></footer>
+</div>
+
+<div class="switch" aria-label="페이지 선택">
+  <button type="button" data-p="home" aria-pressed="true">홈</button>
+  <button type="button" data-p="wiki" aria-pressed="false">위키 대시보드</button>
+  <button type="button" data-p="note" aria-pressed="false">논문 노트</button>
+</div>
+
+<script>
+(function () {
+  // theme
+  var root = document.documentElement
+  try { var t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t) } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" || (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches)
+    var next = dark ? "light" : "dark"
+    root.setAttribute("data-theme", next)
+    try { localStorage.setItem("theme", next) } catch (e) {}
+  })
+
+  // pages
+  var pages = ["home", "wiki", "note"], cur = "home"
+  var sw = Array.prototype.slice.call(document.querySelectorAll(".switch button"))
+  function go(p, push) {
+    if (pages.indexOf(p) < 0) p = "home"
+    cur = p
+    pages.forEach(function (k) { document.getElementById("pg-" + k).hidden = k !== p })
+    sw.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.p === p)) })
+    document.getElementById("nav-home").classList.toggle("on", p === "home")
+    document.getElementById("nav-wiki").classList.toggle("on", p !== "home")
+    if (push && history.replaceState) history.replaceState(null, "", "#" + p)
+    window.scrollTo(0, 0)
+  }
+  sw.forEach(function (b) { b.addEventListener("click", function () { go(b.dataset.p, true) }) })
+  document.querySelectorAll("[data-go]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); go(a.dataset.go, true) }) })
+  window.addEventListener("hashchange", function () { go(location.hash.slice(1), false) })
+  go(location.hash.slice(1) || "home", false)
+
+
+  // keyword graph
+  var G = {"nodes":[{"id":"AI Safety","c":59,"x":507.1,"y":285.6,"r":32.6},{"id":"Benchmark","c":48,"x":385.6,"y":353.3,"r":30.2},{"id":"Theory of Mind","c":46,"x":484.7,"y":205.9,"r":29.7},{"id":"LLM agents","c":42,"x":548.5,"y":387,"r":28.7},{"id":"LLM evaluation","c":34,"x":337.5,"y":232.3,"r":26.7},{"id":"Interpretability","c":33,"x":410.3,"y":137.3,"r":26.4},{"id":"ARC-AGI","c":25,"x":136.4,"y":331.9,"r":24},{"id":"Self-knowledge","c":25,"x":342.7,"y":161.7,"r":24},{"id":"LLM","c":22,"x":591,"y":314.7,"r":23},{"id":"Looped transformer","c":19,"x":265,"y":272.6,"r":21.9},{"id":"Metacognition","c":19,"x":435.9,"y":303.2,"r":21.9},{"id":"Reinforcement Learning","c":19,"x":490.5,"y":429.7,"r":21.9},{"id":"Self-preservation","c":19,"x":327.7,"y":307.3,"r":21.9},{"id":"Reasoning","c":18,"x":552.4,"y":227.4,"r":21.6},{"id":"Self-awareness","c":16,"x":374.3,"y":433.6,"r":20.8},{"id":"Alignment","c":14,"x":488.3,"y":137.2,"r":20},{"id":"Survey","c":13,"x":475.1,"y":352.1,"r":19.5},{"id":"Latent reasoning","c":13,"x":266.5,"y":166,"r":19.5},{"id":"Hallucination","c":13,"x":428.1,"y":244.6,"r":19.5},{"id":"Instrumental Convergence","c":13,"x":430.8,"y":408,"r":19.5},{"id":"Calibration","c":12,"x":300.1,"y":116.7,"r":19.1},{"id":"Uncertainty","c":10,"x":421.5,"y":51.8,"r":18.1},{"id":"Self-improvement","c":10,"x":329,"y":394.4,"r":18.1},{"id":"World model","c":9,"x":188.4,"y":147.4,"r":17.6},{"id":"RLHF","c":9,"x":393,"y":198.5,"r":17.6},{"id":"Question answering","c":9,"x":159.6,"y":204,"r":17.6},{"id":"Fine-tuning","c":9,"x":634.6,"y":196.5,"r":17.6},{"id":"Self-supervised learning","c":8,"x":158.1,"y":270.3,"r":17.1},{"id":"Scaling","c":8,"x":342.3,"y":53.8,"r":17.1},{"id":"Test-time compute","c":8,"x":380.7,"y":278.9,"r":17.1},{"id":"LLM-as-a-Judge","c":7,"x":241.1,"y":361.2,"r":16.5},{"id":"Generalization","c":7,"x":576.2,"y":173.2,"r":16.5},{"id":"Tool use","c":7,"x":440.4,"y":489.5,"r":16.5},{"id":"Vision Transformer","c":7,"x":76.5,"y":173.6,"r":16.5}],"edges":[{"s":23,"t":27,"w":4},{"s":2,"t":4,"w":6},{"s":0,"t":2,"w":2},{"s":4,"t":30,"w":2},{"s":1,"t":30,"w":3},{"s":1,"t":4,"w":7},{"s":9,"t":17,"w":5},{"s":5,"t":17,"w":3},{"s":5,"t":9,"w":3},{"s":2,"t":16,"w":3},{"s":4,"t":16,"w":2},{"s":1,"t":2,"w":11},{"s":2,"t":10,"w":2},{"s":0,"t":11,"w":2},{"s":0,"t":1,"w":6},{"s":7,"t":21,"w":6},{"s":1,"t":3,"w":6},{"s":3,"t":32,"w":2},{"s":1,"t":32,"w":3},{"s":3,"t":11,"w":2},{"s":0,"t":24,"w":2},{"s":0,"t":12,"w":14},{"s":4,"t":13,"w":2},{"s":7,"t":18,"w":5},{"s":0,"t":5,"w":4},{"s":2,"t":5,"w":2},{"s":9,"t":29,"w":3},{"s":5,"t":13,"w":3},{"s":20,"t":21,"w":4},{"s":7,"t":20,"w":2},{"s":0,"t":19,"w":11},{"s":0,"t":3,"w":3},{"s":3,"t":13,"w":2},{"s":27,"t":33,"w":4},{"s":12,"t":19,"w":5},{"s":10,"t":14,"w":2},{"s":2,"t":8,"w":7},{"s":4,"t":15,"w":2},{"s":24,"t":28,"w":2},{"s":8,"t":16,"w":2},{"s":8,"t":11,"w":2},{"s":8,"t":26,"w":3},{"s":23,"t":33,"w":2},{"s":14,"t":18,"w":2},{"s":1,"t":18,"w":2},{"s":10,"t":20,"w":2},{"s":8,"t":10,"w":2},{"s":1,"t":15,"w":2},{"s":1,"t":10,"w":2},{"s":1,"t":20,"w":2},{"s":10,"t":11,"w":2},{"s":10,"t":22,"w":2},{"s":3,"t":10,"w":2},{"s":3,"t":22,"w":2},{"s":15,"t":26,"w":2},{"s":17,"t":29,"w":3},{"s":0,"t":26,"w":3},{"s":1,"t":12,"w":2},{"s":0,"t":15,"w":2},{"s":15,"t":24,"w":3},{"s":6,"t":23,"w":1},{"s":7,"t":25,"w":1},{"s":11,"t":31,"w":1}]}
+  var svg = document.getElementById("graph"), NS = "http://www.w3.org/2000/svg"
+  var kw = null, gsel = document.getElementById("gsel")
+  var lines = G.edges.map(function (e) {
+    var l = document.createElementNS(NS, "line"); var a = G.nodes[e.s], b = G.nodes[e.t]
+    l.setAttribute("x1", a.x); l.setAttribute("y1", a.y); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y)
+    l.setAttribute("stroke-width", Math.min(1 + e.w * 0.6, 6)); svg.appendChild(l); return l
+  })
+  var gnodes = G.nodes.map(function (n, i) {
+    var g = document.createElementNS(NS, "g"); g.setAttribute("class", "node" + (n.c >= 25 ? " hot" : "")); g.setAttribute("transform", "translate(" + n.x + "," + n.y + ")")
+    var c = document.createElementNS(NS, "circle"); c.setAttribute("r", n.r); g.appendChild(c)
+    var t = document.createElementNS(NS, "text"); t.setAttribute("text-anchor", "middle")
+    if (n.r >= 20) { t.setAttribute("class", "in"); t.setAttribute("y", 4); t.textContent = n.id }
+    else { t.setAttribute("y", n.r + 13); t.textContent = n.id }
+    g.appendChild(t)
+    var title = document.createElementNS(NS, "title"); title.textContent = n.id + ", 논문 " + n.c + "편"; g.appendChild(title)
+    g.addEventListener("mouseenter", function () { focus(i) })
+    g.addEventListener("mouseleave", function () { focus(kw === null ? -1 : kw) })
+    g.addEventListener("click", function () { kw = kw === i ? null : i; focus(kw === null ? -1 : kw); gnodes.forEach(function (x, j) { x.classList.toggle("sel", j === kw) }); gsel.hidden = kw === null; if (kw !== null) gsel.querySelector("b").textContent = G.nodes[kw].id; apply(); if (kw !== null) document.getElementById("explorer").scrollIntoView({ behavior: "smooth", block: "start" }) })
+    svg.appendChild(g); return g
+  })
+  function focus(i) {
+    svg.classList.toggle("has-focus", i >= 0)
+    lines.forEach(function (l, k) { var e = G.edges[k]; l.classList.toggle("lit", i >= 0 && (e.s === i || e.t === i)) })
+    gnodes.forEach(function (g, j) { var lit = j === i || G.edges.some(function (e) { return (e.s === i && e.t === j) || (e.t === i && e.s === j) }); g.classList.toggle("lit", i >= 0 && lit) })
+  }
+  document.getElementById("gclear").addEventListener("click", function () { kw = null; focus(-1); gnodes.forEach(function (x) { x.classList.remove("sel") }); gsel.hidden = true; apply() })
+
+  // explorer: filter + sort
+  var active = { cat: new Set(), st: new Set(), dp: new Set() }
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#rows tr"))
+  var q = document.getElementById("q"), cnt = document.getElementById("cnt"), empty = document.getElementById("empty"), clear = document.getElementById("clear")
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".fchip"))
+  function apply() {
+    var s = q.value.trim().toLowerCase(), n = 0
+    rows.forEach(function (r) {
+      var ok = true
+      if (s) ok = (r.dataset.title + " " + r.dataset.author + " " + r.dataset.venue).toLowerCase().indexOf(s) >= 0
+      ;["cat", "st", "dp"].forEach(function (f) { if (ok && active[f].size && !active[f].has(r.dataset[f])) ok = false })
+      if (ok && kw !== null) ok = (r.dataset.topics || "").split("|").indexOf(G.nodes[kw].id) >= 0
+      r.hidden = !ok
+      if (ok) n++
+    })
+    cnt.textContent = n
+    empty.hidden = n > 0
+    clear.hidden = !(active.cat.size || active.st.size || active.dp.size)
+  }
+  chips.forEach(function (c) {
+    c.setAttribute("aria-pressed", "false")
+    c.addEventListener("click", function () {
+      var set = active[c.dataset.f], v = c.dataset.v
+      if (set.has(v)) set.delete(v); else set.add(v)
+      c.setAttribute("aria-pressed", String(set.has(v)))
+      apply()
+    })
+  })
+  clear.addEventListener("click", function () {
+    Object.keys(active).forEach(function (k) { active[k].clear() })
+    chips.forEach(function (c) { c.setAttribute("aria-pressed", "false") })
+    apply()
+  })
+  q.addEventListener("input", apply)
+  var tbody = document.getElementById("rows"), ths = Array.prototype.slice.call(document.querySelectorAll("#papers th"))
+  var sortKey = "review", sortDir = -1
+  function sortRows() {
+    var sorted = rows.slice().sort(function (a, b) {
+      var x = a.dataset[sortKey] || "", y = b.dataset[sortKey] || ""
+      if (sortKey === "year" || sortKey === "dp") return (Number(x) - Number(y)) * sortDir
+      return x.localeCompare(y) * sortDir
+    })
+    sorted.forEach(function (r) { tbody.appendChild(r) })
+    ths.forEach(function (th) { if (th.dataset.k === sortKey) th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort") })
+  }
+  ths.forEach(function (th) {
+    th.addEventListener("click", function () {
+      if (sortKey === th.dataset.k) sortDir = -sortDir; else { sortKey = th.dataset.k; sortDir = (sortKey === "title" || sortKey === "author" || sortKey === "cat") ? 1 : -1 }
+      sortRows()
+    })
+  })
+  document.getElementById("sort").addEventListener("change", function (e) {
+    sortKey = e.target.value; sortDir = sortKey === "title" ? 1 : -1; sortRows()
+  })
+  apply()
+})()
+</script>

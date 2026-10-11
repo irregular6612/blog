@@ -1,24 +1,55 @@
 @use "../../styles/variables.scss" as *;
 
 .backlinks {
+  display: flex;
   flex-direction: column;
+  font-size: 0.82rem;
 
-  & > h3 {
-    font-size: 1rem;
-    margin: 0;
+  & > .lab2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mute);
+    margin-bottom: 0.45rem;
   }
 
-  & > ul.overflow {
+  & .backlinks-count {
+    font-family: var(--display);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  & > .backlinks-list {
     list-style: none;
     padding: 0;
-    margin: 0.5rem 0;
-    max-height: calc(100% - 2rem);
-    overscroll-behavior: contain;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
 
     & > li {
+      margin: 0;
+      line-height: 1.4;
+      color: var(--fg);
+
       & > a {
-        background-color: transparent;
+        color: var(--fg);
+        font-weight: 400;
+        background: none;
+        padding: 0;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        &:hover {
+          color: var(--pen);
+        }
       }
+    }
+
+    & > .backlinks-empty {
+      color: var(--mute);
     }
   }
 }

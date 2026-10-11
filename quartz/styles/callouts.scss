@@ -36,23 +36,23 @@
 
   &[data-callout] {
     --color: #448aff;
-    --border: #448aff44;
-    --bg: #448aff10;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-note);
   }
 
   &[data-callout="abstract"] {
     --color: #00b0ff;
-    --border: #00b0ff44;
-    --bg: #00b0ff10;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-abstract);
   }
 
   &[data-callout="info"],
   &[data-callout="todo"] {
     --color: #00b8d4;
-    --border: #00b8d444;
-    --bg: #00b8d410;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-info);
   }
 
@@ -62,29 +62,29 @@
 
   &[data-callout="tip"] {
     --color: #00bfa5;
-    --border: #00bfa544;
-    --bg: #00bfa510;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-tip);
   }
 
   &[data-callout="success"] {
     --color: #09ad7a;
-    --border: #09ad7144;
-    --bg: #09ad7110;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-success);
   }
 
   &[data-callout="question"] {
     --color: #dba642;
-    --border: #dba64244;
-    --bg: #dba64210;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-question);
   }
 
   &[data-callout="warning"] {
     --color: #db8942;
-    --border: #db894244;
-    --bg: #db894210;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-warning);
   }
 
@@ -92,8 +92,8 @@
   &[data-callout="danger"],
   &[data-callout="bug"] {
     --color: #db4242;
-    --border: #db424244;
-    --bg: #db424210;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-failure);
   }
 
@@ -107,14 +107,14 @@
 
   &[data-callout="example"] {
     --color: #7a43b5;
-    --border: #7a43b544;
-    --bg: #7a43b510;
+    --border: var(--line);
+    --bg: var(--card);
     --callout-icon: var(--callout-icon-example);
   }
 
   &[data-callout="quote"] {
     --color: var(--secondary);
-    --border: var(--lightgray);
+    --border: var(--line);
     --callout-icon: var(--callout-icon-quote);
   }
 

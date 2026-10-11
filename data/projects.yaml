@@ -2,6 +2,9 @@
   lab: LCBL
   year: 2025
   authors: "Jini Tae, Juhyeon Park, Wonil Choi"
+  summary:
+    en: "Compares human and AI valence and arousal ratings using 1,440 generative facial images"
+    ko: "생성형 얼굴 이미지 1,440장으로 사람 1,000명과 AI 모델 2종의 정서가, 각성 평정을 비교"
   abstractEn: >
     This study compares human and AI emotion recognition patterns—specifically valence and
     arousal—using 1,440 generative facial images. 1,000 Korean adults rated stimuli balanced
@@ -30,6 +33,9 @@
   lab: LCBL
   year: 2025
   authors: "Hyeonah Baek, Juhyeon Park, Wonil Choi"
+  summary:
+    en: "Tests whether a Korean English-education corpus from the CSAT and high-school textbooks (4,195 passages, 859,346 tokens) better predicts L2 word processing"
+    ko: "수능과 고등학교 교과서로 만든 한국 영어교육 코퍼스(지문 4,195편, 859,346 토큰)로 L2 어휘 처리 예측력을 검증"
   abstractKo: >
     제2언어(L2) 연구에서 사용되는 어휘 빈도 규준(frequency norms)은 대개 원어민 코퍼스에서
     도출되어, 학습자가 실제로 받는 입력과 불일치한다. 본 연구는 교육 기반 빈도 규준이 L2

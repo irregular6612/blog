@@ -26,13 +26,24 @@ interface BreadcrumbOptions {
    * Whether to display the current page in the breadcrumbs.
    */
   showCurrentPage: boolean
+  /**
+   * The Obsidian vault is mounted at content/<vaultFolder>. When a page lives under it, the
+   * root crumb and the vault folder crumb collapse into one crumb named vaultName that links
+   * to vaultTarget (e.g. "Wiki / AI / Papers" instead of "Home / public / AI / Papers").
+   */
+  vaultFolder?: string
+  vaultName: string
+  vaultTarget: FullSlug
 }
 
 const defaultOptions: BreadcrumbOptions = {
-  spacerSymbol: "❯",
+  spacerSymbol: "/",
   rootName: "Home",
   resolveFrontmatterTitle: true,
   showCurrentPage: true,
+  vaultFolder: "public",
+  vaultName: "Wiki",
+  vaultTarget: "wiki" as FullSlug,
 }
 
 function formatCrumb(displayName: string, baseSlug: FullSlug, currentSlug: SimpleSlug): CrumbData {
@@ -72,16 +83,40 @@ export default ((opts?: Partial<BreadcrumbOptions>) => {
       return crumb
     })
 
+    const inVault =
+      options.vaultFolder !== undefined &&
+      pathNodes.length > 2 &&
+      pathNodes[1].isFolder &&
+      pathNodes[1].slugSegment === options.vaultFolder
+    if (inVault) {
+      crumbs.splice(0, 2, {
+        displayName: options.vaultName,
+        path: resolveRelative(fileData.slug!, options.vaultTarget),
+      })
+    }
+
     if (!options.showCurrentPage) {
       crumbs.pop()
+    }
+
+    if (crumbs.length === 0) {
+      return null
     }
 
     return (
       <nav class={classNames(displayClass, "breadcrumb-container")} aria-label="breadcrumbs">
         {crumbs.map((crumb, index) => (
           <div class="breadcrumb-element">
-            <a href={crumb.path}>{crumb.displayName}</a>
-            {index !== crumbs.length - 1 && <p>{` ${options.spacerSymbol} `}</p>}
+            {crumb.path ? (
+              <a href={crumb.path}>{crumb.displayName}</a>
+            ) : (
+              <span>{crumb.displayName}</span>
+            )}
+            {index !== crumbs.length - 1 && (
+              <span class="breadcrumb-spacer" aria-hidden="true">
+                {options.spacerSymbol}
+              </span>
+            )}
           </div>
         ))}
       </nav>

@@ -33,6 +33,10 @@ export interface Profile {
   photo?: string
   interests: string[]
   contacts: Contact[]
+  // The research question shown as the landing statement, and the part of it
+  // that gets the marker underline (must be a substring of `question`).
+  question?: Localized<string>
+  questionMark?: Localized<string>
 }
 
 export interface NewsItem {
@@ -74,6 +78,8 @@ export interface Project {
   pdf?: string
   abstractKo?: string
   abstractEn?: string
+  // One-line description shown under the authors on the landing.
+  summary?: Localized<string>
   // When true, the project is also surfaced on the Publications page/teaser.
   published?: boolean
 }
@@ -171,6 +177,46 @@ export function labBadgeClass(lab: string): "lab-lcbl" | "lab-ds" | "lab-other" 
   if (key === "lcbl") return "lab-lcbl"
   if (key === "ds lab" || key === "dslab") return "lab-ds"
   return "lab-other"
+}
+
+// Split prose into sentences at sentence-ending punctuation (optionally
+// followed by closing quotes/brackets) that is followed by whitespace. The
+// punctuation stays with its sentence; empty pieces are dropped.
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?\u3002\uff01\uff1f]["'\u201d\u2019)\]]*)\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+}
+
+export interface MarkedText {
+  before: string
+  mark: string
+  after: string
+}
+
+// Locate the first occurrence of `phrase` in `text` and split around it, so
+// the caller can wrap the match (marker underline, bold author name, ...).
+export function markPhrase(text: string, phrase: string): MarkedText | null {
+  if (!phrase) return null
+  const i = text.indexOf(phrase)
+  if (i < 0) return null
+  return { before: text.slice(0, i), mark: phrase, after: text.slice(i + phrase.length) }
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+// Lede lines for the landing: the bio split into sentences, with the research
+// question (optionally quoted) removed, since the statement below repeats it.
+export function ledeLines(bio: string, question?: string): string[] {
+  let text = bio.replace(/\s+/g, " ")
+  if (question) {
+    const quote = "[\"'\u201c\u201d\u2018\u2019]?"
+    text = text.replace(new RegExp(quote + escapeRegExp(question) + quote, "g"), "")
+  }
+  return splitSentences(text)
 }
 
 declare module "vfile" {
