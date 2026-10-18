@@ -860,6 +860,20 @@
     }
   }
 
+  .paper-formats {
+    padding: 1rem 1.2rem;
+    margin-top: 1.2rem;
+
+    h2 {
+      font-size: 1rem;
+    }
+    p {
+      margin: 0.4rem 0 0;
+      font-size: 0.84rem;
+      color: var(--mute);
+    }
+  }
+
   // ---------- quality queues ----------
   .queues {
     display: grid;

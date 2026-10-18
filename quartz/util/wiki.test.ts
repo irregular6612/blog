@@ -14,6 +14,7 @@ import {
 } from "./wiki"
 import type { WikiPaperInput } from "./wiki"
 import { extractPaperRecord } from "./papers"
+import type { WikiPapers } from "./wikiPapers"
 
 const raw = {
   schema_version: "wiki-public-v1",
@@ -89,7 +90,14 @@ describe("loadWikiSummary", () => {
 describe("wiki dashboard model", () => {
   const summary = normalizeWikiSummary(raw)
   const record = (i: number, fm: Record<string, unknown>): WikiPaperInput => ({
-    ...extractPaperRecord({ type: "paper", title: `P${i}`, ...fm }, `public/AI/Papers/p${i}`),
+    ...extractPaperRecord({ type: "paper", title: `P${i}`, ...fm }, `public/AI/Papers/p${i}`, {
+      slug: `public/AI/Papers/p${i}`,
+      format: "other",
+      management: "unconfirmed",
+      upgrade_status: "not_planned",
+      topics: i === 1 ? ["LLM agents", "ARC-AGI"] : i === 2 ? ["ARC-AGI"] : [],
+      signals: {},
+    }),
     venue: "arXiv",
   })
 
@@ -152,7 +160,22 @@ describe("wiki dashboard model", () => {
       }),
       record(3, { "Read-Depth": "📕 Unread", Category: "Weird", Topic: "TBD" }),
     ]
-    const data = buildWikiDashboardData(summary, records, new Date(2026, 9, 11))
+    const engine: WikiPapers = {
+      schema_version: "wiki-papers-v1",
+      generated_at: "2026-10-18T00:00:00Z",
+      source_revision: "abc123",
+      papers: [],
+      quality: { by_format: { other: 3 }, planned_upgrades: 2, protected_current_v3: 0 },
+      graph: {
+        nodes: [
+          { id: "ARC-AGI", count: 2 },
+          { id: "LLM agents", count: 1 },
+        ],
+        edges: [{ s: 0, t: 1, w: 1 }],
+      },
+    }
+    const data = buildWikiDashboardData(summary, records, new Date(2026, 9, 11), engine)
+    assert.deepEqual(data.quality, engine.quality)
     assert.equal(data.builtOn, "2026-10-11")
     assert.equal(data.papersTotal, 3)
     assert.equal(data.reviewedThisMonth, 1)

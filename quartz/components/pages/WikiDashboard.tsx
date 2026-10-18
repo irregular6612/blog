@@ -4,6 +4,7 @@ import type { FullSlug } from "../../util/path"
 import type { HealthBucket, WikiDashboardData, WikiPaperRow } from "../../util/wiki"
 import { DEPTH_LABELS, STATUS_LABELS, categoryLabel } from "../../util/wiki"
 import { GRAPH_HEIGHT, GRAPH_WIDTH, HOT_COUNT, labelInside } from "../../util/keywordGraph"
+import { BODY_FORMAT_LABELS, type BodyFormat } from "../../util/paperBody"
 import type { KeywordGraph } from "../../util/keywordGraph"
 import style from "../styles/wikiDashboard.scss"
 // @ts-ignore — Quartz bundles inline scripts as strings at build time
@@ -506,6 +507,20 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             더 보기<span class="c">{n(hidden)}편 남음</span>
           </button>
         </div>
+      </section>
+
+      <section class="card paper-formats" id="wk-paper-formats" aria-label="논문 형식 대기목록">
+        <h2>논문 형식 대기목록</h2>
+        <p>
+          전환 대기 {n(data.quality.planned_upgrades)}편 · 현행 v3 보호{" "}
+          {n(data.quality.protected_current_v3)}편
+        </p>
+        <p>
+          {Object.entries(data.quality.by_format)
+            .map(([format, count]) => `${BODY_FORMAT_LABELS[format as BodyFormat]} ${n(count)}편`)
+            .join(" · ")}
+        </p>
+        <p>대기 상태만 표시하며 본문을 자동 수정하지 않습니다.</p>
       </section>
 
       <div class="queues num" id="wk-queues">

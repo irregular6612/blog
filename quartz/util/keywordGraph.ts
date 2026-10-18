@@ -1,6 +1,4 @@
-// Topic keyword co-occurrence graph for the /wiki dashboard ("관심 지도").
-// Pure and deterministic: the same records always yield the same nodes, edges
-// and coordinates, so the SVG can be rendered statically at build time.
+// Presentation-only deterministic layout for the Python engine keyword graph.
 
 export interface KeywordNode {
   id: string
@@ -21,90 +19,13 @@ export interface KeywordGraph {
   edges: KeywordEdge[]
 }
 
-export interface KeywordGraphOptions {
-  top?: number
-  minEdge?: number
-  iterations?: number
+export interface KeywordGraphInput {
+  nodes: { id: string; count: number }[]
+  edges: KeywordEdge[]
 }
 
 export const GRAPH_WIDTH = 760
 export const GRAPH_HEIGHT = 520
-
-const MAX_KEYWORD_LENGTH = 40
-
-// Keywords that are not research topics (placeholders, affiliations).
-const STOP_KEYWORDS = new Set(["tbd", "gist ds lab"])
-
-// Lower-cased raw keyword -> canonical label. Covers both true synonyms
-// (RL -> Reinforcement Learning) and the preferred casing of common topics.
-export const KEYWORD_SYNONYMS: Readonly<Record<string, string>> = {
-  "llm agent": "LLM agents",
-  "llm agents": "LLM agents",
-  "llm-based agents": "LLM agents",
-  "ai agent": "LLM agents",
-  "ai agents": "LLM agents",
-  agents: "LLM agents",
-  arc: "ARC-AGI",
-  "arc-agi": "ARC-AGI",
-  "arc-agi-2": "ARC-AGI",
-  "mechanistic interpretability": "Interpretability",
-  xai: "Interpretability",
-  interpretability: "Interpretability",
-  explainability: "Interpretability",
-  safety: "AI Safety",
-  "ai safety": "AI Safety",
-  "llm safety": "AI Safety",
-  rl: "Reinforcement Learning",
-  "reinforcement learning": "Reinforcement Learning",
-  "self-awareness": "Self-awareness",
-  "llm self-awareness": "Self-awareness",
-  "self-knowledge": "Self-knowledge",
-  "llm self-knowledge": "Self-knowledge",
-  "llm introspection": "Self-knowledge",
-  introspection: "Self-knowledge",
-  benchmark: "Benchmark",
-  benchmarks: "Benchmark",
-  "llm benchmark": "Benchmark",
-  "recurrent depth": "Looped transformer",
-  "looped transformer": "Looped transformer",
-  "looped transformers": "Looped transformer",
-  evaluation: "LLM evaluation",
-  "llm evaluation": "LLM evaluation",
-  reasoning: "Reasoning",
-  "llm reasoning": "Reasoning",
-  "latent reasoning": "Latent reasoning",
-  "theory of mind": "Theory of Mind",
-  tom: "Theory of Mind",
-  llm: "LLM",
-  llms: "LLM",
-  "large language model": "LLM",
-  "large language models": "LLM",
-  metacognition: "Metacognition",
-  "self-preservation": "Self-preservation",
-  "self-improvement": "Self-improvement",
-  "world model": "World model",
-  "world models": "World model",
-  "question answering": "Question answering",
-  "fine-tuning": "Fine-tuning",
-  finetuning: "Fine-tuning",
-  "self-supervised learning": "Self-supervised learning",
-  "test-time compute": "Test-time compute",
-  "tool use": "Tool use",
-  "llm-as-a-judge": "LLM-as-a-Judge",
-  "llm as a judge": "LLM-as-a-Judge",
-  alignment: "Alignment",
-  hallucination: "Hallucination",
-  calibration: "Calibration",
-  uncertainty: "Uncertainty",
-  survey: "Survey",
-  "instrumental convergence": "Instrumental Convergence",
-  rlhf: "RLHF",
-  scaling: "Scaling",
-  "scaling laws": "Scaling",
-  generalization: "Generalization",
-  "vision transformer": "Vision Transformer",
-  vit: "Vision Transformer",
-}
 
 export const HOT_COUNT = 25
 
@@ -123,52 +44,6 @@ export function labelWidth(id: string, inside: boolean): number {
 export function labelInside(node: { id: string; count: number; r: number }): boolean {
   if (node.r < 20) return false
   return node.count >= HOT_COUNT || labelWidth(node.id, true) <= node.r * 2 - 6
-}
-
-// Splits a raw Topic string into trimmed keywords, dropping placeholders,
-// empties and over-long phrases. No synonym mapping here.
-export function splitTopic(topic: string): string[] {
-  return topic
-    .split(/[,;/]/)
-    .map((k) => k.trim())
-    .filter((k) => k.length > 0 && k !== "—" && k.length <= MAX_KEYWORD_LENGTH)
-    .filter((k) => !STOP_KEYWORDS.has(k.toLowerCase()))
-}
-
-// Builds a resolver that maps raw keywords to canonical labels: synonym table
-// first, otherwise the most frequent casing seen in the corpus (ties broken
-// alphabetically so the choice is deterministic).
-export function createKeywordCanonicalizer(topics: string[]): (raw: string) => string {
-  const casings = new Map<string, Map<string, number>>()
-  for (const topic of topics) {
-    for (const raw of splitTopic(topic)) {
-      const key = raw.toLowerCase()
-      if (KEYWORD_SYNONYMS[key]) continue
-      const variants = casings.get(key) ?? new Map<string, number>()
-      variants.set(raw, (variants.get(raw) ?? 0) + 1)
-      casings.set(key, variants)
-    }
-  }
-  const preferred = new Map<string, string>()
-  for (const [key, variants] of casings) {
-    const best = [...variants.entries()].sort(
-      (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
-    )[0]
-    preferred.set(key, best[0])
-  }
-  return (raw: string) => {
-    const key = raw.trim().toLowerCase()
-    return KEYWORD_SYNONYMS[key] ?? preferred.get(key) ?? raw.trim()
-  }
-}
-
-// Canonical, de-duplicated keywords of one Topic string.
-export function topicKeywords(topic: string, canonical: (raw: string) => string): string[] {
-  return [...new Set(splitTopic(topic).map(canonical))]
-}
-
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0
 }
 
 function round1(v: number): number {
@@ -320,74 +195,14 @@ function footprint(p: LayoutNode, vx: number, d: number): number {
   return p.r + (p.half - p.r) * horiz + (p.inside ? 0 : 10)
 }
 
-export function buildKeywordGraph(
-  records: { topic: string }[],
-  opts: KeywordGraphOptions = {},
-): KeywordGraph {
-  const top = opts.top ?? 34
-  const minEdge = opts.minEdge ?? 2
-  const iterations = opts.iterations ?? 600
-
-  const canonical = createKeywordCanonicalizer(records.map((r) => r.topic))
-  const perPaper = records.map((r) => topicKeywords(r.topic, canonical))
-
-  const counts = new Map<string, number>()
-  for (const kws of perPaper) {
-    for (const kw of kws) counts.set(kw, (counts.get(kw) ?? 0) + 1)
-  }
-  const ranked = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || compareStrings(a[0], b[0]))
-    .slice(0, top)
-  const index = new Map(ranked.map(([id], i) => [id, i]))
-
-  const pairs = new Map<string, number>()
-  for (const kws of perPaper) {
-    const ids = kws
-      .map((kw) => index.get(kw))
-      .filter((i): i is number => i !== undefined)
-      .sort((a, b) => a - b)
-    for (let a = 0; a < ids.length; a++) {
-      for (let b = a + 1; b < ids.length; b++) {
-        const key = `${ids[a]}-${ids[b]}`
-        pairs.set(key, (pairs.get(key) ?? 0) + 1)
-      }
-    }
-  }
-  const all: KeywordEdge[] = [...pairs.entries()]
-    .map(([key, w]) => {
-      const [s, t] = key.split("-").map(Number)
-      return { s, t, w }
-    })
-    .sort((a, b) => b.w - a.w || a.s - b.s || a.t - b.t)
-
-  const kept = new Set<string>()
-  const edges: KeywordEdge[] = []
-  const keep = (e: KeywordEdge) => {
-    const key = `${e.s}-${e.t}`
-    if (kept.has(key)) return
-    kept.add(key)
-    edges.push(e)
-  }
-  for (const e of all) if (e.w >= minEdge) keep(e)
-  // Every node keeps at least its strongest co-occurrence, even below minEdge,
-  // so no keyword floats alone when it shares any paper with another keyword.
-  for (let i = 0; i < ranked.length; i++) {
-    const strongest = all.find((e) => e.s === i || e.t === i)
-    if (strongest) keep(strongest)
-  }
-  edges.sort((a, b) => a.s - b.s || a.t - b.t)
-
-  const positions = layout(
-    ranked.map(([id, count]) => ({ id, count })),
-    edges,
-    iterations,
-  )
-  const nodes: KeywordNode[] = ranked.map(([id, count], i) => ({
+export function layoutKeywordGraph(graph: KeywordGraphInput, iterations = 600): KeywordGraph {
+  const positions = layout(graph.nodes, graph.edges, iterations)
+  const nodes: KeywordNode[] = graph.nodes.map(({ id, count }, i) => ({
     id,
     count,
     x: round1(positions[i].x),
     y: round1(positions[i].y),
     r: round1(nodeRadius(count)),
   }))
-  return { nodes, edges }
+  return { nodes, edges: graph.edges }
 }

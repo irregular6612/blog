@@ -11,6 +11,8 @@ import {
 // @ts-ignore — Quartz bundles inline scripts as strings at build time
 import script from "../scripts/papersDashboard.inline"
 
+import { BODY_FORMAT_LABELS, type BodyFormat } from "../../util/paperBody"
+
 const STATUS_VALUES: ReadingStatus[] = ["Not Started", "In progress", "Done"]
 const EVIDENCE_VALUES: QualityGrade[] = ["A", "B", "C", "D"]
 
@@ -125,6 +127,22 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
           </div>
         ))}
       </div>
+
+      <section class="papers-preread-filters" aria-label="논문 형식 대기목록">
+        <div class="papers-preread-heading">
+          <b>논문 형식 대기목록</b>
+          <span>본문을 자동 수정하지 않습니다.</span>
+        </div>
+        <p>
+          전환 대기 {data.quality.planned_upgrades}편 · 현행 v3 보호{" "}
+          {data.quality.protected_current_v3}편
+        </p>
+        <p>
+          {Object.entries(data.quality.by_format)
+            .map(([format, count]) => `${BODY_FORMAT_LABELS[format as BodyFormat]} ${count}편`)
+            .join(" · ")}
+        </p>
+      </section>
 
       {/* 2. reading progress by category */}
       <div class="papers-charts">

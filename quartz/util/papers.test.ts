@@ -5,12 +5,26 @@ import {
   normalizeGrade,
   bucketCategory,
   parseYear,
-  extractPaperRecord,
+  extractPaperRecord as extractEnginePaperRecord,
   aggregate,
   selectSpotlight,
   collectPrereadFilterValues,
   TOP_CATEGORIES,
 } from "./papers"
+
+// Metadata display fixtures: assessment values stand in for Python output.
+function extractPaperRecord(fm: Record<string, unknown>, slug: string) {
+  return extractEnginePaperRecord(fm, slug, {
+    slug,
+    format: "other",
+    management: "unconfirmed",
+    upgrade_status: "not_planned",
+    topics: [],
+    signals: Object.fromEntries(
+      Object.entries(fm).filter(([, v]) => typeof v === "string"),
+    ) as Record<string, string>,
+  })
+}
 
 describe("normalizeStatus", () => {
   test("maps emoji list values to canonical status", () => {
@@ -271,67 +285,17 @@ describe("paper maintenance fields", () => {
     )
   })
 
-  test("reads operational metadata from body comments and derives arxiv identity from URL", () => {
-    const body = `<!-- BEGIN DRILLER:meta
-template-version: paper-note-v3
-template-id: general-v1
-profile: empirical
-source-coverage: fulltext
-quality-status: ready
-END DRILLER:meta -->
-# Note`
-    const record = extractPaperRecord({ URL: "https://arxiv.org/pdf/2511.20703v2.pdf" }, "a", body)
-    assert.equal(record.profile, "empirical")
-    assert.equal(record.sourceCoverage, "fulltext")
-    assert.equal(record.qualityStatus, "ready")
-    assert.equal(record.arxivId, "2511.20703v2")
-    assert.equal(record.bodyFormat, "v3-review")
-    assert.equal(record.management, "driller")
-    const example = extractPaperRecord({}, "b", "```md\n" + body + "\n```")
-    assert.equal(example.management, "unconfirmed")
-    assert.equal(example.profile, "legacy/unset")
-  })
-
-  test("distinguishes legacy body format from authorship and actual reading", () => {
-    const record = extractPaperRecord({}, "a", "## 섹션별 요약\nText")
+  test("keeps format classification separate from reading progress", () => {
+    const record = extractEnginePaperRecord({}, "a", {
+      slug: "a",
+      format: "legacy-deep",
+      management: "unconfirmed",
+      upgrade_status: "queued_not_started",
+      topics: [],
+      signals: {},
+    })
     assert.equal(record.bodyFormat, "legacy-deep")
-    assert.equal(record.management, "unconfirmed")
     assert.equal(record.readDepth, "미지정")
     assert.equal(record.status, "Unknown")
   })
-})
-
-test("current body shape checks actual sections, order and user boundaries", () => {
-  const meta = `<!-- BEGIN DRILLER:meta
-template-version: paper-note-v3
-template-id: general-v1
-summary-mode: preread
-END DRILLER:meta -->`
-  const headings = [
-    "개요",
-    "배경과 문제",
-    "지표",
-    "방법과 벤치마크 구성",
-    "주요 결과",
-    "Take-home",
-    "본문 도표",
-  ]
-  const body =
-    `${meta}\n<!-- BEGIN AUTO:body template-id=general-v1 -->\n` +
-    headings.map((h) => `## ${h}\nActual content.`).join("\n") +
-    "\n<!-- END AUTO:body -->\n<!-- BEGIN USER:notes -->\nMy own notes\n<!-- END USER:notes -->"
-  assert.equal(extractPaperRecord({}, "complete", body).bodyFormat, "v3-structure")
-  assert.equal(
-    extractPaperRecord({}, "empty", body.replace("## 지표\nActual content.", "## 지표\n"))
-      .bodyFormat,
-    "v3-review",
-  )
-  assert.equal(
-    extractPaperRecord({}, "unknown", body.replaceAll("general-v1", "special-v1")).bodyFormat,
-    "unknown-template",
-  )
-  assert.equal(extractPaperRecord({}, "example", "~~~md\n" + body + "\n~~~").bodyFormat, "other")
-  const manual = headings.map((h) => `## ${h}\nActual content.`).join("\n")
-  assert.equal(extractPaperRecord({}, "manual", manual).bodyFormat, "v3-shape")
-  assert.equal(extractPaperRecord({}, "manual", manual).management, "unconfirmed")
 })

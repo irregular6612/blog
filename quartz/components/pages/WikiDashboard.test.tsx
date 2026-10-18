@@ -5,7 +5,8 @@ import { h } from "preact"
 import render from "preact-render-to-string"
 import { buildWikiDashboardData, normalizeWikiSummary } from "../../util/wiki"
 import type { WikiPaperInput } from "../../util/wiki"
-import { extractPaperRecord } from "../../util/papers"
+import { aggregate, extractPaperRecord, selectSpotlight } from "../../util/papers"
+import type { WikiPapers } from "../../util/wikiPapers"
 import type { QuartzComponent } from "../types"
 
 // The component imports a .scss file and an .inline.ts browser script, which
@@ -59,7 +60,14 @@ const summary = normalizeWikiSummary({
 
 function paper(i: number, fm: Record<string, unknown>): WikiPaperInput {
   return {
-    ...extractPaperRecord({ type: "paper", title: `Paper ${i}`, ...fm }, `public/AI/Papers/p${i}`),
+    ...extractPaperRecord({ type: "paper", title: `Paper ${i}`, ...fm }, `public/AI/Papers/p${i}`, {
+      slug: `public/AI/Papers/p${i}`,
+      format: "legacy-v2",
+      management: "driller",
+      upgrade_status: "queued_not_started",
+      topics: i % 2 ? ["LLM agents", "Benchmark"] : ["AI Safety", "Reinforcement Learning"],
+      signals: {},
+    }),
     venue: String(fm["Journal/Conference"] ?? ""),
   }
 }
@@ -83,7 +91,26 @@ async function renderDashboard() {
     INITIAL_ROWS: number
   }
   const WikiDashboard = mod.default()
-  const wikiData = buildWikiDashboardData(summary, records, new Date(2026, 9, 11))
+  const engine: WikiPapers = {
+    schema_version: "wiki-papers-v1",
+    generated_at: "2026-10-18T00:00:00Z",
+    source_revision: "abc123456",
+    papers: [],
+    quality: { by_format: { "legacy-v2": 60 }, planned_upgrades: 60, protected_current_v3: 0 },
+    graph: {
+      nodes: [
+        { id: "LLM agents", count: 30 },
+        { id: "Benchmark", count: 30 },
+        { id: "AI Safety", count: 30 },
+        { id: "Reinforcement Learning", count: 30 },
+      ],
+      edges: [
+        { s: 0, t: 1, w: 30 },
+        { s: 2, t: 3, w: 30 },
+      ],
+    },
+  }
+  const wikiData = buildWikiDashboardData(summary, records, new Date(2026, 9, 11), engine)
   const html = render(h(WikiDashboard as never, { fileData: { slug: "wiki", wikiData } } as never))
   return { html, wikiData, initial: mod.INITIAL_ROWS }
 }
@@ -144,7 +171,29 @@ describe("WikiDashboard", () => {
     assert.match(html, /LINK-BROKEN 601<br\/?>ASSET-MISSING 64/)
     assert.match(html, /META-DATE 11<br\/?>META-PAPER-SOURCE 9<br\/?>META-TYPE 8<\/code>/)
     assert.match(html, /집계 기준 2026-08-02\./)
+    assert.match(html, /논문 형식 대기목록/)
+    assert.match(html, /전환 대기 60편/)
+    assert.match(html, /자동 수정하지 않습니다/)
+    assert.match(html, /구형 v2 구조 60편/)
     assert.doesNotMatch(html, /—|–/)
     assert.doesNotMatch(html, /secret-note/)
   })
+})
+
+test("PapersDashboard displays engine format and pending counts without exposing private details", async () => {
+  const { default: makeDashboard } = await import("./PapersDashboard")
+  const papersData = {
+    records,
+    aggregate: aggregate(records),
+    spotlight: selectSpotlight(records),
+    quality: { by_format: { "legacy-v2": 60 }, planned_upgrades: 60, protected_current_v3: 0 },
+  }
+  const html = render(
+    h(makeDashboard() as never, { fileData: { slug: "papers", papersData } } as never),
+  )
+  assert.match(html, /논문 형식 대기목록/)
+  assert.match(html, /전환 대기 60편/)
+  assert.match(html, /구형 v2 구조 60편/)
+  assert.match(html, /본문을 자동 수정하지 않습니다/)
+  assert.doesNotMatch(html, /bodyReasons|private_path|upgrade_reason/)
 })

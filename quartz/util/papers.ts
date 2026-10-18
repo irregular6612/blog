@@ -1,9 +1,5 @@
-import {
-  auditPaperBody,
-  normalizeReadDepth,
-  type BodyFormat,
-  type PaperManagement,
-} from "./paperBody"
+import { normalizeReadDepth, type BodyFormat, type PaperManagement } from "./paperBody"
+import type { PaperAssessment, PaperQuality } from "./wikiPapers"
 
 export type QualityGrade = "A" | "B" | "C" | "D" | "Unknown"
 export type ReadingStatus = "Not Started" | "In progress" | "Done" | "Unknown"
@@ -43,7 +39,8 @@ export interface PaperRecord {
   readDepth: string
   bodyFormat: BodyFormat
   management: PaperManagement
-  bodyReasons: string[]
+  upgradeStatus: string
+  topics: string[]
   reviewDate: string | null
   evidence: QualityGrade
   reproducibility: QualityGrade
@@ -89,6 +86,7 @@ export interface DashboardData {
   records: PaperRecord[]
   aggregate: PaperAggregate
   spotlight: PaperRecord[]
+  quality: PaperQuality
 }
 
 export const TOP_CATEGORIES = [
@@ -152,11 +150,12 @@ function slugTitle(slug: string): string {
 export function extractPaperRecord(
   frontmatter: Record<string, unknown>,
   slug: string,
-  body = "",
+  assessment: PaperAssessment,
 ): PaperRecord {
   const fm = frontmatter ?? {}
-  const audit = auditPaperBody(body)
-  const signals = { ...fm, ...audit.meta }
+  if (!assessment || assessment.slug !== slug)
+    throw new Error(`wiki-papers.json: missing or mismatched paper assessment for ${slug}`)
+  const signals = assessment.signals
   const rawCategory = firstValue(fm["Category"])
   const title = firstValue(fm["title"]) || slugTitle(slug)
   const author = firstValue(fm["Author"]) || "—"
@@ -181,9 +180,10 @@ export function extractPaperRecord(
     topic,
     status: normalizeStatus(fm["Reading-Status"]),
     readDepth: normalizeReadDepth(fm["Read-Depth"]),
-    bodyFormat: audit.format,
-    management: audit.management,
-    bodyReasons: audit.reasons,
+    bodyFormat: assessment.format,
+    management: assessment.management,
+    upgradeStatus: assessment.upgrade_status,
+    topics: assessment.topics,
     reviewDate,
     evidence: normalizeGrade(fm["Evidence-Quality"]),
     reproducibility: normalizeGrade(fm["Reproducibility"]),

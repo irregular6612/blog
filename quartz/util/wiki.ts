@@ -1,7 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { TOP_CATEGORIES, type PaperRecord } from "./papers"
-import { buildKeywordGraph, createKeywordCanonicalizer, topicKeywords } from "./keywordGraph"
+import { layoutKeywordGraph } from "./keywordGraph"
+import type { PaperQuality, WikiPapers } from "./wikiPapers"
 import type { KeywordGraph } from "./keywordGraph"
 
 export interface HealthBucket {
@@ -168,6 +169,7 @@ export interface DomainChart {
 
 export interface WikiDashboardData {
   summary: WikiSummary
+  quality: PaperQuality
   builtOn: string
   papersTotal: number
   reviewedThisMonth: number
@@ -265,8 +267,8 @@ export function buildWikiDashboardData(
   summary: WikiSummary,
   records: WikiPaperInput[],
   now: Date,
+  engine: WikiPapers,
 ): WikiDashboardData {
-  const canonical = createKeywordCanonicalizer(records.map((r) => r.topic))
   const rows: WikiPaperRow[] = records
     .map((r) => ({
       slug: r.slug,
@@ -278,7 +280,7 @@ export function buildWikiDashboardData(
       depth: depthLevel(r.readDepth),
       status: statusKey(r.status),
       review: r.reviewDate,
-      topics: topicKeywords(r.topic, canonical),
+      topics: r.topics,
     }))
     .sort(compareRows)
 
@@ -315,6 +317,7 @@ export function buildWikiDashboardData(
 
   return {
     summary,
+    quality: engine.quality,
     builtOn,
     papersTotal: rows.length,
     reviewedThisMonth: count((r) => (r.review ?? "").startsWith(thisMonth)),
@@ -326,7 +329,7 @@ export function buildWikiDashboardData(
     categories,
     statuses,
     domains: domainChart(summary.notes.byDomain),
-    graph: buildKeywordGraph(records, { top: 34, minEdge: 2 }),
+    graph: layoutKeywordGraph(engine.graph),
     rows,
   }
 }
