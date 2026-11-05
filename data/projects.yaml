@@ -3,31 +3,40 @@
   year: 2025
   authors: "Jini Tae, Juhyeon Park, Wonil Choi"
   summary:
-    en: "Compares human and AI valence and arousal ratings using 1,440 generative facial images"
-    ko: "생성형 얼굴 이미지 1,440장으로 사람 1,000명과 AI 모델 2종의 정서가, 각성 평정을 비교"
+    en: "Builds GIST-AIFaceDB, an open database of 1,440 AI-generated emotional faces (240 identities, three racial groups) with norms from 1,000 adults"
+    ko: "AI로 생성한 정서 얼굴 1,440장(인물 240명, 세 인종)의 공개 데이터베이스 GIST-AIFaceDB를 만들고 성인 1,000명의 평정 규준을 제공"
   abstractEn: >
-    This study compares human and AI emotion recognition patterns—specifically valence and
-    arousal—using 1,440 generative facial images. 1,000 Korean adults rated stimuli balanced
-    across diverse races and genders, providing benchmarks for two AI models: MobileViT and
-    enet_b0_8_va_mtl. Quantitative analyses revealed high human-AI alignment in valence ratings.
-    However, arousal patterns significantly diverged by stimulus gender: whereas humans perceived
-    higher arousal in positive female faces, AI models showed no gender difference for positive
-    emotions but rated arousal higher for male faces in neutral and negative categories (e.g.,
-    anger, sadness, fear). These findings pinpoint critical misalignments in AI emotional
-    perception, particularly regarding how massive training datasets may distort the nuanced
-    intensity of human affect. This research offers vital insights into the socio-technical
-    implications of gender bias in AI-driven affect recognition systems.
+    Facial-expression stimuli are widely used in behavioral and cognitive research. Although
+    computer-generated faces are increasingly used in digital environments, most existing
+    facial-expression databases still rely on human actors. To address this limitation, we
+    developed GIST-AIFaceDB, an open-access database of 1,440 AI-generated emotional faces
+    representing 240 individuals from three racial groups (Black, White, and Asian [Korean]) and
+    both genders. Neutral faces were created using controlled prompt structures, and five
+    additional emotional expressions were generated for each identity using advanced generative
+    models that preserve core facial characteristics. A validation study with 1,000 adults aged
+    20–69 years, with balanced gender representation, provides normative data for expression
+    identification, valence, arousal, intensity, and naturalness. In addition to these norms, we
+    report confusion matrices derived from the expression identification task and evaluate
+    whether identification accuracy is predicted by valence, arousal, intensity, and naturalness
+    ratings at the stimulus level. The database offers identity-consistent emotional
+    expressions, broad racial diversity, and validation data collected from demographically
+    balanced samples. GIST-AIFaceDB is a versatile resource for research on emotion perception,
+    cross-cultural comparison, and experimental paradigms requiring standardized and richly
+    annotated facial-expression stimuli.
   abstractKo: >
-    본 연구는 1,440장의 생성형 얼굴 이미지를 사용하여 인간과 AI의 감정 인식 패턴, 특히
-    정서가(valence)와 각성(arousal)을 비교한다. 한국 성인 1,000명이 다양한 인종과 성별에
-    걸쳐 균형 잡힌 자극을 평정하여 두 AI 모델(MobileViT, enet_b0_8_va_mtl)에 대한 기준점을
-    제공하였다. 정량 분석 결과 정서가 평정에서는 인간과 AI의 일치도가 높았다. 그러나 각성
-    패턴은 자극의 성별에 따라 유의하게 갈렸다. 인간은 긍정적 표정의 여성 얼굴에서 더 높은
-    각성을 지각한 반면, AI 모델은 긍정 감정에서는 성별 차이를 보이지 않았고 중립 및 부정
-    범주(예: 분노, 슬픔, 공포)에서는 남성 얼굴의 각성을 더 높게 평정하였다. 이러한 결과는
-    특히 대규모 학습 데이터가 인간 정서의 미묘한 강도를 어떻게 왜곡할 수 있는지와 관련하여
-    AI 감정 인식의 중대한 불일치를 짚어낸다. 본 연구는 AI 기반 정서 인식 시스템에서 성별
-    편향이 갖는 사회·기술적 함의에 대한 핵심적 통찰을 제공한다.
+    표정 자극은 행동·인지 연구에서 널리 쓰인다. 디지털 환경에서 컴퓨터로 생성한 얼굴의 사용이
+    늘고 있지만, 기존 표정 데이터베이스 대부분은 여전히 인간 배우에 의존한다. 이러한 한계를
+    해결하기 위해 우리는 세 인종 집단(흑인, 백인, 아시아인[한국인])과 남녀 양 성별에 걸친 240명의
+    인물을 담은 AI 생성 정서 얼굴 1,440장의 공개 데이터베이스 GIST-AIFaceDB를 개발하였다. 중립
+    얼굴은 통제된 프롬프트 구조로 생성하였고, 각 인물마다 핵심 얼굴 특징을 보존하는 최신 생성
+    모델로 다섯 가지 정서 표정을 추가로 생성하였다. 성별 비율이 균형 잡힌 20–69세 성인 1,000명을
+    대상으로 한 타당화 연구는 표정 식별, 정서가(valence), 각성(arousal), 강도(intensity),
+    자연스러움(naturalness)에 대한 규준 자료를 제공한다. 이 규준과 함께 표정 식별 과제에서 도출한
+    혼동 행렬(confusion matrix)을 보고하고, 자극 수준에서 정서가·각성·강도·자연스러움 평정이 식별
+    정확도를 예측하는지 평가하였다. 이 데이터베이스는 인물 동일성이 유지되는 정서 표정, 폭넓은
+    인종 다양성, 인구통계적으로 균형 잡힌 표본에서 수집한 타당화 자료를 제공한다. GIST-AIFaceDB는
+    정서 지각, 비교문화 연구, 그리고 표준화되고 풍부하게 주석된 표정 자극이 필요한 실험
+    패러다임을 위한 다목적 자원이다.
 
 - name: "Korean English Corpus"
   lab: LCBL
@@ -99,6 +108,7 @@
   venue: "KDD '26 Undergraduate Consortium"
   published: true
   link: "https://gist-dslab.github.io/LLM-Squid-Game/"
+  venueLink: "https://kdd2026.kdd.org/undergraduate-consortium/"
   pdf: "https://gist-dslab.github.io/LLM-Squid-Game/assets/paper.pdf"
   abstractEn: >
     We borrow psychology's multi-channel construct measurement to identify motivational constructs

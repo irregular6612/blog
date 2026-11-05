@@ -6,6 +6,7 @@ import {
   labBadgeClass,
   ledeLines,
   markPhrase,
+  newsDate,
 } from "../../util/portfolio"
 import type { Project } from "../../util/portfolio"
 import { T } from "../LangText"
@@ -167,6 +168,11 @@ function Pub({ pr, slug, me }: { pr: Project; slug: FullSlug; me: string }) {
               <T en="Project page" ko="프로젝트 페이지" />
             </a>
           )}
+          {pr.venueLink && (
+            <a class="chip" href={pr.venueLink} target="_blank" rel="noopener noreferrer">
+              <T en="Conference page" ko="학회 페이지" />
+            </a>
+          )}
           {pr.pdf ? (
             <a
               class="chip"
@@ -311,7 +317,9 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                   const html = localizedPair(n.html)
                   return (
                     <Fragment key={idx}>
-                      <span class="y">{n.date}</span>
+                      <span class="y">
+                        <T {...newsDate(n.date)} />
+                      </span>
                       <span>
                         <span class="i18n-en" dangerouslySetInnerHTML={{ __html: html.en }} />
                         <span class="i18n-ko" dangerouslySetInnerHTML={{ __html: html.ko }} />
@@ -380,7 +388,7 @@ const homeCss = `
 .portfolio-root .hsec .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .portfolio-root .hsec .head h2 { margin: 0; }
 .portfolio-root .hsec .head .lnk { white-space: nowrap; }
-.portfolio-root .news { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; font-size: 0.98rem; line-height: 1.6; }
+.portfolio-root .news { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.2rem; font-size: 0.98rem; line-height: 1.6; }
 .portfolio-root .news .y, .portfolio-root .pub .y { font-family: var(--display); font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
 .portfolio-root .pub { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1.2rem; padding: 1rem 0; border-top: 1px solid var(--line2); }
 .portfolio-root .hsec .head + .pub { border-top: 0; padding-top: 0; }
@@ -416,7 +424,7 @@ const homeCss = `
   .portfolio-root .me { grid-template-columns: 1fr; }
   .portfolio-root .me img, .portfolio-root .me .ph { max-width: 10rem; grid-row: auto; }
   .portfolio-root .contacts { grid-column: auto; }
-  .portfolio-root .news, .portfolio-root .pub { grid-template-columns: 3.2rem 1fr; }
+  .portfolio-root .pub { grid-template-columns: 3.2rem 1fr; }
 }
 `
 

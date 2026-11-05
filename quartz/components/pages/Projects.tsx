@@ -50,6 +50,11 @@ export function ProjectCard({ pr, slug }: { pr: Project; slug: FullSlug }) {
             Link
           </a>
         )}
+        {pr.venueLink && (
+          <a class="pf-btn" href={pr.venueLink} target="_blank" rel="noopener noreferrer">
+            Conference
+          </a>
+        )}
         {pr.pdf ? (
           <a
             class="pf-btn"

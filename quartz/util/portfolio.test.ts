@@ -12,6 +12,7 @@ import {
   splitSentences,
   markPhrase,
   ledeLines,
+  newsDate,
 } from "./portfolio"
 import type { Publication, Project } from "./portfolio"
 
@@ -194,5 +195,16 @@ describe("ledeLines", () => {
   })
   test("without a question it only splits", () => {
     assert.deepEqual(ledeLines("One. Two."), ["One.", "Two."])
+  })
+})
+
+describe("newsDate", () => {
+  test("year-month gives an English month name and a numeric Korean date", () => {
+    assert.deepEqual(newsDate("2026-01"), { en: "Jan 2026", ko: "2026.01" })
+    assert.deepEqual(newsDate("2025-12"), { en: "Dec 2025", ko: "2025.12" })
+  })
+
+  test("a bare year stays as the year in both languages", () => {
+    assert.deepEqual(newsDate(2021), { en: "2021", ko: "2021" })
   })
 })

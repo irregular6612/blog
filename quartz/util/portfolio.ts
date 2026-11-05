@@ -40,6 +40,7 @@ export interface Profile {
 }
 
 export interface NewsItem {
+  // "YYYY-MM" (shown as "Jan 2026" / "2026.01") or a bare year.
   date: string | number
   html: Localized<string>
 }
@@ -73,6 +74,8 @@ export interface Project {
   // External project/site link → "Link" button (absolute URL or root-relative
   // path like "static/…"). Absent → no Link button.
   link?: string
+  // Venue (conference/journal) page → "Conference page" button. Absolute URL.
+  venueLink?: string
   // PDF link → "PDF" button (absolute URL or root-relative static path).
   // Absent → the PDF button renders disabled (placeholder).
   pdf?: string
@@ -145,6 +148,17 @@ export function loadPortfolio(dataDir: string = path.join(process.cwd(), "data")
     awards: readYaml<Award[]>(dataDir, "awards.yaml", []),
     cv: readYaml<CVData>(dataDir, "cv.yaml", EMPTY_CV),
   }
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+// News date per language: "YYYY-MM" becomes "Jan 2026" in English and
+// "2026.01" in Korean; anything else (a bare year) is shown as is.
+export function newsDate(date: string | number): { en: string; ko: string } {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(date))
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined
+  if (!m || !month) return { en: String(date), ko: String(date) }
+  return { en: `${month} ${m[1]}`, ko: `${m[1]}.${m[2]}` }
 }
 
 export function selectedPublications(pubs: Publication[]): Publication[] {
