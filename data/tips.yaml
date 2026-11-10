@@ -1,0 +1,652 @@
+# Tips pages (/tips, /tips/skills, /tips/prompts).
+#
+# Every text field is a Localized string (see quartz/util/portfolio.ts):
+#   text: "한 언어만"              -> shown as is in both KO and EN mode
+#   text: { en: "...", ko: "..." } -> switches with the language toggle
+#
+# Inline `backticks` render as code. Prompt `text` is shown verbatim in a
+# copyable block, so <angle brackets> mark the part to replace before pasting.
+# The prompts were typed in Korean; the `en` versions are translations.
+
+lede:
+  ko: >-
+    Claude Code와 Codex에 직접 입력한 지시를 다시 읽고 다음에도 쓸 것만 남겼다.
+    어떤 스킬을 언제 켜는지는 Skills에, 어떤 말로 시키는지는 Prompts에 적었다.
+  en: >-
+    I read back the instructions I typed into Claude Code and Codex, and I kept the ones I will
+    use again. Skills says which skills I turn on and when. Prompts says what words I use.
+
+skills:
+  lede:
+    ko: >-
+      나는 스킬 묶음 세 가지를 나눠 쓴다. 낮에는 `matt-pocock`으로 설계를 같이 굳히고,
+      밤에는 `pstack`에게 일을 통째로 맡긴다. `superpowers`는 굳힌 설계를 계획으로 쪼개
+      서브에이전트에게 나눠 줄 때 쓴다.
+    en: >-
+      I split my work across three skill bundles. In the daytime `matt-pocock` helps me settle a
+      design. At night I hand the whole job to `pstack`. `superpowers` splits a settled design
+      into a plan and gives the tasks to subagents.
+  packs:
+    - id: superpowers
+      name: superpowers
+      by: Jesse Vincent (obra)
+      url: https://github.com/obra/superpowers
+      slot:
+        ko: 설계가 끝난 큰 구현
+        en: Large builds after the design is done
+      human:
+        ko: 설계할 때만 답한다
+        en: I answer only during design
+      leaves:
+        ko: spec과 plan 문서
+        en: Spec and plan documents
+      when:
+        ko: >-
+          만들 것이 아직 흐릿할 때, 그리고 설계가 끝나 구현만 남았을 때 쓴다.
+          5월부터 9월까지는 거의 모든 구현을 이 흐름으로 했다.
+        en: >-
+          I use it when the thing to build is still vague. I also use it when the design is done
+          and only the build is left. From May to September I built almost everything this way.
+      use:
+        ko: >-
+          `brainstorming`으로 질문을 주고받으며 설계 문서를 만든다. `writing-plans`가 그 문서를
+          태스크 단위 계획으로 바꾼다. 새 세션에서 `subagent-driven-development`가 태스크마다
+          새 서브에이전트를 띄워 구현한다. 이 블로그의 논문 대시보드와 언어 전환도 이 순서로 만들었다.
+        en: >-
+          `brainstorming` asks me questions and writes a design document. `writing-plans` turns
+          that document into a plan of small tasks. In a new session `subagent-driven-development`
+          starts a fresh subagent for each task. The papers dashboard and the language toggle of
+          this blog came from this order.
+      tip:
+        ko: >-
+          계획은 큰 모델이 쓰고 구현은 작은 모델이 하도록 나눈다. 다음 세션에는 계획 문서의
+          경로만 넘긴다.
+        en: >-
+          A large model writes the plan and a small model builds it. I pass only the path of the
+          plan to the next session.
+      caution:
+        ko: >-
+          `matt-pocock`과 `tdd`처럼 이름이 겹치는 스킬이 있다. 그래서 지금 낮 조합에는 넣지 않았고,
+          필요한 스킬만 골라 설치할 수 있게 해 두었다.
+        en: >-
+          Some skill names overlap with `matt-pocock`, like `tdd`. So it is not in my daytime set
+          now. I can still install single skills when I need them.
+      skills: [brainstorming, writing-plans, subagent-driven-development, executing-plans]
+
+    - id: matt-pocock
+      name: matt-pocock
+      by: Matt Pocock
+      url: https://github.com/mattpocock/skills
+      slot:
+        ko: 낮, 기존 코드 정리와 설계
+        en: Daytime, cleanup and design of existing code
+      human:
+        ko: 계속 문답한다
+        en: I keep answering questions
+      leaves:
+        ko: 용어집, ADR, 티켓
+        en: Glossary, ADRs, tickets
+      when:
+        ko: >-
+          내가 옆에서 바로 답할 수 있는 낮에 쓴다. 이미 있는 코드베이스를 정리하거나
+          같은 것을 가리키는 여러 용어를 하나로 통일할 때 잘 맞는다. 8월 말부터 썼고 지금은 낮의 기본값이다.
+        en: >-
+          I use it in the daytime, when I can answer right away. It fits cleaning an existing
+          codebase. It also fits the case where several words point to the same thing and I want
+          one. I started in late August and it is my daytime default now.
+      use:
+        ko: >-
+          `/grill-with-docs`는 계획이 단단해질 때까지 집요하게 질문하고 그 답을 용어집과 ADR로 남긴다.
+          무엇을 써야 할지 모르겠으면 `/ask-matt`에게 먼저 묻는다. 대화가 정리되면 `/to-spec`과
+          `/to-tickets`로 spec과 티켓을 만들고 티켓 단위로 구현한다. 일이 크면 `wayfinder`로 티켓 지도를
+          만들어 여러 장을 병렬로 처리한다.
+        en: >-
+          `/grill-with-docs` keeps asking until the plan is solid. It writes the answers into a
+          glossary and ADRs. When I do not know which skill to use, I ask `/ask-matt` first. After
+          the talk is settled, `/to-spec` and `/to-tickets` make a spec and tickets, and I build
+          ticket by ticket. For a big job `wayfinder` draws a map of tickets and I run several in
+          parallel.
+      tip:
+        ko: >-
+          저장소마다 처음 한 번 `/setup-matt-pocock-skills`를 실행해 티켓과 문서를 둘 위치를 정한다.
+        en: >-
+          I run `/setup-matt-pocock-skills` once per repository. It decides where tickets and
+          documents go.
+      skills: [ask-matt, grill-with-docs, to-spec, to-tickets, implement, wayfinder]
+
+    - id: pstack
+      name: pstack
+      by: Lauren Tan (poteto), official Cursor plugin
+      url: https://github.com/cursor/plugins
+      slot:
+        ko: 밤, 자율 실행
+        en: Night, unattended runs
+      human:
+        ko: 개입하지 않는다
+        en: I do not step in
+      leaves:
+        ko: 중간 문서와 결과
+        en: Working notes and results
+      when:
+        ko: >-
+          내가 자는 동안 에이전트를 혼자 돌릴 때 쓴다. 11월부터 밤 조합은 `pstack`만으로 채웠다.
+        en: >-
+          I use it to run an agent alone while I sleep. Since November my night set has only
+          `pstack`.
+      use:
+        ko: >-
+          `/poteto-mode`에 목표와 행동 지침을 적은 md 파일 하나를 넘기고 잔다. 원인 진단, 코드 정리,
+          논문의 주장을 뒷받침할 데이터 분석을 이렇게 맡겼다. 낮에는 `principle-prove-it-works`나
+          `principle-explain-the-number` 같은 원칙 스킬만 골라 쓴다.
+        en: >-
+          I give `/poteto-mode` one md file with the goal and the rules, and I go to sleep. I gave
+          it root-cause diagnosis, code cleanup and data analysis that backs a paper's claims this
+          way. In the daytime I pick only the principle skills, like `principle-prove-it-works` and
+          `principle-explain-the-number`.
+      tip:
+        ko: >-
+          밤에는 물어볼 사람이 없다. 그래서 하면 안 되는 일을 프롬프트에 먼저 적는다.
+          원본은 수정하지 말 것, 외부에 제출하지 말 것, 진행 상황은 문서로 남길 것.
+        en: >-
+          At night there is nobody to ask. So I write the forbidden actions first. Do not edit the
+          original, do not submit anything outside, and leave progress in a document.
+      skills:
+        [
+          poteto-mode,
+          principle-prove-it-works,
+          principle-explain-the-number,
+          blast-radius,
+          show-me-your-work,
+        ]
+  combo:
+    title:
+      ko: 셋을 한꺼번에 켜지 않는다
+      en: I do not turn on all three at once
+    body:
+      - ko: >-
+          세 묶음을 한꺼번에 켜 두면 비슷한 스킬이 서로 부딪힌다. 그래서 나는 낮 조합과 밤 조합을 따로 만들었다.
+          낮에는 `matt-pocock` 전체와 `pstack`의 원칙 스킬이 켜지고, 밤에는 `pstack` 전체가 켜진다.
+        en: >-
+          If all three bundles are on, similar skills collide. So I made a daytime set and a night
+          set. The daytime set has all of `matt-pocock` and the principle skills of `pstack`. The
+          night set has all of `pstack`.
+      - ko: >-
+          스킬 원본은 한 곳에만 둔다. 낮 폴더와 밤 폴더는 그 원본을 symlink로 가리키고,
+          Claude Code와 Codex는 다시 그 폴더를 가리킨다. 대화 기록과 설정은 두 조합이 같이 쓴다.
+        en: >-
+          I keep one original copy of each skill. The day folder and the night folder point to it
+          with symlinks. Claude Code and Codex point to those folders. Both sets share the chat
+          history and settings.
+      - ko: >-
+          세션을 시작할 때 `day`와 `night` 중 하나를 고른다. 설치 스크립트와 조합 목록은 아래 저장소에 있다.
+        en: >-
+          I choose `day` or `night` when I start a session. The install script and the list of
+          each set are in the repository below.
+    link:
+      label: irregular6612/agent-skills
+      url: https://github.com/irregular6612/agent-skills
+
+prompts:
+  lede:
+    ko: >-
+      나는 프롬프트를 길게 쓰기보다 같은 말을 매번 붙인다. 아래는 논문을 쓰고, 리뷰를 받고,
+      그림과 웹과 발표 자료를 만들며 되풀이한 지시다. 경로와 연구 내용은 지우고 뼈대만 남겼다.
+    en: >-
+      I do not write long prompts. I attach the same sentences every time. These are the
+      instructions I repeated for papers, reviews, figures, web pages and slides. I removed paths
+      and research details and kept the frame. I typed them in Korean, so the English versions
+      are translations.
+  sections:
+    - id: common
+      title:
+        ko: 모든 작업에 공통
+        en: Common to every task
+      lede:
+        ko: 무엇을 하라는 말보다 어디까지만 하라는 말을 더 자주 붙인다.
+        en: I say where to stop more often than what to do.
+      tips:
+        - ko: 범위를 좁힌다. 수정하지 말고 제안만, 언급한 부분만 고치고 안 시킨 건 하지 말 것.
+          en: I narrow the scope. Suggest and do not edit, or fix only the part I mention.
+        - ko: 되돌리기 어려운 일은 막아 둔다. 원본은 훼손하지 말 것, push는 하지 말 것.
+          en: I block what is hard to undo. Do not touch the original, and do not push.
+        - ko: 무거운 작성과 리뷰는 서브에이전트에게 맡긴다. 본 세션은 계획과 판단만 한다.
+          en: Subagents take the heavy writing and review. The main session only plans and decides.
+        - ko: 진행 보고는 한국어로 받는다.
+          en: I ask for progress reports in Korean.
+      prompts:
+        - label:
+            ko: 범위를 좁히는 한 줄
+            en: One line that narrows the scope
+          text:
+            ko: |-
+              아래 리뷰에서 말하는 부분만 수정하고, 언급 없는 부분은 수정하지 마.
+              지시한 건 반드시 수행하고 안 시킨 건 하지 마. push는 하지 말고.
+            en: |-
+              Fix only the parts this review mentions, and leave the rest as it is.
+              Do what I asked without fail, and do nothing I did not ask. Do not push.
+
+    - id: paper
+      title:
+        ko: 논문 작성
+        en: Writing papers
+      lede:
+        ko: 논문을 시킬 때 나는 문장보다 구조를 먼저 지시한다.
+        en: For a paper I give the structure before the sentences.
+      tips:
+        - ko: 쓰는 원칙을 스킬 이름으로 지정한다. 지금은 `ditto-writer juhyeon`이고, 그전에는 `iterative-academic-writer`와 paper-digest 원칙이었다.
+          en: I name the writing rules by skill. Now it is `ditto-writer juhyeon`. Before that it was `iterative-academic-writer` and the paper-digest principles.
+        - ko: 구조 요구는 매번 같다. 두괄식으로, 단순 나열 없이, 논리적 비약 없이 쓴다.
+          en: The structure request is always the same. Put the point first, do not just list, and leave no logical gap.
+        - ko: 서론에서 던진 질문은 결과 절에서 하나씩 회수한다.
+          en: Each question from the introduction gets its answer in a results section.
+        - ko: 숫자는 해석을 뒷받침할 때만 쓴다. 해석을 먼저 글로 쓰고 필요한 숫자만 붙인다.
+          en: Numbers only support an interpretation. The interpretation comes first in words, then the numbers it needs.
+        - ko: 한국어 원고를 먼저 고친다. 리뷰를 거친 뒤 영어로 옮기고 그다음에 tex에 넣는다.
+          en: I fix the Korean draft first. After review I move it to English, and then into tex.
+        - ko: 분량 상한을 숫자로 적는다. 6쪽 안으로, 15쪽 안으로.
+          en: I give the length limit as a number, like 6 pages or 15 pages.
+        - ko: 서론은 문단마다 하고 싶은 말을 메모로 던져 주고 그 구조를 지키게 한다.
+          en: For the introduction I give a note per paragraph and ask it to keep that structure.
+        - ko: 한계는 한계 절에만 쓴다. 본문 중간에 방어하는 문장을 넣지 않게 한다.
+          en: Limitations go in the limitations section only. I allow no defensive sentence in the middle of the text.
+      prompts:
+        - label:
+            ko: 전체를 다시 쓸 때
+            en: Rewriting the whole paper
+          text:
+            ko: |-
+              paper-digest 원칙에 따라 단순 나열이 아니라 insight를 올바르게 전달하고, 논리적 비약 없이 @main.tex 를 다시 작성해줘.
+              실험의 세부를 나열하지 말고 의도-가설-검증-해석의 순서로, 두괄식으로, 처음 읽는 사람도 쉽게 이해할 수 있게 작성해줘.
+              '진행 중' 같은 표현 없이 글 자체로 완결되어야 해.
+              critic 했을 때 더 이상 문제가 없을 때까지 loop를 돌아줘.
+              현재보다 총 길이가 길지 않게 작성하고, 중간 보고는 한국어로 해줘.
+            en: |-
+              Follow the paper-digest principles. Deliver the insight instead of a plain list, and rewrite @main.tex with no logical gap.
+              Do not list experiment details. Go in the order of intent, hypothesis, test, interpretation, with the point first, so a first-time reader can follow.
+              The paper must be complete on its own, with no phrase like 'in progress'.
+              Loop until a critic finds no more problems.
+              Do not make it longer than it is now, and report progress in Korean.
+        - label:
+            ko: 결과 절을 고칠 때
+            en: Fixing a results section
+          text:
+            ko: |-
+              <3.1절>과 <3.2절>을 수정해줘. ditto-writer juhyeon으로 작성해줘.
+              문제 제기 -> 해법 -> 결과처럼 이야기 흐름이 있어야 하고, 각 절 첫 문단에서 결과를 먼저 소개해줘.
+              절 제목에 맞춰 서론에서 던진 질문을 회수하도록 써줘.
+              숫자를 쭉 쓰지 말고 해석을 글로 쓴 다음, 그걸 뒷받침할 때만 숫자를 써줘.
+              한계는 본문이 아니라 한계 절에 적고, 주장할 수 있는 것만 주장해줘.
+            en: |-
+              Revise <Section 3.1> and <Section 3.2>. Write with ditto-writer juhyeon.
+              The story must flow as problem -> solution -> result, and the first paragraph of each section gives the result first.
+              Match each section title and answer the question the introduction asked.
+              Do not line up numbers. Write the interpretation in words, and use a number only to support it.
+              Put limitations in the limitations section, not in the body, and claim only what we can claim.
+        - label:
+            ko: 서론을 뼈대부터 줄 때
+            en: Giving the skeleton of an introduction
+          text:
+            ko: |-
+              intro를 완성해줘. ditto-writer를 사용해서 내가 말하고 싶은 흐름을 파악한 다음, 구조를 유지해서 완성해줘.
+              intro는 세 문단이야. 왜 이 가치가 중요해졌나, 그 가치가 구체적으로 무엇인가, 그래서 우리 기여는 무엇인가.
+              모든 문단은 두괄식이어야 해. 하고 싶은 말을 문단별로 던져줄게.
+
+              <문단별 메모>
+            en: |-
+              Finish the intro. Use ditto-writer to catch the flow I want, then finish it and keep the structure.
+              The intro has three paragraphs. Why this value became important, what the value is in concrete terms, and what our contribution is.
+              Every paragraph puts its point first. I will give you what I want to say, paragraph by paragraph.
+
+              <notes per paragraph>
+        - label:
+            ko: 피드백을 부분만 반영할 때
+            en: Applying feedback to parts only
+          text:
+            ko: |-
+              아래 피드백을 반영해서 필요한 부분만 논문을 수정해줘.
+              ditto-writer juhyeon으로 나처럼 쓰되, 비문이나 문법 오류는 내지 말아줘.
+              리뷰에서 말하는 부분만 수정하고 언급 없는 부분은 수정하지 마.
+
+              <피드백 붙여넣기>
+            en: |-
+              Apply the feedback below and revise only the parts that need it.
+              Write like me with ditto-writer juhyeon, but make no grammar errors.
+              Fix only what the review mentions and do not touch the rest.
+
+              <paste feedback>
+
+    - id: review
+      title:
+        ko: LLM 리뷰
+        en: LLM review
+      lede:
+        ko: 리뷰는 글을 쓴 세션이 아니라 맥락이 없는 새 모델에게 받는다.
+        en: I get reviews from a fresh model with no context, not from the session that wrote the text.
+      tips:
+        - ko: 리뷰어는 빈 디렉토리에서 원고만 읽게 한다. 매번 context가 초기화된 새 인스턴스를 쓴다.
+          en: The reviewer reads only the manuscript in an empty directory. Every round uses a new instance with a clean context.
+        - ko: 평가 기준에 번호를 붙이고 영역별 100점 만점으로 점수를 받는다.
+          en: I number the criteria and ask for a score out of 100 for each.
+        - ko: 읽는 사람을 정해 준다. ICML 리뷰어, 시니컬한 시니어 교수, 똑똑한 타 분야 전문가.
+          en: I name the reader. An ICML reviewer, a cynical senior professor, or a smart expert from another field.
+        - ko: 서로 다른 모델 둘에게 따로 받는다. 두 리뷰가 함께 짚은 곳부터 고친다.
+          en: I ask two different models separately. I fix first what both reviews point at.
+        - ko: 리뷰와 수정을 나눈다. 수정하지 말고 고칠 곳만 리스트업하라고 한다.
+          en: I separate review from revision. The reviewer does not edit and only lists what to fix.
+        - ko: 수정 샘플을 함께 달라고 한다. 어디를 어떻게 바꿀지 문장으로 받는다.
+          en: I ask for sample rewrites. I want each change as a sentence.
+        - ko: 루프를 돌릴 때는 종료 조건을 점수로 정한다.
+          en: For a loop I set the stop condition as a score.
+      prompts:
+        - label:
+            ko: 학회 리뷰어로 구조를 볼 때
+            en: Checking the structure as a conference reviewer
+          text:
+            ko: |-
+              아래 논문을 ICML 리뷰어의 입장에서 리뷰해줘.
+              가장 핵심적인 약점들 기준으로 구성을 평가해줘.
+              핵심 claim 3개와 필요한 evidence를 분리해줘.
+              soundness를 흔들 반례 질문을 써줘.
+              AC가 볼 때 치명적인 약점을 우선순위로 표시해줘.
+              표현 지적과 reject 근거가 될 구조적 약점을 나눠줘.
+            en: |-
+              Review the paper below as an ICML reviewer.
+              Evaluate the structure by its most important weaknesses.
+              Separate the three main claims from the evidence each one needs.
+              Write counterexample questions that would shake soundness.
+              Rank the weaknesses an AC would see as fatal.
+              Separate wording comments from structural weaknesses that justify a reject.
+        - label:
+            ko: 글이 읽히는지 볼 때
+            en: Checking if the text reads well
+          text:
+            ko: |-
+              읽어보고 평가해줘.
+              1. 논리적으로 작성되었는지
+              2. 핵심이 두괄식으로 잘 드러나는지
+              3. 비전문가도 읽기 쉬운지
+              4. 글이 잘 읽히는지 (이해하기 어렵거나 비직관적인 단어 선택은 없는지)
+              5. AI가 쓴 것 같은지
+              6. 내용이 지나치게 압축적이지는 않은지
+              7. 나열식으로 읽히거나 문단과 문장의 연결이 뚝뚝 끊기지는 않는지
+              8. 절 안에서도 문제 제기 -> 해법 -> 결과 및 해석의 흐름이 보이는지
+              9. 서론에서 던진 질문을 모두 회수하는지
+              10. 서론의 기여가 뚜렷하고, 결과 절이 그 질문들을 나눠 각각 대답하는지
+              평가는 영역별 100점 만점으로 해주고, 어디를 어떻게 수정하면 좋을지 수정 샘플을 포함해서 피드백해줘.
+              핵심을 간결하게 두괄식으로.
+            en: |-
+              Read it and evaluate it.
+              1. Is it written logically
+              2. Does each main point come first
+              3. Is it easy for a non-expert to read
+              4. Does it read well (no word that is hard to follow or unintuitive)
+              5. Does it look written by AI
+              6. Is it too compressed
+              7. Does it read like a list, or do paragraphs and sentences break apart
+              8. Does each section also flow as problem -> solution -> result and interpretation
+              9. Does it answer every question the introduction asked
+              10. Are the contributions in the introduction clear, and do the results sections split those questions and answer each one
+              Score each area out of 100, and give feedback with sample rewrites that show where and how to change.
+              Keep it short, with the main point first.
+        - label:
+            ko: 리뷰와 수정을 루프로 돌릴 때
+            en: Running review and revision as a loop
+          text:
+            ko: |-
+              논문을 <리뷰 모델>에게 피드백 받고 글을 수정해가자.
+              새 브랜치를 만들고 수정한 단위로 커밋만 쌓아줘. push는 하지 말고.
+              리뷰는 매번 context가 초기화된 새 인스턴스에게, 위 기준으로 한 번씩 받아줘.
+              종료 시점은 평가 점수가 과락 없이 평균 85~90점을 넘길 때까지야.
+            en: |-
+              Let's get feedback on the paper from <review model> and revise the text.
+              Make a new branch and stack one commit per revision. Do not push.
+              Each review comes from a new instance with a clean context, once per round, with the criteria above.
+              Stop when the average score passes 85 to 90 with no failing area.
+        - label:
+            ko: 실험 설계를 따져 볼 때
+            en: Questioning the experiment design
+          text:
+            ko: |-
+              너는 시니컬하고 똑똑한 시니어 교수야. 작성된 논문을 읽고 구조적으로 이상한 부분이 있는지 꼼꼼하게 확인해줘.
+              1. 지표가 측정하려는 의도와 합치하는가.
+              2. 지표가 실제로 계산될 수 있는 구조인가.
+              3. 지표가 정의되지 않는 경우는 없는가.
+              /eli5 정리할 때에는 고등학생도 이해할 수 있는 쉬운 언어로, 핵심을 두괄식으로 짧게 정리해줘.
+            en: |-
+              You are a cynical and smart senior professor. Read the paper and check carefully for anything structurally wrong.
+              1. Does the metric match what it intends to measure.
+              2. Can the metric really be computed in this setup.
+              3. Is there a case where the metric is undefined.
+              /eli5 When you summarize, use easy words a high school student can follow, short, with the main point first.
+
+    - id: figure
+      title:
+        ko: 그림
+        en: Figures
+      lede:
+        ko: 그림은 도구와 배치를 먼저 정하고 수정은 한 번에 하나씩 요청한다.
+        en: For a figure I fix the tool and the layout first, and I ask for one change at a time.
+      tips:
+        - ko: 그릴 도구를 먼저 정한다. 개요 그림은 `paper-banana`, 흐름도는 `excalidraw`, 논문 안의 작은 그림은 TikZ로 한 컬럼에 맞춘다.
+          en: I pick the tool first. `paper-banana` for an overview figure, `excalidraw` for a flow diagram, and TikZ for a small figure that fits one column.
+        - ko: 개요 그림은 영역 배치를 말로 설계한다. A는 좌측에 세로로, C는 아래에 가로로.
+          en: I design the layout of an overview figure in words. A goes tall on the left, and C goes wide at the bottom.
+        - ko: 그리기 전에 논문에서 정보를 먼저 정리하게 한다.
+          en: I ask it to collect the facts from the paper before it draws.
+        - ko: 수정은 위치와 모양으로 말한다. legend는 플롯 밖 아래 가운데로, 패널은 4행 1열로, Figure 1은 두 컬럼으로.
+          en: I describe a fix by position and shape. Legend outside the plot at the bottom center, panels in 4 rows and 1 column, Figure 1 across two columns.
+        - ko: 본문 그림을 바로 바꾸지 않는다. 수정본을 부록에 먼저 만들어 비교한 뒤 교체한다.
+          en: I do not replace a figure in the body right away. I make the new one in the appendix, compare, and then swap.
+        - ko: 포스터는 blind 서브에이전트에게 점수를 받으며 고친다.
+          en: For a poster, blind subagents score it and I revise.
+      prompts:
+        - label:
+            ko: 개요 그림의 배치를 말로 줄 때
+            en: Giving the layout of an overview figure in words
+          text:
+            ko: |-
+              paper-banana를 사용해서 overview 그림을 그려줘. 전체 그림은 A, B, C 섹션으로 나뉘어 있어.
+              A는 좌측에 세로로 길게, 한 턴 동안 환경이 주는 정보와 LLM의 응답을 위에서 아래로 그려줘.
+              B는 오른쪽에 세로로 길게, 실험 설계 <2x3>을 그대로 그려줘.
+              C는 A, B의 아래쪽에 가로로 길게, 결과 곡선의 예시를 몇 개 그려줘.
+              일단 논문에서 정보를 정리한 다음, 그다음 스킬을 사용해서 그려줘. 참고할 그림은 <경로>.
+            en: |-
+              Draw an overview figure with paper-banana. The whole figure has sections A, B and C.
+              A is tall on the left. From top to bottom, draw what the environment gives and what the LLM answers in one turn.
+              B is tall on the right. Draw the <2x3> experiment design as it is.
+              C is wide under A and B. Draw a few example result curves.
+              First collect the information from the paper, then draw with the skill. The reference figure is <path>.
+        - label:
+            ko: 필요한 그림부터 고를 때
+            en: Choosing which figures are needed
+          text:
+            ko: |-
+              전체 내용을 논문에 overview 형식으로 그리고 싶어.
+              문서들을 참고해서 우선 필요하다고 여겨지는 diagram을 리스트업한 다음 각각 그려줘.
+              턴이 어떻게 진행되고 실제 prompt가 어떻게 들어가는지 디테일이 잘 드러나면 좋겠어.
+            en: |-
+              I want to draw the whole content as an overview in the paper.
+              Read the documents, list the diagrams you think we need, and then draw each one.
+              Show the details well, like how a turn goes and how the real prompt enters.
+        - label:
+            ko: 플롯을 고칠 때
+            en: Fixing a plot
+          text:
+            ko: |-
+              각 그래프의 legend를 plot 밖으로 빼서 그려지게 수정한 다음 문서에 다시 넣어줘.
+              세 개의 범주는 한 줄에 들어가게 해서, 각 그래프 바로 아래 가운데 정렬로 넣어줘.
+            en: |-
+              Move the legend of each graph outside the plot, then put the graph back in the document.
+              Put the three categories on one line, centered right under each graph.
+        - label:
+            ko: 포스터를 blind로 평가받을 때
+            en: Getting a blind review of a poster
+          text:
+            ko: |-
+              별도의 서브에이전트로 blind 평가를 받아줘.
+              기준은 catchy한가, 무슨 말을 하고 싶은지 직관적인가, 3초 만에 눈에 들어오는가, 흐름이 보이는가, 모순이 없는가.
+              학회 포스터를 보는 교수의 관점에서 100점 만점으로 평가하고 개선 아이디어를 달라고 해줘.
+              글이 적어서 내용이 파악되지 않는다는 피드백은 원하지 않아.
+            en: |-
+              Get a blind review from a separate subagent.
+              The criteria are these. Is it catchy, is the message intuitive, does it land in 3 seconds, is there a visible flow, and is there no contradiction.
+              Ask for a score out of 100 from the view of a professor at a conference poster session, with ideas to improve it.
+              I do not want feedback that says there is too little text to understand the content.
+
+    - id: web
+      title:
+        ko: 웹과 HTML 보고서
+        en: Web pages and HTML reports
+      lede:
+        ko: 보고서 HTML을 시킬 때는 독자 수준과 글의 순서를 매번 적는다.
+        en: For an HTML report I write the reader level and the order of the text every time.
+      tips:
+        - ko: 독자를 정한다. 거의 매번 eli5로, 고등학생도 이해할 수 있게, 두괄식으로를 붙인다.
+          en: I name the reader. Almost every time I add eli5, easy enough for a high school student, main point first.
+        - ko: 배치를 말로 정한다. 맨 위에 전체 요약, 왼쪽에 목차.
+          en: I set the layout in words. A full summary at the top and a table of contents on the left.
+        - ko: 새 결과는 기존 글에 합친다. 추가했다고 쓰지 말고 구조를 유지한 채 데이터만 넣게 한다.
+          en: New results merge into the old text. It must not say that something was added. It keeps the structure and only puts in the data.
+        - ko: 최신판만 남기고 이전판은 legacy 페이지로 옮긴다.
+          en: Only the latest version stays. Older versions move to a legacy page.
+        - ko: 프롬프트 흐름은 다이어그램으로 그린다. 박스를 누르면 원문과 한국어 번역이 열리게 한다.
+          en: Prompt flow goes into a diagram. A click on a box opens the original and the Korean translation.
+        - ko: 페이지 리뷰 기준은 세 가지다. 의도가 올바른가, 잘 전달되는가, 한 페이지가 하나의 의도만 전하는가.
+          en: My page review has three criteria. Is the intent right, is it delivered well, and does one page carry one intent.
+        - ko: HTML 작성은 서브에이전트에게 맡긴다.
+          en: A subagent writes the HTML.
+      prompts:
+        - label:
+            ko: 진행 보고서를 만들 때
+            en: Making a progress report
+          text:
+            ko: |-
+              오늘자 15분 html 리포트를 만들려고 해. 결과가 아니라 진행 상황을 간단하게 정리해서 전달하는 게 목표야.
+              /eli5 대학생 저학년이 이해할 수 있는 쉬운 언어로 작성해줘.
+              두괄식으로 전체 summary를 위에 먼저 던지고, 화면 왼쪽에는 목차를 만들어줘.
+            en: |-
+              I want to make today's 15-minute html report. The goal is to report progress in a simple way, not results.
+              /eli5 Write in easy words a first-year college student can follow.
+              Put the whole summary at the top first, and make a table of contents on the left side.
+        - label:
+            ko: 새 결과를 합칠 때
+            en: Merging new results
+          text:
+            ko: |-
+              결과가 다 나오면 eli5 사용해서 html에 업데이트해줘.
+              새로 기록을 추가했다는 식으로 쓰지 말고, 기존 결과와 합쳐서 글 전체의 구조는 바꾸지 말고 데이터만 넣는 형식으로 작성해줘.
+              고등학생도 이해할 수 있는 언어로 작성해줘.
+            en: |-
+              When all the results are out, update the html with eli5.
+              Do not write as if a new record was added. Merge it with the existing results, keep the structure of the whole text, and only put in the data.
+              Write in words a high school student can follow.
+        - label:
+            ko: 프롬프트 흐름을 보여 줄 때
+            en: Showing the prompt flow
+          text:
+            ko: |-
+              서브에이전트 하나 띄워서, 어떤 순서로 어떤 프롬프트가 제공되는지 다이어그램을 그려서 html 보고서에 넣어줘.
+              프롬프트는 flowchart의 박스로 표시하고, 같은 위치에 들어가는 건 박스로 묶어줘.
+              박스 안에는 prompt 이름만 보이게 하고, 눌러야 원문과 ko 번역본이 보이게 만들어줘.
+            en: |-
+              Start one subagent. Draw a diagram of which prompt is given in which order, and put it in the html report.
+              Show each prompt as a box in a flowchart, and group the ones that go in the same position.
+              Show only the prompt name in the box. A click shows the original and the ko translation.
+        - label:
+            ko: 만든 페이지를 리뷰받을 때
+            en: Getting a page reviewed
+          text:
+            ko: |-
+              구현해둔 랜딩 페이지를 확인하고 리뷰해줘.
+              1. 의도가 올바른지 2. 의도가 잘 전달되는지 3. 한 페이지가 하나의 의도를 올바르게 전달하는지
+              를 기준으로 평가해서 리뷰 내용을 html로 작성해줘. 모든 페이지를 꼼꼼하게 리뷰해줘.
+            en: |-
+              Check the landing page I built and review it.
+              The criteria are 1. is the intent right 2. is the intent delivered well 3. does one page deliver one intent correctly.
+              Write the review as html. Review every page carefully.
+
+    - id: slides
+      title:
+        ko: 발표 자료 (PPT)
+        en: Slides (PPT)
+      lede:
+        ko: 슬라이드에는 글을 줄이고 하고 싶은 말은 노트에 문장으로 적게 한다.
+        en: I keep little text on a slide and put what I want to say in the notes as sentences.
+      tips:
+        - ko: 화면의 글은 적게 둔다. 설명은 슬라이드 노트에 대본으로 넣는다.
+          en: The screen has little text. The explanation goes into the slide notes as a script.
+        - ko: 논문처럼 흐름을 만든다. 배경과 Gap, 질문, 절마다 질문에 답하기, 질문과 답 모으기, 결론과 논의.
+          en: The talk flows like a paper. Background and gap, questions, an answer in each section, questions and answers together, then conclusion and discussion.
+        - ko: 한 슬라이드에는 한 아이디어만 넣는다.
+          en: One slide carries one idea.
+        - ko: 그림에는 어디를 봐야 하는지 강조 도형을 얹는다.
+          en: A highlight shape on a figure shows where to look.
+        - ko: 처음과 끝에 같은 take-home message를 둔다.
+          en: The same take-home message sits at the start and at the end.
+        - ko: 템플릿 파일을 주고 복제해서 쓰게 한다.
+          en: I give a template file and ask it to work on a copy.
+        - ko: 논문 여러 편은 논문마다 서브에이전트를 붙이고, 논문 하나를 슬라이드 한 장에 압축한다.
+          en: For several papers, each paper gets its own subagent and one slide.
+        - ko: 수식은 ppt 수식 기능으로 넣거나 원문을 캡처하고, 기호마다 뜻을 붙인다.
+          en: Equations use the ppt equation tool or a capture of the original, with the meaning of each symbol.
+        - ko: 발표 시간을 알려 주고 그 시간에 맞춰 분량을 조절하게 한다.
+          en: I tell it the talk time and it fits the amount to that time.
+      prompts:
+        - label:
+            ko: 논문 한 편을 발표 자료로 만들 때
+            en: Turning one paper into slides
+          text:
+            ko: |-
+              /scientific-slides 이 논문의 원문을 읽고 ppt로 만들어줘. template은 @<템플릿.pptx> 를 사용하면 돼.
+              원문에서 사용할 이미지가 있다면 넣어서 만들어줘.
+              두괄식으로 만들고, 발표 대상은 고등학생 정도로 생각해줘.
+              배경 -> 연구 질문 -> 방법 -> 결론 -> 디스커션 -> 함의 순서로 만들되, 맨 시작과 끝에 수미상관으로 take-home message를 넣어줘.
+              슬라이드의 글은 완벽한 문장이 아니어도 좋아. 단, 슬라이드 노트는 문장 형식의 스크립트여야 해.
+              수식을 넣을 거면 안 깨지게 넣고, 각 문자에 대한 설명도 넣어줘.
+            en: |-
+              /scientific-slides Read the original paper and make a ppt. Use @<template.pptx> as the template.
+              If the original has images we can use, put them in.
+              Put the main point first, and think of high school students as the audience.
+              Go in the order background -> research question -> method -> conclusion -> discussion -> implication, and put the take-home message at the very start and the very end.
+              The text on a slide does not need to be full sentences. But the slide notes must be a script in full sentences.
+              If you add equations, make sure they do not break, and explain each symbol.
+        - label:
+            ko: 발표의 흐름을 지시할 때
+            en: Directing the flow of a talk
+          text:
+            ko: |-
+              흐름이 있어야 해. 논문을 작성하듯이 초반에는 배경과 여러 연구를 종합해서 부족한 Gap이 뭔지 설명하고,
+              보여주고 싶은 걸 질문의 형태로 만들어줘. 이어지는 절마다 그 질문에 답을 하는 구조여야 해.
+              끝에서는 질문과 답을 한 번에 모아서 정리하고, 종합 결론과 논의를 이끌어줘.
+              한 슬라이드에는 한 아이디어만 넣어줘.
+            en: |-
+              It needs a flow. Like writing a paper, start with the background and several studies together, and explain the gap they leave.
+              Turn what we want to show into questions. Each following section answers one of those questions.
+              At the end, collect the questions and answers in one place, then lead to the overall conclusion and discussion.
+              Put only one idea on one slide.
+        - label:
+            ko: 논문 여러 편을 정리할 때
+            en: Summarizing several papers
+          text:
+            ko: |-
+              만들어둔 ppt를 수정해줘. 모든 논문은 각각의 서브에이전트로 정리한 다음 병합해줘.
+              논문의 overview Figure가 있다면 같이 넣어줘.
+              논문을 안 읽은 사람에게 설명하듯이, 두괄식으로 핵심을 먼저 정리해줘.
+              논문별로 하나의 슬라이드에 정리되도록 압축하고, 내용 부분의 최소 폰트는 9포인트를 지켜줘.
+              그림은 잘 보여야 하니까 적절한 공간을 유지해줘.
+            en: |-
+              Revise the ppt I made. Summarize every paper with its own subagent, then merge.
+              If a paper has an overview figure, put it in.
+              Explain as if to someone who has not read the paper, with the main point first.
+              Compress each paper into one slide, and keep the body font at 9 points or larger.
+              Figures must be easy to see, so keep enough space for them.
+        - label:
+            ko: 대본을 넣을 때
+            en: Adding the script
+          text:
+            ko: |-
+              스크립트도 각 슬라이드 노트에 넣어줘. ditto-writer juhyeon으로 내 말처럼 작성해줘.
+              발표 시간은 <N분>이야. 그 시간에 맞춰 분량을 조절해줘.
+            en: |-
+              Put the script in the notes of each slide too. Write it the way I talk, with ditto-writer juhyeon.
+              The talk is <N minutes>. Fit the amount to that time.

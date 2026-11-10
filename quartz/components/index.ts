@@ -42,6 +42,7 @@ import Projects from "./pages/Projects"
 import Publications from "./pages/Publications"
 import Talks from "./pages/Talks"
 import Awards from "./pages/Awards"
+import { TipsHubPage, TipsSkillsPage, TipsPromptsPage } from "./pages/Tips"
 
 export {
   ArticleTitle,
@@ -88,4 +89,7 @@ export {
   Publications,
   Talks,
   Awards,
+  TipsHubPage,
+  TipsSkillsPage,
+  TipsPromptsPage,
 }

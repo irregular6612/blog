@@ -100,6 +100,9 @@ const config: QuartzConfig = {
       Plugin.PublicationsPage(),
       Plugin.TalksPage(),
       Plugin.AwardsPage(),
+      Plugin.TipsPage(),
+      Plugin.TipsSkills(),
+      Plugin.TipsPrompts(),
       Plugin.FolderPage(),
       Plugin.TagPage(),
       Plugin.ContentIndex({

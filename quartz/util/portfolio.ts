@@ -127,7 +127,7 @@ export interface PortfolioData {
 
 const EMPTY_CV: CVData = { education: [], experience: [] }
 
-function readYaml<T>(dir: string, file: string, fallback: T): T {
+export function readYaml<T>(dir: string, file: string, fallback: T): T {
   const fp = path.join(dir, file)
   if (!fs.existsSync(fp)) return fallback
   const parsed = yaml.load(fs.readFileSync(fp, "utf-8"))

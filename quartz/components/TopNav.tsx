@@ -42,6 +42,16 @@ const LINKS: NavLink[] = [
       { label: "Concepts", labelKo: "개념", target: "concepts" as FullSlug },
     ],
   },
+  {
+    label: "Tips",
+    labelKo: "팁",
+    target: "tips" as FullSlug,
+    children: [
+      { label: "Overview", labelKo: "개요", target: "tips" as FullSlug },
+      { label: "Skills", labelKo: "스킬", target: "tips/skills" as FullSlug },
+      { label: "Prompts", labelKo: "프롬프트", target: "tips/prompts" as FullSlug },
+    ],
+  },
 ]
 
 // A link is "on" when the current page is its target (or one of its children's).
@@ -92,7 +102,7 @@ const TopNav: QuartzComponent = (props: QuartzComponentProps) => {
               </a>
             ),
           )}
-          {slug === "index" && <LangToggleInner {...props} />}
+          <LangToggleInner {...props} />
           <DarkmodeInner {...props} />
         </div>
       </div>
@@ -166,6 +176,12 @@ TopNav.css = concatenateResources(
 @media all and (max-width: 560px) {
   .topnav-inner { padding-inline: 1rem; }
   .topnav-links > .topnav-link { display: none; }
+}
+/* Phones narrower than ~400px: two dropdowns + language switch + theme no
+   longer fit beside the brand, so the switch drops its KO/EN captions. */
+@media all and (max-width: 400px) {
+  .topnav-inner, .topnav-links { gap: 0.7rem; }
+  .topnav .langtoggle-label { display: none; }
 }
 
 /* Full-width: collapse the Quartz grid to one column on portfolio surfaces */
