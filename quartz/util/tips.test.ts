@@ -30,7 +30,7 @@ describe("loadTips", () => {
 
     const sectionIds = tips.prompts.sections.map((s) => s.id)
     assert.equal(new Set(sectionIds).size, sectionIds.length, "section ids must be unique")
-    for (const id of ["paper", "review", "figure", "web", "slides"]) {
+    for (const id of ["common", "paper", "figure", "web", "gif", "slides"]) {
       assert.ok(sectionIds.includes(id), `missing prompt section ${id}`)
     }
     for (const s of tips.prompts.sections) {
@@ -39,7 +39,7 @@ describe("loadTips", () => {
       assert.ok(s.tips.length > 0, `section ${s.id} has no tips`)
       assert.ok(s.prompts.length > 0, `section ${s.id} has no prompts`)
       for (const p of s.prompts) {
-        assert.ok(p.label && p.text, `section ${s.id} has an empty prompt`)
+        assert.ok(p.label && (p.text || p.description), `section ${s.id} has an empty step`)
       }
     }
   })

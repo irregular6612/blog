@@ -218,15 +218,44 @@ const TipsSkills: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   )
 }
 
-function PromptBlock({ section }: { section: PromptSection }) {
+function PromptBlock({ section, slug }: { section: PromptSection; slug: FullSlug }) {
+  const mediaUrl = (src: string) =>
+    src.startsWith("https://") ? src : resolveRelative(slug, src as FullSlug)
+  if (section.locked) {
+    return (
+      <section class="pf-section tips-locked" id={section.id}>
+        <h2 class="tips-h2">
+          <span aria-hidden="true">🔒 </span>
+          <L v={section.title} />
+        </h2>
+        <p class="tips-p">
+          <T en="Locked · Revising this section." ko="잠금 · 내용을 개선하고 있습니다." />
+        </p>
+      </section>
+    )
+  }
   return (
     <section class="pf-section" id={section.id}>
       <h2 class="tips-h2">
         <L v={section.title} />
+        {section.status && (
+          <span class="tips-status">
+            <L v={section.status} />
+          </span>
+        )}
       </h2>
       <p class="tips-p tips-point">
         <L v={section.lede} />
       </p>
+      {section.workflow && (
+        <ol class="tips-workflow">
+          {section.workflow.map((step, i) => (
+            <li key={i}>
+              <L v={step} />
+            </li>
+          ))}
+        </ol>
+      )}
       <ul class="tips-list">
         {section.tips.map((tip, i) => (
           <li key={i}>
@@ -234,23 +263,102 @@ function PromptBlock({ section }: { section: PromptSection }) {
           </li>
         ))}
       </ul>
+      {section.links && (
+        <ul class="tips-links">
+          {section.links.map((link) => (
+            <li key={link.url}>
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                <L v={link.label} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {section.prompts.map((p, i) => {
-        const text = localizedPair(p.text)
+        if (p.locked) {
+          return (
+            <div class="tips-step tips-locked" key={i}>
+              <h3 class="tips-h3">
+                <span aria-hidden="true">🔒 </span>
+                <L v={p.label} />
+              </h3>
+              <p class="tips-p">
+                <T en="Locked · Refining the sample." ko="잠금 · 샘플을 다듬고 있습니다." />
+              </p>
+            </div>
+          )
+        }
+        const text = p.text ? localizedPair(p.text) : undefined
         const bilingual = typeof p.text !== "string"
         return (
-          <figure class="tips-prompt" key={i}>
-            <figcaption>
+          <div class="tips-step" key={i}>
+            <h3 class="tips-h3">
               <L v={p.label} />
-            </figcaption>
-            {bilingual && (
-              <pre class="i18n-en">
-                <code>{text.en}</code>
-              </pre>
+            </h3>
+            {p.description && (
+              <p class="tips-p">
+                <L v={p.description} />
+              </p>
             )}
-            <pre class={bilingual ? "i18n-ko" : undefined}>
-              <code>{text.ko}</code>
-            </pre>
-          </figure>
+            {text && (
+              <figure class="tips-prompt">
+                <figcaption>
+                  <T en="Prompt" ko="프롬프트" />
+                </figcaption>
+                {bilingual && (
+                  <pre class="i18n-en">
+                    <code>{text.en}</code>
+                  </pre>
+                )}
+                <pre class={bilingual ? "i18n-ko" : undefined}>
+                  <code>{text.ko}</code>
+                </pre>
+              </figure>
+            )}
+            {p.images && (
+              <div class={`tips-samples${p.images.length > 1 ? " tips-samples-pair" : ""}`}>
+                {p.images.map((sample) => (
+                  <figure class="tips-sample" key={sample.src}>
+                    <a
+                      href={resolveRelative(slug, sample.src as FullSlug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <img
+                        src={resolveRelative(slug, sample.src as FullSlug)}
+                        alt={sample.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                    <figcaption>
+                      <L v={sample.caption} />{" "}
+                      <T en="Open image to enlarge." ko="이미지를 누르면 크게 볼 수 있습니다." />
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {p.videos?.map((video) => (
+              <figure class="tips-sample tips-video" key={video.src}>
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={mediaUrl(video.poster)}
+                  aria-label={localizedPair(video.caption).ko}
+                >
+                  <source src={mediaUrl(video.src)} type="video/mp4" />
+                  <a href={mediaUrl(video.src)}>
+                    <T en="Open video" ko="영상 열기" />
+                  </a>
+                </video>
+                <figcaption>
+                  <L v={video.caption} />
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         )
       })}
     </section>
@@ -275,12 +383,13 @@ const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
       <nav class="tips-toc" aria-label="Sections">
         {sections.map((s) => (
           <a class="chip" href={`#${s.id}`} key={s.id}>
+            {s.locked && <span aria-hidden="true">🔒 </span>}
             <L v={s.title} />
           </a>
         ))}
       </nav>
       {sections.map((s) => (
-        <PromptBlock section={s} key={s.id} />
+        <PromptBlock section={s} slug={fileData.slug!} key={s.id} />
       ))}
     </div>
   )
@@ -290,10 +399,10 @@ const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
 // the hub. Hero and section frames reuse the shared .pf-* rules (Portfolio.tsx).
 TipsHub.css = `
 .tips-root { word-break: keep-all; overflow-wrap: anywhere; }
-.tips-root .tips-lede { font-size: 1.05rem; line-height: 1.75; color: var(--fg); max-width: 68ch; margin: 0.9rem 0 0; }
+.tips-root .tips-lede { font-size: 1.05rem; line-height: 1.75; color: var(--fg); margin: 0.9rem 0 0; }
 .tips-root .tips-h2 { font-size: 1.3rem; margin: 0 0 0.6rem; scroll-margin-top: 80px; }
 .tips-root section[id], .tips-root article[id] { scroll-margin-top: 80px; }
-.tips-root .tips-p { font-size: 1rem; line-height: 1.75; max-width: 68ch; margin: 0 0 0.7rem; }
+.tips-root .tips-p { font-size: 1rem; line-height: 1.75; margin: 0 0 0.7rem; }
 .tips-root .tips-point { font-weight: 600; color: var(--ink); }
 .tips-root code { font-size: 0.86em; }
 .tips-root .tips-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
@@ -315,19 +424,37 @@ TipsHub.css = `
 .tips-root .tips-pack dl { margin: 0; display: flex; flex-direction: column; gap: 0.55rem; }
 .tips-root .tips-row { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.2rem 0.9rem; }
 .tips-root .tips-row dt { font-size: 0.8rem; font-weight: 600; color: var(--mute); padding-top: 0.2rem; }
-.tips-root .tips-row dd { margin: 0; font-size: 0.97rem; line-height: 1.7; max-width: 68ch; }
+.tips-root .tips-row dd { margin: 0; font-size: 0.97rem; line-height: 1.7; }
 .tips-root .tips-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.9rem; }
 .tips-root .tips-toc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
 .tips-root .tips-toc .chip { text-decoration: none; }
 .tips-root .tips-toc .chip:hover { color: var(--pen); border-color: var(--pen); }
-.tips-root .tips-list { margin: 0 0 1.1rem; padding-left: 1.2rem; max-width: 68ch; }
+.tips-root .tips-list { margin: 0 0 1.1rem; padding-left: 1.2rem; }
 .tips-root .tips-list li { font-size: 0.98rem; line-height: 1.7; margin: 0.2rem 0; }
+.tips-root .tips-locked { border-left: 3px solid var(--line); padding-left: 1rem; }
+.tips-root .tips-locked .tips-p { color: var(--mute); margin-bottom: 0; }
+.tips-root .tips-workflow { padding: 1rem 1rem 1rem 2.3rem; margin: 0.8rem 0 1.2rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.tips-root .tips-workflow li { padding: 0.3rem 0; line-height: 1.6; font-weight: 600; }
+.tips-root .tips-links { padding-left: 1.2rem; margin: 0 0 1.5rem; line-height: 1.8; }
+.tips-root .tips-step { margin-top: 1.8rem; }
+.tips-root .tips-h3 { font-size: 1.12rem; margin: 0 0 0.6rem; }
+.tips-root .tips-status { display: inline-block; margin-left: 0.7rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--tint); color: var(--fg); font-size: 0.8rem; vertical-align: middle; }
+.tips-root .tips-video { margin: 1rem 0 1.8rem; }
+.tips-root .tips-video video { display: block; width: 100%; height: auto; border-radius: var(--r); background: #111; }
+.tips-root .tips-samples { display: grid; gap: 1rem; margin: 1rem 0 1.8rem; }
+.tips-root .tips-samples-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tips-root .tips-sample { min-width: 0; margin: 0; }
+.tips-root .tips-sample a { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.tips-root .tips-sample img { display: block; width: 100%; height: auto; margin: 0; }
+.tips-root .tips-samples-pair img { max-height: 320px; object-fit: contain; }
+.tips-root .tips-sample figcaption { margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.6; color: var(--mute); }
 .tips-root .tips-prompt { margin: 0 0 0.9rem; }
 .tips-root .tips-prompt figcaption { font-size: 0.84rem; font-weight: 600; color: var(--mute); margin-bottom: 0.3rem; }
 .tips-root .tips-prompt pre { margin: 0; padding: 0.3rem 2.6rem 0.3rem 0.9rem; background: var(--card); border-color: var(--line); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tips-root .tips-prompt pre > code { display: block; white-space: inherit; font-size: 0.88rem; line-height: 1.7; color: var(--fg); }
 @media (max-width: 560px) {
   .tips-root .tips-row { grid-template-columns: 1fr; }
+  .tips-root .tips-samples-pair { grid-template-columns: 1fr; }
 }
 `
 

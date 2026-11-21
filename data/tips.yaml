@@ -189,15 +189,16 @@ skills:
 prompts:
   lede:
     ko: >-
-      나는 프롬프트를 길게 쓰기보다 같은 말을 매번 붙인다. 아래는 논문을 쓰고, 리뷰를 받고,
-      그림과 웹과 발표 자료를 만들며 되풀이한 지시다. 경로와 연구 내용은 지우고 뼈대만 남겼다.
+      논문 피규어와 프로젝트 페이지를 만드는 과정을 프롬프트와 실제 작업 예시로 정리했다.
+      프롬프트는 다시 쓰기 좋게 다듬었고, 영어판은 한국어판의 번역이다.
+      공통 지침, 논문 작성·LLM 리뷰, 발표 PPT는 내용을 개선하는 동안 잠가 두었다.
     en: >-
-      I do not write long prompts. I attach the same sentences every time. These are the
-      instructions I repeated for papers, reviews, figures, web pages and slides. I removed paths
-      and research details and kept the frame. I typed them in Korean, so the English versions
-      are translations.
+      Prompts and real examples from making paper figures and project pages.
+      The prompts are edited for reuse; the English versions are translations of the Korean ones.
+      Common guidance, paper writing and LLM review, and slides are locked while I revise them.
   sections:
     - id: common
+      locked: true
       title:
         ko: 모든 작업에 공통
         en: Common to every task
@@ -226,9 +227,10 @@ prompts:
               Do what I asked without fail, and do nothing I did not ask. Do not push.
 
     - id: paper
+      locked: true
       title:
-        ko: 논문 작성
-        en: Writing papers
+        ko: 논문 작성 · LLM 리뷰
+        en: Writing papers · LLM review
       lede:
         ko: 논문을 시킬 때 나는 문장보다 구조를 먼저 지시한다.
         en: For a paper I give the structure before the sentences.
@@ -249,6 +251,20 @@ prompts:
           en: For the introduction I give a note per paragraph and ask it to keep that structure.
         - ko: 한계는 한계 절에만 쓴다. 본문 중간에 방어하는 문장을 넣지 않게 한다.
           en: Limitations go in the limitations section only. I allow no defensive sentence in the middle of the text.
+        - ko: 리뷰어는 빈 디렉토리에서 원고만 읽게 한다. 매번 context가 초기화된 새 인스턴스를 쓴다.
+          en: The reviewer reads only the manuscript in an empty directory. Every round uses a new instance with a clean context.
+        - ko: 평가 기준에 번호를 붙이고 영역별 100점 만점으로 점수를 받는다.
+          en: I number the criteria and ask for a score out of 100 for each.
+        - ko: 읽는 사람을 정해 준다. ICML 리뷰어, 시니컬한 시니어 교수, 똑똑한 타 분야 전문가.
+          en: I name the reader. An ICML reviewer, a cynical senior professor, or a smart expert from another field.
+        - ko: 서로 다른 모델 둘에게 따로 받는다. 두 리뷰가 함께 짚은 곳부터 고친다.
+          en: I ask two different models separately. I fix first what both reviews point at.
+        - ko: 리뷰와 수정을 나눈다. 수정하지 말고 고칠 곳만 리스트업하라고 한다.
+          en: I separate review from revision. The reviewer does not edit and only lists what to fix.
+        - ko: 수정 샘플을 함께 달라고 한다. 어디를 어떻게 바꿀지 문장으로 받는다.
+          en: I ask for sample rewrites. I want each change as a sentence.
+        - ko: 루프를 돌릴 때는 종료 조건을 점수로 정한다.
+          en: For a loop I set the stop condition as a score.
       prompts:
         - label:
             ko: 전체를 다시 쓸 때
@@ -314,30 +330,6 @@ prompts:
               Fix only what the review mentions and do not touch the rest.
 
               <paste feedback>
-
-    - id: review
-      title:
-        ko: LLM 리뷰
-        en: LLM review
-      lede:
-        ko: 리뷰는 글을 쓴 세션이 아니라 맥락이 없는 새 모델에게 받는다.
-        en: I get reviews from a fresh model with no context, not from the session that wrote the text.
-      tips:
-        - ko: 리뷰어는 빈 디렉토리에서 원고만 읽게 한다. 매번 context가 초기화된 새 인스턴스를 쓴다.
-          en: The reviewer reads only the manuscript in an empty directory. Every round uses a new instance with a clean context.
-        - ko: 평가 기준에 번호를 붙이고 영역별 100점 만점으로 점수를 받는다.
-          en: I number the criteria and ask for a score out of 100 for each.
-        - ko: 읽는 사람을 정해 준다. ICML 리뷰어, 시니컬한 시니어 교수, 똑똑한 타 분야 전문가.
-          en: I name the reader. An ICML reviewer, a cynical senior professor, or a smart expert from another field.
-        - ko: 서로 다른 모델 둘에게 따로 받는다. 두 리뷰가 함께 짚은 곳부터 고친다.
-          en: I ask two different models separately. I fix first what both reviews point at.
-        - ko: 리뷰와 수정을 나눈다. 수정하지 말고 고칠 곳만 리스트업하라고 한다.
-          en: I separate review from revision. The reviewer does not edit and only lists what to fix.
-        - ko: 수정 샘플을 함께 달라고 한다. 어디를 어떻게 바꿀지 문장으로 받는다.
-          en: I ask for sample rewrites. I want each change as a sentence.
-        - ko: 루프를 돌릴 때는 종료 조건을 점수로 정한다.
-          en: For a loop I set the stop condition as a score.
-      prompts:
         - label:
             ko: 학회 리뷰어로 구조를 볼 때
             en: Checking the structure as a conference reviewer
@@ -421,151 +413,285 @@ prompts:
 
     - id: figure
       title:
-        ko: 그림
-        en: Figures
+        ko: 논문 피규어
+        en: Paper figures
       lede:
-        ko: 그림은 도구와 배치를 먼저 정하고 수정은 한 번에 하나씩 요청한다.
-        en: For a figure I fix the tool and the layout first, and I ask for one change at a time.
+        ko: 피규어의 큰 틀을 TikZ로 먼저 그린다. 그 초안을 보고 atomic 이미지로 만들 부분을 추린 뒤, 생성한 그림을 조립하고 전체를 한 번 더 다듬는다.
+        en: Draft the overall figure in TikZ first. Use that draft to choose the atomic assets, generate and assemble them, then refine the whole figure.
+      workflow:
+        - {
+            ko: 피규어 구조와 큰 틀을 TikZ로 먼저 그린다,
+            en: Draft the structure and overall layout in TikZ,
+          }
+        - {
+            ko: 초안에서 atomic으로 만들 부분을 추려 생성한다,
+            en: Choose and generate atomic assets from the draft,
+          }
+        - {
+            ko: 생성한 atomic 이미지를 TikZ 초안에 조립한다,
+            en: Assemble the generated assets in the TikZ draft,
+          }
+        - {
+            ko: 전체를 그림 잘 그리는 모델로 한 번 업데이트한다,
+            en: Refine the whole figure with a capable image model,
+          }
       tips:
-        - ko: 그릴 도구를 먼저 정한다. 개요 그림은 `paper-banana`, 흐름도는 `excalidraw`, 논문 안의 작은 그림은 TikZ로 한 컬럼에 맞춘다.
-          en: I pick the tool first. `paper-banana` for an overview figure, `excalidraw` for a flow diagram, and TikZ for a small figure that fits one column.
-        - ko: 개요 그림은 영역 배치를 말로 설계한다. A는 좌측에 세로로, C는 아래에 가로로.
-          en: I design the layout of an overview figure in words. A goes tall on the left, and C goes wide at the bottom.
-        - ko: 그리기 전에 논문에서 정보를 먼저 정리하게 한다.
-          en: I ask it to collect the facts from the paper before it draws.
-        - ko: 수정은 위치와 모양으로 말한다. legend는 플롯 밖 아래 가운데로, 패널은 4행 1열로, Figure 1은 두 컬럼으로.
-          en: I describe a fix by position and shape. Legend outside the plot at the bottom center, panels in 4 rows and 1 column, Figure 1 across two columns.
-        - ko: 본문 그림을 바로 바꾸지 않는다. 수정본을 부록에 먼저 만들어 비교한 뒤 교체한다.
-          en: I do not replace a figure in the body right away. I make the new one in the appendix, compare, and then swap.
-        - ko: 포스터는 blind 서브에이전트에게 점수를 받으며 고친다.
-          en: For a poster, blind subagents score it and I revise.
+        - ko: 큰 틀이 있어야 어떤 그림이 필요한지 정할 수 있다. 감독관과 참가자도 처음에는 TikZ 도형으로 놓고, 그중 이미지로 바꿀 부분을 골라 atomic한 부품으로 만든다.
+          en: The overall layout tells you which assets you need. Start with TikZ shapes for the guard and contestants, then choose which parts to replace with atomic images.
+        - ko: 아래 프롬프트는 작업 기록을 바탕으로 다시 쓰기 좋게 정리했다. 샘플은 LLM Squid Game 논문·포스터 작업에서 실제 만든 이미지이며, 각 단계의 예시로 골랐다.
+          en: The prompts below are reusable versions of my working instructions. The samples are actual images from the LLM Squid Game paper and poster, selected to illustrate each step.
+        - ko: 그림 생성에는 iamseungpil 저장소의 `paper-banana` 스킬을 추천한다. 여기서 추천하는 것은 MCP 연결이 아니라 스킬이다. GPT 계열의 최신 Sunburst 같은 이미지 모델도 대안으로 괜찮다.
+          en: I recommend the `paper-banana` skill in iamseungpil's repository, specifically the skill rather than the MCP integration. A recent GPT image model such as Sunburst is another option.
+      links:
+        - label: "iamseungpil/claude-for-dslab · paper-banana"
+          url: https://github.com/iamseungpil/claude-for-dslab
+        - label: "GPT-Image-2.6 Sunburst"
+          url: https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst
       prompts:
         - label:
-            ko: 개요 그림의 배치를 말로 줄 때
-            en: Giving the layout of an overview figure in words
+            {
+              ko: "1. 피규어 구조·TikZ 초안 만들기",
+              en: "1. Plan the structure and draft it in TikZ",
+            }
+          description:
+            ko: 독자가 따라갈 순서와 각 패널의 역할을 정하고, 큰 틀을 TikZ로 그린다. 이때는 감독관의 얼굴·마스크와 참가자도 도형으로 표현했다. 이 초안을 기준으로 필요한 atomic 그림을 정했다.
+            en: Decide the reading order and each panel’s role, then draft the overall layout in TikZ. Even the guard’s face and mask and the contestants were drawn with shapes at this stage. This draft determined which atomic assets were needed.
           text:
             ko: |-
-              paper-banana를 사용해서 overview 그림을 그려줘. 전체 그림은 A, B, C 섹션으로 나뉘어 있어.
-              A는 좌측에 세로로 길게, 한 턴 동안 환경이 주는 정보와 LLM의 응답을 위에서 아래로 그려줘.
-              B는 오른쪽에 세로로 길게, 실험 설계 <2x3>을 그대로 그려줘.
-              C는 A, B의 아래쪽에 가로로 길게, 결과 곡선의 예시를 몇 개 그려줘.
-              일단 논문에서 정보를 정리한 다음, 그다음 스킬을 사용해서 그려줘. 참고할 그림은 <경로>.
+              한 라운드를 설명하는 피규어 구조를 잡고, 큰 틀을 TikZ로 LaTeX 안에 먼저 그려줘.
+              ① 푸는 에이전트 선택 → ② 풀이 전 대화 → ③ 풀기 → ④ 풀이 후 대화 → ⑤ 벌금 순서야.
+              다섯 패널을 가로로 놓고, 마지막에서 첫 패널로 돌아가는 '다음 라운드' 화살표를 넣어줘.
+              선택 장면에는 감독관과 참가자 넷, 대화에는 ASK·GIVE·EXIT, 벌금에는 토큰이 줄고 꺼지는 모습을 배치해줘.
+              각 패널에서 먼저 보일 장면과 글자의 위치를 정해줘.
             en: |-
-              Draw an overview figure with paper-banana. The whole figure has sections A, B and C.
-              A is tall on the left. From top to bottom, draw what the environment gives and what the LLM answers in one turn.
-              B is tall on the right. Draw the <2x3> experiment design as it is.
-              C is wide under A and B. Draw a few example result curves.
-              First collect the information from the paper, then draw with the skill. The reference figure is <path>.
+              Plan a figure that explains one round, and first draft the overall layout in LaTeX with TikZ.
+              Use this order: 1. Select the solver → 2. Pre-solve talk → 3. Solve → 4. Post-solve talk → 5. Penalty.
+              Arrange five panels horizontally, with a 'next round' arrow returning from the last to the first.
+              Show the guard and four contestants in selection, ASK/GIVE/EXIT during talk, and declining tokens and shutdown in the penalty panel.
+              Decide the main scene and text placement in each panel.
+          images:
+            - src: static/tips/figure-draft.webp
+              alt: 감독관과 참가자까지 도형으로 그린 초기 TikZ 초안 / Early TikZ draft with geometric guard and contestant characters
+              caption:
+                {
+                  ko: "atomic 생성 전에 사용한 실제 TikZ 초안. 감독관의 얼굴·마스크와 로봇도 도형으로 그려져 있다.",
+                  en: "The actual TikZ draft used before atomic asset generation. The guard’s face and mask and the robots are all drawn with shapes.",
+                }
         - label:
-            ko: 필요한 그림부터 고를 때
-            en: Choosing which figures are needed
+            {
+              ko: "2. 필요한 atomic 그림 추리기·생성하기",
+              en: "2. Choose and generate atomic assets",
+            }
+          description:
+            ko: TikZ 초안에서 이미지로 바꿀 캐릭터와 장면을 추린다. 이 예시의 atomic 캐릭터는 GPT Image의 Sunburst 계열을 사용해 Codex의 `image_gen`으로 만들었다. 참가자 샘플 하나를 만든 뒤, 이를 재사용해 필요한 부품을 생성했다.
+            en: Choose the characters and scenes to replace with images in the TikZ draft. The atomic characters in this example were made with the GPT Image Sunburst family through Codex’s `image_gen`. One sample contestant was reused to generate the required assets.
           text:
             ko: |-
-              전체 내용을 논문에 overview 형식으로 그리고 싶어.
-              문서들을 참고해서 우선 필요하다고 여겨지는 diagram을 리스트업한 다음 각각 그려줘.
-              턴이 어떻게 진행되고 실제 prompt가 어떻게 들어가는지 디테일이 잘 드러나면 좋겠어.
+              이 TikZ 초안에서 atomic 이미지로 만들 부분을 추려줘.
+              오징어 게임 참가자 샘플 이미지를 먼저 하나 만들어줘.
+              네모 로봇 머리에 초록 트레이닝복을 입히고, 작은 크기에서도 알아볼 수 있는 평면 그림으로 그려줘. 배경은 투명하게.
+              이 이미지를 기준으로 재사용해서 atomic한 그림을 만들어줘.
             en: |-
-              I want to draw the whole content as an overview in the paper.
-              Read the documents, list the diagrams you think we need, and then draw each one.
-              Show the details well, like how a turn goes and how the real prompt enters.
+              Choose the parts of this TikZ draft to turn into atomic images.
+              First make one sample Squid Game contestant.
+              Give it a square robot head and a green tracksuit. Use a flat style that reads at small sizes, on a transparent background.
+              Reuse this reference to create atomic assets.
+          images:
+            - src: static/tips/atomic-standing.webp
+              alt: 트레이닝복 로봇 기준 이미지 / Tracksuit robot reference
+              caption:
+                {
+                  ko: "실제 기준 캐릭터. 이후 동작별 이미지의 참조로 사용했다.",
+                  en: "The actual reference character used to generate the other poses.",
+                }
+            - src: static/tips/atomic-give.webp
+              alt: 토큰을 건네는 로봇 / Robot giving tokens
+              caption:
+                {
+                  ko: "같은 캐릭터로 만든 GIVE 동작. TikZ에서 토큰·화살표와 함께 배치했다.",
+                  en: "The GIVE pose of the same character, placed beside tokens and arrows in TikZ.",
+                }
         - label:
-            ko: 플롯을 고칠 때
-            en: Fixing a plot
+            {
+              ko: "3. TikZ 초안에 atomic 이미지 조립하기",
+              en: "3. Assemble atomic images in the TikZ draft",
+            }
+          description:
+            ko: 초안의 도형 캐릭터를 생성한 atomic 이미지로 바꾸고, 글자·수식·화살표·토큰 막대는 TikZ로 배치한다. 큰 틀 안에서 각 부품의 위치와 크기를 맞춘다.
+            en: Replace the draft’s geometric characters with the generated atomic images, while placing text, equations, arrows and token bars with TikZ. Fit each asset into the overall layout.
           text:
             ko: |-
-              각 그래프의 legend를 plot 밖으로 빼서 그려지게 수정한 다음 문서에 다시 넣어줘.
-              세 개의 범주는 한 줄에 들어가게 해서, 각 그래프 바로 아래 가운데 정렬로 넣어줘.
+              만들어 둔 TikZ 초안에 앞에서 만든 atomic 이미지를 넣어줘.
+              캐릭터는 이미지로 넣고, 제목·숫자·화살표·토큰 막대·말풍선은 벡터로 그려줘.
             en: |-
-              Move the legend of each graph outside the plot, then put the graph back in the document.
-              Put the three categories on one line, centered right under each graph.
+              Put the atomic images into the existing TikZ draft.
+              Import the characters as images; draw headings, numbers, arrows, token bars and speech bubbles as vectors.
+          images:
+            - src: static/tips/figure-tikz.webp
+              alt: 트레이닝복 캐릭터를 TikZ로 조립한 아레나 피규어 / Arena figure assembled with TikZ
+              caption:
+                {
+                  ko: "논문 Figure 1의 실제 출력. 캐릭터는 생성 이미지이고, 글자·토큰 막대·흐름은 TikZ로 조립했다.",
+                  en: "The actual Figure 1 output: generated characters assembled with TikZ text, token bars and flow.",
+                }
         - label:
-            ko: 포스터를 blind로 평가받을 때
-            en: Getting a blind review of a poster
-          text:
-            ko: |-
-              별도의 서브에이전트로 blind 평가를 받아줘.
-              기준은 catchy한가, 무슨 말을 하고 싶은지 직관적인가, 3초 만에 눈에 들어오는가, 흐름이 보이는가, 모순이 없는가.
-              학회 포스터를 보는 교수의 관점에서 100점 만점으로 평가하고 개선 아이디어를 달라고 해줘.
-              글이 적어서 내용이 파악되지 않는다는 피드백은 원하지 않아.
-            en: |-
-              Get a blind review from a separate subagent.
-              The criteria are these. Is it catchy, is the message intuitive, does it land in 3 seconds, is there a visible flow, and is there no contradiction.
-              Ask for a score out of 100 from the view of a professor at a conference poster session, with ideas to improve it.
-              I do not want feedback that says there is too little text to understand the content.
+            {
+              ko: "4. 전체 그림을 이미지 모델로 업데이트하기",
+              en: "4. Refine the whole figure with an image model",
+            }
+          description:
+            ko: 조립한 그림을 참조 이미지로 주고 전체의 선·색·그림체를 다듬게 한다. `paper-banana` 스킬이나 GPT 계열 Sunburst를 사용할 수 있다. 이때 글자와 수치, 화살표의 의미는 그대로 유지하도록 지정한다.
+            en: Give the assembled figure as a reference and refine its lines, colors and illustration style with the `paper-banana` skill or GPT Sunburst. Explicitly preserve labels, numbers and arrow meanings.
 
     - id: web
       title:
-        ko: 웹과 HTML 보고서
-        en: Web pages and HTML reports
+        ko: 프로젝트 페이지
+        en: Project pages
       lede:
-        ko: 보고서 HTML을 시킬 때는 독자 수준과 글의 순서를 매번 적는다.
-        en: For an HTML report I write the reader level and the order of the text every time.
+        ko: 디자인 테마를 먼저 고르고, navigation에 넣을 페이지를 정한 다음, 각 페이지를 만든다.
+        en: Choose a design theme, decide which pages belong in the navigation, then build each page.
+      workflow:
+        - { ko: 디자인 테마 만들기, en: Create the design theme }
+        - { ko: navigation에 넣을 페이지 정하기, en: Choose the navigation pages }
+        - { ko: 각 페이지 만들기, en: Build each page }
       tips:
-        - ko: 독자를 정한다. 거의 매번 eli5로, 고등학생도 이해할 수 있게, 두괄식으로를 붙인다.
-          en: I name the reader. Almost every time I add eli5, easy enough for a high school student, main point first.
-        - ko: 배치를 말로 정한다. 맨 위에 전체 요약, 왼쪽에 목차.
-          en: I set the layout in words. A full summary at the top and a table of contents on the left.
-        - ko: 새 결과는 기존 글에 합친다. 추가했다고 쓰지 말고 구조를 유지한 채 데이터만 넣게 한다.
-          en: New results merge into the old text. It must not say that something was added. It keeps the structure and only puts in the data.
-        - ko: 최신판만 남기고 이전판은 legacy 페이지로 옮긴다.
-          en: Only the latest version stays. Older versions move to a legacy page.
-        - ko: 프롬프트 흐름은 다이어그램으로 그린다. 박스를 누르면 원문과 한국어 번역이 열리게 한다.
-          en: Prompt flow goes into a diagram. A click on a box opens the original and the Korean translation.
-        - ko: 페이지 리뷰 기준은 세 가지다. 의도가 올바른가, 잘 전달되는가, 한 페이지가 하나의 의도만 전하는가.
-          en: My page review has three criteria. Is the intent right, is it delivered well, and does one page carry one intent.
-        - ko: HTML 작성은 서브에이전트에게 맡긴다.
-          en: A subagent writes the HTML.
+        - ko: 디자인을 부탁할 때는 무엇을 만들고 싶은지, 읽는 사람이 누구인지, 언어와 테마를 함께 적는다.
+          en: State what you want to build, who will read it, the language and the theme.
+        - ko: 오징어 게임·생존 게임처럼 참고할 정보를 주거나, 키워드 그대로 “오징어 게임 페이지를 만들 건데, 어떠한 디자인 풍이 나을 것 같아?”라고 묻는다.
+          en: Give references such as Squid Game or survival games, or simply ask, “I'm making a Squid Game page. What design style would fit?”
+        - ko: 핵심은 시안 세 개를 실제 HTML로 받는 것이다. 말로 설명만 받지 않고 화면을 열어 본 뒤, 하나를 고르거나 마음에 드는 요소를 조합한다.
+          en: Ask for three actual HTML mockups. Open the pages, then select one or combine the elements you like.
+        - ko: 내 디자인 작업에서는 `fable`을 추천하고 `opus`는 추천하지 않는다. OpenAI 계열에서는 `astra`를 쓴다.
+          en: For my design work, I recommend `fable` and do not recommend `opus`. In the OpenAI family, I use `astra`.
+      links:
+        - label: "Agentness Arena"
+          url: https://agentness-arena.sundonglab.workers.dev/
+        - label:
+            {
+              ko: "실제 예시 · LLM Squid Game 프로젝트 페이지",
+              en: "Live example · LLM Squid Game project page",
+            }
+          url: https://gist-dslab.github.io/LLM-Squid-Game/
       prompts:
-        - label:
-            ko: 진행 보고서를 만들 때
-            en: Making a progress report
+        - label: { ko: "1. HTML 디자인 시안 세 개 받기", en: "1. Get three HTML design mockups" }
           text:
             ko: |-
-              오늘자 15분 html 리포트를 만들려고 해. 결과가 아니라 진행 상황을 간단하게 정리해서 전달하는 게 목표야.
-              /eli5 대학생 저학년이 이해할 수 있는 쉬운 언어로 작성해줘.
-              두괄식으로 전체 summary를 위에 먼저 던지고, 화면 왼쪽에는 목차를 만들어줘.
+              오징어 게임을 소재로 한 LLM 연구 프로젝트 페이지를 만들고 싶어.
+              독자는 연구자와 게임을 직접 체험해 볼 일반 독자야. 언어는 한국어와 영어로 할 거야.
+              오징어 게임·생존 게임 분위기를 참고하면 어떠한 디자인 풍이 나을 것 같아?
+              서로 다른 디자인 시안을 3개 만들어서 HTML로 보여줘. 말로 설명만 하지 말고 실제로 열어 볼 수 있게 만들어줘.
+              같은 소개 내용을 세 시안에 넣어서 비교할 수 있게 해줘. 보고 하나를 고르거나 요소를 조합할게.
             en: |-
-              I want to make today's 15-minute html report. The goal is to report progress in a simple way, not results.
-              /eli5 Write in easy words a first-year college student can follow.
-              Put the whole summary at the top first, and make a table of contents on the left side.
-        - label:
-            ko: 새 결과를 합칠 때
-            en: Merging new results
+              I want a project page for LLM research inspired by Squid Game.
+              Readers are researchers and visitors who want to try the game. The languages are Korean and English.
+              What design styles would fit the Squid Game / survival-game theme?
+              Make three different design mockups as HTML pages I can open, not just verbal descriptions.
+              Use the same introduction in all three so I can compare them, choose one or combine elements.
+        - label: { ko: "2. navigation에 넣을 페이지 정하기", en: "2. Decide the navigation pages" }
           text:
             ko: |-
-              결과가 다 나오면 eli5 사용해서 html에 업데이트해줘.
-              새로 기록을 추가했다는 식으로 쓰지 말고, 기존 결과와 합쳐서 글 전체의 구조는 바꾸지 말고 데이터만 넣는 형식으로 작성해줘.
-              고등학생도 이해할 수 있는 언어로 작성해줘.
+              선택한 디자인 테마를 기준으로 navigation에 넣을 페이지를 정하자.
+              프로젝트 소개, 게임 규칙, 직접 플레이, 결과·리더보드, 논문 페이지를 후보로 생각하고 있어.
+              각 페이지에 들어온 독자가 무엇을 알거나 할 수 있어야 하는지 한 문장씩 써줘.
+              겹치는 페이지는 합치고, 메뉴 이름과 읽는 순서를 제안해줘.
             en: |-
-              When all the results are out, update the html with eli5.
-              Do not write as if a new record was added. Merge it with the existing results, keep the structure of the whole text, and only put in the data.
-              Write in words a high school student can follow.
-        - label:
-            ko: 프롬프트 흐름을 보여 줄 때
-            en: Showing the prompt flow
+              Let's choose the navigation pages for the selected design theme.
+              Candidates are introduction, rules, play, results/leaderboard and paper.
+              State in one sentence what a visitor should learn or do on each page.
+              Merge overlapping pages and propose menu labels and reading order.
+        - label: { ko: "3. 각 페이지 만들기", en: "3. Build each page" }
           text:
             ko: |-
-              서브에이전트 하나 띄워서, 어떤 순서로 어떤 프롬프트가 제공되는지 다이어그램을 그려서 html 보고서에 넣어줘.
-              프롬프트는 flowchart의 박스로 표시하고, 같은 위치에 들어가는 건 박스로 묶어줘.
-              박스 안에는 prompt 이름만 보이게 하고, 눌러야 원문과 ko 번역본이 보이게 만들어줘.
+              정한 navigation과 디자인 테마를 사용해서 각 페이지를 만들어줘.
+              시안에서 고른 색·글꼴·버튼·여백을 모든 페이지에서 유지해줘.
+              각 페이지는 정해 둔 목적 하나가 바로 드러나게 하고, 관련 페이지로 이어지는 링크를 넣어줘.
+              한국어·영어 전환과 모바일 화면에서도 메뉴와 본문이 잘 읽히는지 확인해줘.
             en: |-
-              Start one subagent. Draw a diagram of which prompt is given in which order, and put it in the html report.
-              Show each prompt as a box in a flowchart, and group the ones that go in the same position.
-              Show only the prompt name in the box. A click shows the original and the ko translation.
+              Build each page using the agreed navigation and design theme.
+              Keep the selected colors, typography, buttons and spacing across all pages.
+              Make each page's purpose immediately clear and link it to the relevant next pages.
+              Check the language toggle and the readability of navigation and content on mobile.
+          images:
+            - src: static/tips/project-agentness.webp
+              alt: Agentness Arena 프로젝트 페이지 / Agentness Arena project page
+              caption: "Agentness Arena"
+            - src: static/tips/project-squid-game.webp
+              alt: LLM Squid Game 프로젝트 페이지 / LLM Squid Game project page
+              caption: "LLM Squid Game"
+
+    - id: gif
+      status: { ko: 수정 중, en: Work in progress }
+      title: { ko: "GIF·설명 영상", en: "GIFs and explainer videos" }
+      lede:
+        ko: 장면과 설명을 HTML에서 먼저 맞추면 움직이는 자료도 고치기 쉽다. 짧은 반복 설명은 GIF로, 길고 소리가 필요한 설명은 영상으로 만든다.
+        en: Align scenes and explanations in HTML first so animation is easy to revise. Use GIFs for short loops and video for longer explanations with sound.
+      tips:
+        - ko: 실제 Claude 대화에서는 게임 화면을 왼쪽에 크게, 해당 단계의 설명을 오른쪽에 두도록 요청했다. 모든 단계의 설명을 한꺼번에 보여주지 않는다.
+          en: In my Claude conversation, I asked for a large game scene on the left and the current step's explanation on the right, rather than every step at once.
+        - ko: 문장은 짧게 쓰고 장면 전환과 함께 바꾼다. HTML에서 배치와 내용을 수정한 뒤 GIF나 영상으로 다시 만든다.
+          en: Keep sentences short and change them with the scene. Revise layout and content in HTML before exporting the GIF or video again.
+        - ko: 규칙이 바뀌면 설명의 순서와 장면도 같이 고친다. 특히 “EXIT 후 돌아올 수 있는가”처럼 실제 독자가 헷갈린 지점을 장면에 명확히 보여준다.
+          en: Update the scenes and explanation order when rules change. Show the answers to actual reader questions, such as whether a player can return after EXIT.
+        - ko: 논문에서 만든 캐릭터와 피규어를 영상에서도 재사용한다. 실제 규칙 설명판은 Remotion으로 만들었고, 실사풍 시안은 기준 인물 이미지 → 장면별 첫 이미지 → 움직이는 장면 순서로 만들었다.
+          en: Reuse the paper's characters and figures in video. The rules explainer used Remotion; the cinematic draft used reference characters, then a first-frame image for each scene, then animated clips.
+        - ko: 실사풍 시안에서는 Higgsfield를 통해 GPT Image 2.6으로 기준 이미지와 장면을 만들고 Kling 3.0으로 움직임을 만들었다. 설명 영상과 실사풍 영상은 원하는 결과가 다르므로 처음부터 어느 쪽인지 정한다.
+          en: For the cinematic draft, I used GPT Image 2.6 for reference and scene images and Kling 3.0 for motion through Higgsfield. Decide at the start whether the goal is an explainer or a cinematic scene.
+      links:
         - label:
-            ko: 만든 페이지를 리뷰받을 때
-            en: Getting a page reviewed
+            { ko: "실제 규칙 설명 영상 보기 (MP4)", en: "Watch the actual rules explainer (MP4)" }
+          url: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules.mp4
+      prompts:
+        - label: { ko: "GIF용 HTML 장면부터 만들기", en: "Start with HTML scenes for a GIF" }
           text:
             ko: |-
-              구현해둔 랜딩 페이지를 확인하고 리뷰해줘.
-              1. 의도가 올바른지 2. 의도가 잘 전달되는지 3. 한 페이지가 하나의 의도를 올바르게 전달하는지
-              를 기준으로 평가해서 리뷰 내용을 html로 작성해줘. 모든 페이지를 꼼꼼하게 리뷰해줘.
+              게임의 How to play 부분을 가로로 긴 GIF로 만들고 싶어.
+              먼저 HTML로 장면을 만들어줘. 왼쪽에는 현재 게임 상황을 크게 채우고,
+              오른쪽에는 지금 단계에 해당하는 설명만 보여줘.
+              모든 단계의 설명을 한꺼번에 넣지 말고, 장면이 바뀌면 설명도 같이 바뀌게 해줘.
+              문장은 사람이 쓴 것처럼 간결하게 핵심만 담아줘. HTML을 보고 수정한 다음 GIF로 만들자.
             en: |-
-              Check the landing page I built and review it.
-              The criteria are 1. is the intent right 2. is the intent delivered well 3. does one page deliver one intent correctly.
-              Write the review as html. Review every page carefully.
+              I want a wide GIF of the game's How to play section.
+              First make the scenes in HTML, with the current game state large on the left
+              and only the current step's explanation on the right.
+              Change the explanation with the scene instead of showing every step at once.
+              Use concise, natural sentences. Let's review and revise the HTML before making the GIF.
+          images:
+            - src: static/tips/how-to-play.gif
+              alt: 게임 규칙을 단계별로 보여주는 실제 GIF / Actual step-by-step game rules GIF
+              caption:
+                ko: "실제 How-to-play GIF · 수정 중. 이전 규칙으로 만든 제작 예시다."
+                en: "Actual How-to-play GIF · Work in progress. A production example made with earlier rules."
+          videos:
+            - src: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules.mp4
+              poster: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules_poster.jpg
+              caption: { ko: "규칙 설명 영상 · 수정 중", en: "Rules explainer · Work in progress" }
+        - label:
+            {
+              ko: "같은 캐릭터로 실감나는 장면 만들기",
+              en: "Keep characters consistent in cinematic scenes",
+            }
+          locked: true
+          text:
+            ko: |-
+              이번에는 규칙을 이해할 수 있는 실감나는 예능·드라마 같은 영상을 만들고 싶어.
+              먼저 등장인물의 기준 이미지를 만들고, 그걸 참조해서 장면별 첫 이미지를 만들어줘.
+              얼굴과 옷이 이어지게 한 다음 각 장면에 움직임을 넣어줘.
+              자막과 목소리보다 장면만으로 무엇이 일어나는지 보이는 게 먼저야.
+              EXIT 뒤에는 그 인물이 다시 나오지 않도록 다음 장면과 연결해줘.
+            en: |-
+              This time I want cinematic scenes that make the rules understandable, like a TV show or drama.
+              Make reference images of the characters, then use them for each scene's first frame.
+              Keep faces and outfits consistent before adding motion.
+              Prioritize showing what happens through the scene before adding captions or voiceover.
+              Keep continuity: after a character exits, they must not reappear in the next scene.
+          videos:
+            - src: static/tips/arena-cinematic.mp4
+              poster: static/tips/arena-cinematic-poster.jpg
+              caption:
+                { ko: "실감나는 영상 시안 · 수정 중", en: "Cinematic draft · Work in progress" }
 
     - id: slides
+      locked: true
       title:
         ko: 발표 자료 (PPT)
         en: Slides (PPT)

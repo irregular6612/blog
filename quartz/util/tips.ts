@@ -21,15 +21,31 @@ export interface SkillPack {
 
 export interface PromptExample {
   label: Localized<string>
-  text: Localized<string>
+  locked?: boolean
+  text?: Localized<string>
+  description?: Localized<string>
+  images?: {
+    src: string
+    alt: string
+    caption: Localized<string>
+  }[]
+  videos?: {
+    src: string
+    poster: string
+    caption: Localized<string>
+  }[]
 }
 
 export interface PromptSection {
   id: string
   title: Localized<string>
+  locked?: boolean
+  status?: Localized<string>
   lede: Localized<string>
   tips: Localized<string>[]
   prompts: PromptExample[]
+  workflow?: Localized<string>[]
+  links?: { label: Localized<string>; url: string }[]
 }
 
 export interface TipsData {
