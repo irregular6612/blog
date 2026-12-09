@@ -2,7 +2,7 @@ name: Deploy blog to GitHub Pages
 
 on:
   push:
-    branches: [v5]
+    branches: [main]
   repository_dispatch:
     types: [content-updated]
   workflow_dispatch:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'irregular6612/blog' && github.ref == 'refs/heads/v5'
+    if: github.repository == 'irregular6612/blog' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

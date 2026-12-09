@@ -18,16 +18,13 @@ python3 scripts/serve-blog-preview.py "$preview_site" --port 8075
 
 For a local preview of unpublished Obsidian edits, replace `--ref origin/reviewed-web --reviewed-only` with `--working-tree`. Keep `--reviewed-only` to preview the public subset of local edits.
 
-## GitHub Pages cutover
+## GitHub Pages deployment
 
-The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. The `publish` field accepts `draft`, `ready`, or `private`. New notes start at `draft`. Publication requires `publish: ready` for every note and also `Verified: ✅ Done` for note types that use verification. The separate paper review workflow records publication approval in `publish`. The builder excludes notes flagged as drafts or unlisted.
+The `main` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. The `publish` field accepts `draft`, `ready`, or `private`. New notes start at `draft`. Publication requires `publish: ready` for every note and also `Verified: ✅ Done` for note types that use verification. The separate paper review workflow records publication approval in `publish`. The builder excludes notes flagged as drafts or unlisted.
 
 The site includes attachments referenced by approved pages. Search and local graph data are limited to the published pages. Historical URLs without an approved destination return 404. The `master` branch and the Obsidian working tree stay independent of this projection.
 
-1. Push the verified content snapshot to `reviewed-web` in the notes repository. Add `v5` to the selected deployment branches in the [github-pages environment](https://github.com/irregular6612/blog/settings/environments).
-2. Push the prepared `v5` branch to `irregular6612/blog`. Wait for **Deploy blog to GitHub Pages** to succeed.
-3. Check the public home, `/cv`, `/concepts`, `/tools/prompts` and an old mixed-case article URL. Then set the default branch to `v5` so `content-updated` dispatches use the new workflow.
-4. Run the v5 workflow once after the default-branch change and confirm the Pages deployment. The v4 branch can be retired after these checks. Its published commit remains in the migrated branch history.
+Changes to `main` and content updates from the notes repository run **Deploy blog to GitHub Pages**. The [github-pages environment](https://github.com/irregular6612/blog/settings/environments) permits deployments from `main`. After a deployment, check the public home, `/cv`, `/concepts`, `/tools/prompts`, and an old mixed-case article URL.
 
 The legacy route inventory comes from the published v4 sitemap. Operational guide URLs go to the Research Wiki, and old folder-note URLs go to their v5 folder indexes. The redirects retain deep-link fragments.
 
