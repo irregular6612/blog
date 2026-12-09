@@ -1,0 +1,42 @@
+extends: default
+configuration:
+  pageTitle: "Juhyeon's Blog"
+  locale: ko-KR
+  baseUrl: irregular6612.github.io/blog
+  analytics: null
+  prefetch: false
+  defaultDateType: modified
+  ignorePatterns: [private, templates, .obsidian, _tools, _generated]
+  theme:
+    typography:
+      header: { name: Bricolage Grotesque, weights: [500, 600, 700, 800] }
+      body: { name: IBM Plex Sans KR, weights: [400, 500, 600, 700], includeItalic: false }
+      code: { name: IBM Plex Mono, weights: [400, 500] }
+    colors:
+      lightMode:
+        light: "#fffdf7"
+        lightgray: "#ebe6d6"
+        gray: "#6f7890"
+        darkgray: "#303a55"
+        dark: "#14213d"
+        secondary: "#1f4fe0"
+        tertiary: "#1f4fe0"
+        highlight: "#fff6c2"
+        textHighlight: "#ffe566"
+      darkMode:
+        light: "#12141a"
+        lightgray: "#272c37"
+        gray: "#8a92a3"
+        darkgray: "#c8cdd6"
+        dark: "#f1f2f5"
+        secondary: "#96abff"
+        tertiary: "#96abff"
+        highlight: "#332d12"
+        textHighlight: "#5a4a10"
+plugins:
+  - source: "@quartz-community/darkmode"
+    enabled: false
+  - source: "@quartz-community/graph"
+    enabled: false
+  - source: "@quartz-community/og-image"
+    enabled: false

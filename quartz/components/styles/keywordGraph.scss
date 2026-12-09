@@ -1,0 +1,196 @@
+#wk-graphbox {
+  &.graphbox {
+    margin-top: 0.9rem;
+    padding: 1.2rem 1.3rem 0.6rem;
+  }
+
+  .gh {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .sub {
+      margin: 0.25rem 0 0;
+      color: var(--mute);
+      font-size: 0.88rem;
+      max-width: 46rem;
+      line-height: 1.6;
+    }
+  }
+
+  .gl {
+    display: flex;
+    gap: 0.4rem 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--mute);
+    white-space: nowrap;
+
+    i {
+      display: inline-block;
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-right: 0.35rem;
+      vertical-align: -0.05em;
+    }
+
+    i.hot {
+      background: var(--accent);
+      border: 1px solid var(--ink);
+    }
+
+    b {
+      color: var(--ink);
+    }
+
+    [hidden] {
+      display: none;
+    }
+  }
+}
+
+:is(#wk-graph, .linked-note-map) {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 0.4rem;
+
+  line {
+    stroke: var(--line);
+    stroke-linecap: round;
+    transition:
+      opacity 0.15s ease,
+      stroke 0.15s ease;
+  }
+
+  .node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .node circle {
+    fill: var(--ink);
+    stroke: var(--card);
+    stroke-width: 2;
+    transition: opacity 0.15s ease;
+  }
+
+  .node.hot circle {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  .node:is(:hover, :focus-visible) circle {
+    stroke: var(--pen);
+    stroke-width: 3;
+  }
+
+  .node text {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 12px;
+    fill: var(--ink);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  .node text.in {
+    stroke: none;
+    font-size: 11px;
+  }
+
+  // Dark ink on the yellow circle in both themes, with an accent halo so the
+  // part of a long label that spills past the circle stays legible.
+  .node.hot text.in {
+    fill: var(--markink);
+    stroke: var(--accent);
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+
+  .node:not(.hot) text.in {
+    fill: var(--bg);
+  }
+
+  &.has-focus line {
+    opacity: 0.12;
+  }
+
+  &.has-focus line.lit {
+    opacity: 1;
+    stroke: var(--pen);
+  }
+
+  &.has-focus .node {
+    opacity: 0.22;
+  }
+
+  &.has-focus .node.lit {
+    opacity: 1;
+  }
+
+  .node.sel circle {
+    stroke: var(--pen);
+    stroke-width: 3;
+  }
+}
+
+#wk-gclear {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--pen);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// --markink turns light in dark mode; keep the hot label dark there.
+:root[saved-theme="dark"] :is(#wk-graph, .linked-note-map) .node.hot text.in {
+  fill: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#wk-graph, .linked-note-map) line,
+  :is(#wk-graph, .linked-note-map) .node circle {
+    transition: none;
+  }
+}
+
+.linked-note-graph {
+  padding: 0.7rem;
+  color: var(--ink);
+
+  h2 {
+    margin: 0;
+    font-size: 0.86rem;
+  }
+
+  .node.hot {
+    cursor: default;
+  }
+
+  .node text {
+    font-family: var(--kr);
+    font-size: 10px;
+  }
+}

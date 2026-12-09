@@ -21,10 +21,26 @@ function head(fileData: Record<string, unknown>): string {
   } as unknown as QuartzComponentProps
   return render(h(Head, props))
 }
-const meta = (html: string, property: string) =>
-  new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(html)?.[1]
+const meta = (html: string, key: string, attribute: "property" | "name" = "property") =>
+  new RegExp(`<meta ${attribute}="${key}" content="([^"]*)"`).exec(html)?.[1]
 
 describe("Head", () => {
+  test("uses the profile card and the authored sharing description", () => {
+    const html = head({
+      slug: "index",
+      frontmatter: {
+        title: "Juhyeon Park",
+        description: "Bio",
+        socialDescription: "Research notes",
+      },
+    })
+    const card = "https://example.org/static/profile-card.png"
+    assert.strictEqual(meta(html, "og:image"), card)
+    assert.strictEqual(meta(html, "twitter:image", "name"), card)
+    assert.strictEqual(meta(html, "og:description"), "Research notes")
+    assert.strictEqual(meta(html, "og:url"), "https://example.org/")
+  })
+
   test("a note whose name ends in 'index' is an article; index pages are not", () => {
     assert.strictEqual(meta(head({ slug: "reindex" }), "og:type"), "article")
     assert.strictEqual(meta(head({ slug: "notes/reindex" }), "og:type"), "article")
@@ -76,7 +92,7 @@ describe("Head", () => {
     })
     assert.strictEqual(meta(html, "og:type"), "website")
     assert.strictEqual(meta(html, "og:url"), "https://example.org/")
-    assert.strictEqual(meta(html, "twitter:url"), "https://example.org/")
+    assert.strictEqual(meta(html, "twitter:url", "name"), "https://example.org/")
     assert.doesNotMatch(html, /rel="canonical"/)
     assert.doesNotMatch(html, /article:/)
     // a note has all three

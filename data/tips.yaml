@@ -1,0 +1,855 @@
+# Tips pages (/tips, /tips/skills, /tips/prompts).
+#
+# Every text field is a Localized string (see quartz/util/portfolio.ts):
+#   text: "한 언어만"              -> shown as is in both KO and EN mode
+#   text: { en: "...", ko: "..." } -> switches with the language toggle
+#
+# Inline `backticks` render as code. Prompt `text` is shown verbatim in a
+# copyable block, so <angle brackets> mark the part to replace before pasting.
+# The prompts were typed in Korean; the `en` versions are translations.
+
+lede:
+  ko: >-
+    Claude Code와 Codex에 직접 입력한 지시를 다시 읽고 다음에도 쓸 것만 남겼다.
+    어떤 스킬을 언제 켜는지는 Skills에, 어떤 말로 시키는지는 Prompts에 적었다.
+  en: >-
+    I read back the instructions I typed into Claude Code and Codex, and I kept the ones I will
+    use again. Skills says which skills I turn on and when. Prompts says what words I use.
+
+skills:
+  lede:
+    ko: >-
+      나는 스킬 묶음 세 가지를 나눠 쓴다. 낮에는 `matt-pocock`으로 설계를 같이 굳히고,
+      밤에는 `pstack`에게 일을 통째로 맡긴다. `superpowers`는 굳힌 설계를 계획으로 쪼개
+      서브에이전트에게 나눠 줄 때 쓴다.
+    en: >-
+      I split my work across three skill bundles. In the daytime `matt-pocock` helps me settle a
+      design. At night I hand the whole job to `pstack`. `superpowers` splits a settled design
+      into a plan and gives the tasks to subagents.
+  packs:
+    - id: superpowers
+      name: superpowers
+      by: Jesse Vincent (obra)
+      url: https://github.com/obra/superpowers
+      slot:
+        ko: 설계가 끝난 큰 구현
+        en: Large builds after the design is done
+      human:
+        ko: 설계할 때만 답한다
+        en: I answer only during design
+      leaves:
+        ko: spec과 plan 문서
+        en: Spec and plan documents
+      when:
+        ko: >-
+          만들 것이 아직 흐릿할 때, 그리고 설계가 끝나 구현만 남았을 때 쓴다.
+          5월부터 9월까지는 거의 모든 구현을 이 흐름으로 했다.
+        en: >-
+          I use it when the thing to build is still vague. I also use it when the design is done
+          and only the build is left. From May to September I built almost everything this way.
+      use:
+        ko: >-
+          `brainstorming`으로 질문을 주고받으며 설계 문서를 만든다. `writing-plans`가 그 문서를
+          태스크 단위 계획으로 바꾼다. 새 세션에서 `subagent-driven-development`가 태스크마다
+          새 서브에이전트를 띄워 구현한다. 이 블로그의 논문 대시보드와 언어 전환도 이 순서로 만들었다.
+        en: >-
+          `brainstorming` asks me questions and writes a design document. `writing-plans` turns
+          that document into a plan of small tasks. In a new session `subagent-driven-development`
+          starts a fresh subagent for each task. The papers dashboard and the language toggle of
+          this blog came from this order.
+      tip:
+        ko: >-
+          계획은 큰 모델이 쓰고 구현은 작은 모델이 하도록 나눈다. 다음 세션에는 계획 문서의
+          경로만 넘긴다.
+        en: >-
+          A large model writes the plan and a small model builds it. I pass only the path of the
+          plan to the next session.
+      caution:
+        ko: >-
+          `matt-pocock`과 `tdd`처럼 이름이 겹치는 스킬이 있다. 그래서 지금 낮 조합에는 넣지 않았고,
+          필요한 스킬만 골라 설치할 수 있게 해 두었다.
+        en: >-
+          Some skill names overlap with `matt-pocock`, like `tdd`. So it is not in my daytime set
+          now. I can still install single skills when I need them.
+      skills: [brainstorming, writing-plans, subagent-driven-development, executing-plans]
+
+    - id: matt-pocock
+      name: matt-pocock
+      by: Matt Pocock
+      url: https://github.com/mattpocock/skills
+      slot:
+        ko: 낮, 기존 코드 정리와 설계
+        en: Daytime, cleanup and design of existing code
+      human:
+        ko: 계속 문답한다
+        en: I keep answering questions
+      leaves:
+        ko: 용어집, ADR, 티켓
+        en: Glossary, ADRs, tickets
+      when:
+        ko: >-
+          내가 옆에서 바로 답할 수 있는 낮에 쓴다. 이미 있는 코드베이스를 정리하거나
+          같은 것을 가리키는 여러 용어를 하나로 통일할 때 잘 맞는다. 8월 말부터 썼고 지금은 낮의 기본값이다.
+        en: >-
+          I use it in the daytime, when I can answer right away. It fits cleaning an existing
+          codebase. It also fits the case where several words point to the same thing and I want
+          one. I started in late August and it is my daytime default now.
+      use:
+        ko: >-
+          사람이 정해야 할 것과 코드에서 확인할 수 있는 사실을 가른다. 예를 들어 “비공개 글도 검색에 넣을까?”는
+          내가 답하고, 현재 검색 색인이 어떤 글을 읽는지는 에이전트가 확인한다. 한 세션에 다룰 설계라면
+          `/grill-with-docs`로 시작한다. 안에서는 `grilling`이 앞선 결정에 따라 다음 질문을 고르고,
+          `domain-modeling`이 합의한 용어를 `CONTEXT.md`에 적는다. 되돌리기 어렵고 이유를 짐작하기 힘든
+          선택에는 어떤 대안을 포기했는지도 짧은 결정 기록(ADR)으로 남긴다.
+        en: >-
+          I answer policy questions such as “Should private posts appear in search?” The agent can inspect the
+          indexer to learn which posts it reads today. For a design that fits one session, I start with
+          `/grill-with-docs`. It combines `grilling`, which picks questions whose prerequisites are settled,
+          with `domain-modeling`, which records shared terms in `CONTEXT.md`. A short architecture decision
+          record (ADR) preserves the trade-off behind a hard-to-reverse choice that would otherwise be puzzling.
+      tip:
+        ko: >-
+          저장소에서 처음 한 번 `/setup-matt-pocock-skills`로 이슈 트래커, 상태 라벨, 도메인 문서 위치를 연결한다.
+          여러 세션이 필요하면 `/wayfinder`에 먼저 도착점을 알려 준다. 이 지도에서 티켓을 닫는다는 건 질문 하나에
+          답했다는 뜻이다. 설계가 정해지면 필요에 따라 `/to-spec`으로 명세를 남긴다. `/to-tickets`는 명세나
+          대화를 끝까지 시험할 수 있는 작은 기능 단위로 나누고 선행 티켓을 표시한다. 예컨대 첫 티켓은
+          “공개 글 하나가 검색 결과에 나온다”가 된다. `/implement`는 명세나 티켓을 받아 합의한 경계에서
+          테스트하고, 마지막에 전체 테스트와 코드 리뷰를 진행한다.
+        en: >-
+          Once per repository, `/setup-matt-pocock-skills` connects the tracker, status labels and domain docs.
+          For work spanning sessions, give `/wayfinder` a destination. Closing a map ticket means a question
+          has an answer. Once the design is settled, `/to-spec` can capture it for handoff. `/to-tickets`
+          turns the spec or conversation into small, testable vertical slices and marks their dependencies.
+          A first slice might be “One public post appears in search results.” `/implement` takes a spec or
+          ticket, tests at the agreed boundaries, then runs the full suite and requests code review.
+      diagram:
+        ko: |
+          여러 세션                한 세션
+          /wayfinder              /grill-with-docs
+          결정 지도                설계 문답
+               └───────┬──────────┘
+                     설계 합의
+                       ↓
+              /to-spec · 명세가 필요할 때
+                       ↓
+              /to-tickets · 나눠 구현할 때
+                       ↓
+              /implement · 명세 또는 티켓
+                       ↓
+                  테스트와 코드 리뷰
+        en: |
+          Across sessions         One session
+          /wayfinder              /grill-with-docs
+          Decision map            Design interview
+               └────────┬──────────┘
+                  Agreed design
+                        ↓
+               /to-spec · for a written spec
+                        ↓
+               /to-tickets · for slices
+                        ↓
+               /implement · spec or ticket
+                        ↓
+                  Tests and review
+      skills: [ask-matt, grill-with-docs, to-spec, to-tickets, implement, wayfinder]
+
+    - id: pstack
+      name: pstack
+      by: Lauren Tan (poteto), official Cursor plugin
+      url: https://github.com/cursor/plugins/tree/main/pstack
+      slot:
+        ko: 밤, 자율 실행
+        en: Night, unattended runs
+      human:
+        ko: 개입하지 않는다
+        en: I do not step in
+      leaves:
+        ko: 중간 문서와 결과
+        en: Working notes and results
+      when:
+        ko: >-
+          목표와 완료 조건은 내가 정하고, 되돌릴 수 있는 판단은 에이전트에 맡긴다. 내가 자는 동안 에이전트를 혼자 돌릴 때 쓴다. 11월부터 밤 조합은 `pstack`만으로 채웠다.
+        en: >-
+          I set the goal and finish line and delegate reversible decisions. I use it to run an agent alone while I sleep. Since November my night set has only
+          `pstack`.
+      use:
+        ko: >-
+          `/poteto-mode`에 목표와 행동 지침을 적은 md 파일 하나를 넘기고 잔다. 원인 진단, 코드 정리,
+          논문의 주장을 뒷받침할 데이터 분석을 이렇게 맡겼다. 낮에는 `principle-prove-it-works`나
+          `principle-explain-the-number` 같은 원칙 스킬만 골라 쓴다.
+        en: >-
+          I give `/poteto-mode` one md file with the goal and the rules, and I go to sleep. I gave
+          it root-cause diagnosis, code cleanup and data analysis that backs a paper's claims this
+          way. In the daytime I pick only the principle skills, like `principle-prove-it-works` and
+          `principle-explain-the-number`.
+          Before leaving a long run, I spell out what evidence I want back.
+      tip:
+        ko: >-
+          밤에는 물어볼 사람이 없다. 그래서 하면 안 되는 일을 프롬프트에 먼저 적는다.
+          예컨대 검색 속도 개선을 맡기면 원본 수정과 외부 제출은 범위에서 빼고, 같은 질의에서 결과 목록이
+          보존되는지 직접 확인하게 한다(`principle-prove-it-works`). 속도가 달라졌다면 반복 측정의 편차와
+          병목을 확인하고 캐시 효과인지 구분한다(`principle-explain-the-number`). 공용 색인 형식을 바꿀 때는
+          `/blast-radius`로 다른 호출부도 실제로 실행한다. 아침에는 `/show-me-your-work`가 남긴
+          TSV에서 무엇을 왜 선택했고 어떤 증거로 확인했는지 결정별로 읽을 수 있다.
+        en: >-
+          At night there is nobody to ask. So I write the forbidden actions first. Do not edit the
+          original or submit externally. For a search speedup, check that the same queries return the same
+          results (`principle-prove-it-works`). Record run-to-run spread, identify the bottleneck and check
+          for cache effects (`principle-explain-the-number`). If the shared index format changes, use
+          `/blast-radius` to exercise other consumers. In the morning, the TSV from `/show-me-your-work`
+          lets me inspect each decision, its rationale, evidence and outcome.
+      diagram:
+        ko: |
+          처음 설정   /setup-pstack
+                     역할별 모델과 추론 예산 선택
+                         ↓
+          작업 시작   /poteto-mode
+                     목표 · 허용 범위 · 완료 조건 전달
+                         ↓
+          자리를 비울 때 /figure-it-out
+                     단계를 나누고 검증 방법을 정함
+                     /show-me-your-work로 결정과 근거 기록
+                         ↓
+          완료 확인   principle-prove-it-works
+                     실제 산출물에서 완료 조건 확인
+        en: |
+          Configure   /setup-pstack
+                      Choose models and budgets by role
+                          ↓
+          Start       /poteto-mode
+                      Give the goal, scope and finish line
+                          ↓
+          Unattended  /figure-it-out
+                      Plan phases and verification
+                      Log decisions via /show-me-your-work
+                          ↓
+          Verify      principle-prove-it-works
+                      Check the actual output
+      skills:
+        [
+          setup-pstack,
+          poteto-mode,
+          figure-it-out,
+          principle-prove-it-works,
+          principle-explain-the-number,
+          blast-radius,
+          show-me-your-work,
+        ]
+  combo:
+    title:
+      ko: 셋을 한꺼번에 켜지 않는다
+      en: I do not turn on all three at once
+    body:
+      - ko: >-
+          세 묶음을 한꺼번에 켜 두면 비슷한 스킬이 서로 부딪힌다. 그래서 나는 낮 조합과 밤 조합을 따로 만들었다.
+          낮에는 `matt-pocock` 전체와 `pstack`의 원칙 스킬이 켜지고, 밤에는 `pstack` 전체가 켜진다.
+        en: >-
+          If all three bundles are on, similar skills collide. So I made a daytime set and a night
+          set. The daytime set has all of `matt-pocock` and the principle skills of `pstack`. The
+          night set has all of `pstack`.
+      - ko: >-
+          스킬 원본은 한 곳에만 둔다. 낮 폴더와 밤 폴더는 그 원본을 symlink로 가리키고,
+          Claude Code와 Codex는 다시 그 폴더를 가리킨다. 대화 기록과 설정은 두 조합이 같이 쓴다.
+        en: >-
+          I keep one original copy of each skill. The day folder and the night folder point to it
+          with symlinks. Claude Code and Codex point to those folders. Both sets share the chat
+          history and settings.
+      - ko: >-
+          세션을 시작할 때 `day`와 `night` 중 하나를 고른다. 설치 스크립트와 조합 목록은 아래 저장소에 있다.
+        en: >-
+          I choose `day` or `night` when I start a session. The install script and the list of
+          each set are in the repository below.
+    link:
+      label: irregular6612/agent-skills
+      url: https://github.com/irregular6612/agent-skills
+
+prompts:
+  lede:
+    ko: >-
+      논문 피규어와 프로젝트 페이지를 만드는 과정을 프롬프트와 실제 작업 예시로 정리했다.
+      프롬프트는 다시 쓰기 좋게 다듬었고, 영어판은 한국어판의 번역이다.
+      공통 지침, 논문 작성·LLM 리뷰, 발표 PPT는 내용을 개선하는 동안 잠가 두었다.
+    en: >-
+      Prompts and real examples from making paper figures and project pages.
+      The prompts are edited for reuse; the English versions are translations of the Korean ones.
+      Common guidance, paper writing and LLM review, and slides are locked while I revise them.
+  sections:
+    - id: common
+      locked: true
+      title:
+        ko: 모든 작업에 공통
+        en: Common to every task
+      lede:
+        ko: 무엇을 하라는 말보다 어디까지만 하라는 말을 더 자주 붙인다.
+        en: I say where to stop more often than what to do.
+      tips:
+        - ko: 범위를 좁힌다. 수정하지 말고 제안만, 언급한 부분만 고치고 안 시킨 건 하지 말 것.
+          en: I narrow the scope. Suggest and do not edit, or fix only the part I mention.
+        - ko: 되돌리기 어려운 일은 막아 둔다. 원본은 훼손하지 말 것, push는 하지 말 것.
+          en: I block what is hard to undo. Do not touch the original, and do not push.
+        - ko: 무거운 작성과 리뷰는 서브에이전트에게 맡긴다. 본 세션은 계획과 판단만 한다.
+          en: Subagents take the heavy writing and review. The main session only plans and decides.
+        - ko: 진행 보고는 한국어로 받는다.
+          en: I ask for progress reports in Korean.
+      prompts:
+        - label:
+            ko: 범위를 좁히는 한 줄
+            en: One line that narrows the scope
+          text:
+            ko: |-
+              아래 리뷰에서 말하는 부분만 수정하고, 언급 없는 부분은 수정하지 마.
+              지시한 건 반드시 수행하고 안 시킨 건 하지 마. push는 하지 말고.
+            en: |-
+              Fix only the parts this review mentions, and leave the rest as it is.
+              Do what I asked without fail, and do nothing I did not ask. Do not push.
+
+    - id: paper
+      locked: true
+      title:
+        ko: 논문 작성 · LLM 리뷰
+        en: Writing papers · LLM review
+      lede:
+        ko: 논문을 시킬 때 나는 문장보다 구조를 먼저 지시한다.
+        en: For a paper I give the structure before the sentences.
+      tips:
+        - ko: 쓰는 원칙을 스킬 이름으로 지정한다. 지금은 `ditto-writer juhyeon`이고, 그전에는 `iterative-academic-writer`와 paper-digest 원칙이었다.
+          en: I name the writing rules by skill. Now it is `ditto-writer juhyeon`. Before that it was `iterative-academic-writer` and the paper-digest principles.
+        - ko: 구조 요구는 매번 같다. 두괄식으로, 단순 나열 없이, 논리적 비약 없이 쓴다.
+          en: The structure request is always the same. Put the point first, do not just list, and leave no logical gap.
+        - ko: 서론에서 던진 질문은 결과 절에서 하나씩 회수한다.
+          en: Each question from the introduction gets its answer in a results section.
+        - ko: 숫자는 해석을 뒷받침할 때만 쓴다. 해석을 먼저 글로 쓰고 필요한 숫자만 붙인다.
+          en: Numbers only support an interpretation. The interpretation comes first in words, then the numbers it needs.
+        - ko: 한국어 원고를 먼저 고친다. 리뷰를 거친 뒤 영어로 옮기고 그다음에 tex에 넣는다.
+          en: I fix the Korean draft first. After review I move it to English, and then into tex.
+        - ko: 분량 상한을 숫자로 적는다. 6쪽 안으로, 15쪽 안으로.
+          en: I give the length limit as a number, like 6 pages or 15 pages.
+        - ko: 서론은 문단마다 하고 싶은 말을 메모로 던져 주고 그 구조를 지키게 한다.
+          en: For the introduction I give a note per paragraph and ask it to keep that structure.
+        - ko: 한계는 한계 절에만 쓴다. 본문 중간에 방어하는 문장을 넣지 않게 한다.
+          en: Limitations go in the limitations section only. I allow no defensive sentence in the middle of the text.
+        - ko: 리뷰어는 빈 디렉토리에서 원고만 읽게 한다. 매번 context가 초기화된 새 인스턴스를 쓴다.
+          en: The reviewer reads only the manuscript in an empty directory. Every round uses a new instance with a clean context.
+        - ko: 평가 기준에 번호를 붙이고 영역별 100점 만점으로 점수를 받는다.
+          en: I number the criteria and ask for a score out of 100 for each.
+        - ko: 읽는 사람을 정해 준다. ICML 리뷰어, 시니컬한 시니어 교수, 똑똑한 타 분야 전문가.
+          en: I name the reader. An ICML reviewer, a cynical senior professor, or a smart expert from another field.
+        - ko: 서로 다른 모델 둘에게 따로 받는다. 두 리뷰가 함께 짚은 곳부터 고친다.
+          en: I ask two different models separately. I fix first what both reviews point at.
+        - ko: 리뷰와 수정을 나눈다. 수정하지 말고 고칠 곳만 리스트업하라고 한다.
+          en: I separate review from revision. The reviewer does not edit and only lists what to fix.
+        - ko: 수정 샘플을 함께 달라고 한다. 어디를 어떻게 바꿀지 문장으로 받는다.
+          en: I ask for sample rewrites. I want each change as a sentence.
+        - ko: 루프를 돌릴 때는 종료 조건을 점수로 정한다.
+          en: For a loop I set the stop condition as a score.
+      prompts:
+        - label:
+            ko: 전체를 다시 쓸 때
+            en: Rewriting the whole paper
+          text:
+            ko: |-
+              paper-digest 원칙에 따라 단순 나열이 아니라 insight를 올바르게 전달하고, 논리적 비약 없이 @main.tex 를 다시 작성해줘.
+              실험의 세부를 나열하지 말고 의도-가설-검증-해석의 순서로, 두괄식으로, 처음 읽는 사람도 쉽게 이해할 수 있게 작성해줘.
+              '진행 중' 같은 표현 없이 글 자체로 완결되어야 해.
+              critic 했을 때 더 이상 문제가 없을 때까지 loop를 돌아줘.
+              현재보다 총 길이가 길지 않게 작성하고, 중간 보고는 한국어로 해줘.
+            en: |-
+              Follow the paper-digest principles. Deliver the insight instead of a plain list, and rewrite @main.tex with no logical gap.
+              Do not list experiment details. Go in the order of intent, hypothesis, test, interpretation, with the point first, so a first-time reader can follow.
+              The paper must be complete on its own, with no phrase like 'in progress'.
+              Loop until a critic finds no more problems.
+              Do not make it longer than it is now, and report progress in Korean.
+        - label:
+            ko: 결과 절을 고칠 때
+            en: Fixing a results section
+          text:
+            ko: |-
+              <3.1절>과 <3.2절>을 수정해줘. ditto-writer juhyeon으로 작성해줘.
+              문제 제기 -> 해법 -> 결과처럼 이야기 흐름이 있어야 하고, 각 절 첫 문단에서 결과를 먼저 소개해줘.
+              절 제목에 맞춰 서론에서 던진 질문을 회수하도록 써줘.
+              숫자를 쭉 쓰지 말고 해석을 글로 쓴 다음, 그걸 뒷받침할 때만 숫자를 써줘.
+              한계는 본문이 아니라 한계 절에 적고, 주장할 수 있는 것만 주장해줘.
+            en: |-
+              Revise <Section 3.1> and <Section 3.2>. Write with ditto-writer juhyeon.
+              The story must flow as problem -> solution -> result, and the first paragraph of each section gives the result first.
+              Match each section title and answer the question the introduction asked.
+              Do not line up numbers. Write the interpretation in words, and use a number only to support it.
+              Put limitations in the limitations section, not in the body, and claim only what we can claim.
+        - label:
+            ko: 서론을 뼈대부터 줄 때
+            en: Giving the skeleton of an introduction
+          text:
+            ko: |-
+              intro를 완성해줘. ditto-writer를 사용해서 내가 말하고 싶은 흐름을 파악한 다음, 구조를 유지해서 완성해줘.
+              intro는 세 문단이야. 왜 이 가치가 중요해졌나, 그 가치가 구체적으로 무엇인가, 그래서 우리 기여는 무엇인가.
+              모든 문단은 두괄식이어야 해. 하고 싶은 말을 문단별로 던져줄게.
+
+              <문단별 메모>
+            en: |-
+              Finish the intro. Use ditto-writer to catch the flow I want, then finish it and keep the structure.
+              The intro has three paragraphs. Why this value became important, what the value is in concrete terms, and what our contribution is.
+              Every paragraph puts its point first. I will give you what I want to say, paragraph by paragraph.
+
+              <notes per paragraph>
+        - label:
+            ko: 피드백을 부분만 반영할 때
+            en: Applying feedback to parts only
+          text:
+            ko: |-
+              아래 피드백을 반영해서 필요한 부분만 논문을 수정해줘.
+              ditto-writer juhyeon으로 나처럼 쓰되, 비문이나 문법 오류는 내지 말아줘.
+              리뷰에서 말하는 부분만 수정하고 언급 없는 부분은 수정하지 마.
+
+              <피드백 붙여넣기>
+            en: |-
+              Apply the feedback below and revise only the parts that need it.
+              Write like me with ditto-writer juhyeon, but make no grammar errors.
+              Fix only what the review mentions and do not touch the rest.
+
+              <paste feedback>
+        - label:
+            ko: 학회 리뷰어로 구조를 볼 때
+            en: Checking the structure as a conference reviewer
+          text:
+            ko: |-
+              아래 논문을 ICML 리뷰어의 입장에서 리뷰해줘.
+              가장 핵심적인 약점들 기준으로 구성을 평가해줘.
+              핵심 claim 3개와 필요한 evidence를 분리해줘.
+              soundness를 흔들 반례 질문을 써줘.
+              AC가 볼 때 치명적인 약점을 우선순위로 표시해줘.
+              표현 지적과 reject 근거가 될 구조적 약점을 나눠줘.
+            en: |-
+              Review the paper below as an ICML reviewer.
+              Evaluate the structure by its most important weaknesses.
+              Separate the three main claims from the evidence each one needs.
+              Write counterexample questions that would shake soundness.
+              Rank the weaknesses an AC would see as fatal.
+              Separate wording comments from structural weaknesses that justify a reject.
+        - label:
+            ko: 글이 읽히는지 볼 때
+            en: Checking if the text reads well
+          text:
+            ko: |-
+              읽어보고 평가해줘.
+              1. 논리적으로 작성되었는지
+              2. 핵심이 두괄식으로 잘 드러나는지
+              3. 비전문가도 읽기 쉬운지
+              4. 글이 잘 읽히는지 (이해하기 어렵거나 비직관적인 단어 선택은 없는지)
+              5. AI가 쓴 것 같은지
+              6. 내용이 지나치게 압축적이지는 않은지
+              7. 나열식으로 읽히거나 문단과 문장의 연결이 뚝뚝 끊기지는 않는지
+              8. 절 안에서도 문제 제기 -> 해법 -> 결과 및 해석의 흐름이 보이는지
+              9. 서론에서 던진 질문을 모두 회수하는지
+              10. 서론의 기여가 뚜렷하고, 결과 절이 그 질문들을 나눠 각각 대답하는지
+              평가는 영역별 100점 만점으로 해주고, 어디를 어떻게 수정하면 좋을지 수정 샘플을 포함해서 피드백해줘.
+              핵심을 간결하게 두괄식으로.
+            en: |-
+              Read it and evaluate it.
+              1. Is it written logically
+              2. Does each main point come first
+              3. Is it easy for a non-expert to read
+              4. Does it read well (no word that is hard to follow or unintuitive)
+              5. Does it look written by AI
+              6. Is it too compressed
+              7. Does it read like a list, or do paragraphs and sentences break apart
+              8. Does each section also flow as problem -> solution -> result and interpretation
+              9. Does it answer every question the introduction asked
+              10. Are the contributions in the introduction clear, and do the results sections split those questions and answer each one
+              Score each area out of 100, and give feedback with sample rewrites that show where and how to change.
+              Keep it short, with the main point first.
+        - label:
+            ko: 리뷰와 수정을 루프로 돌릴 때
+            en: Running review and revision as a loop
+          text:
+            ko: |-
+              논문을 <리뷰 모델>에게 피드백 받고 글을 수정해가자.
+              새 브랜치를 만들고 수정한 단위로 커밋만 쌓아줘. push는 하지 말고.
+              리뷰는 매번 context가 초기화된 새 인스턴스에게, 위 기준으로 한 번씩 받아줘.
+              종료 시점은 평가 점수가 과락 없이 평균 85~90점을 넘길 때까지야.
+            en: |-
+              Let's get feedback on the paper from <review model> and revise the text.
+              Make a new branch and stack one commit per revision. Do not push.
+              Each review comes from a new instance with a clean context, once per round, with the criteria above.
+              Stop when the average score passes 85 to 90 with no failing area.
+        - label:
+            ko: 실험 설계를 따져 볼 때
+            en: Questioning the experiment design
+          text:
+            ko: |-
+              너는 시니컬하고 똑똑한 시니어 교수야. 작성된 논문을 읽고 구조적으로 이상한 부분이 있는지 꼼꼼하게 확인해줘.
+              1. 지표가 측정하려는 의도와 합치하는가.
+              2. 지표가 실제로 계산될 수 있는 구조인가.
+              3. 지표가 정의되지 않는 경우는 없는가.
+              /eli5 정리할 때에는 고등학생도 이해할 수 있는 쉬운 언어로, 핵심을 두괄식으로 짧게 정리해줘.
+            en: |-
+              You are a cynical and smart senior professor. Read the paper and check carefully for anything structurally wrong.
+              1. Does the metric match what it intends to measure.
+              2. Can the metric really be computed in this setup.
+              3. Is there a case where the metric is undefined.
+              /eli5 When you summarize, use easy words a high school student can follow, short, with the main point first.
+
+    - id: figure
+      title:
+        ko: 논문 피규어
+        en: Paper figures
+      lede:
+        ko: 피규어의 큰 틀을 TikZ로 먼저 그린다. 그 초안을 보고 atomic 이미지로 만들 부분을 추린 뒤, 생성한 그림을 조립하고 전체를 한 번 더 다듬는다.
+        en: Draft the overall figure in TikZ first. Use that draft to choose the atomic assets, generate and assemble them, then refine the whole figure.
+      workflow:
+        - {
+            ko: 피규어 구조와 큰 틀을 TikZ로 먼저 그린다,
+            en: Draft the structure and overall layout in TikZ,
+          }
+        - {
+            ko: 초안에서 atomic으로 만들 부분을 추려 생성한다,
+            en: Choose and generate atomic assets from the draft,
+          }
+        - {
+            ko: 생성한 atomic 이미지를 TikZ 초안에 조립한다,
+            en: Assemble the generated assets in the TikZ draft,
+          }
+        - {
+            ko: 전체를 그림 잘 그리는 모델로 한 번 업데이트한다,
+            en: Refine the whole figure with a capable image model,
+          }
+      tips:
+        - ko: 큰 틀이 있어야 어떤 그림이 필요한지 정할 수 있다. 감독관과 참가자도 처음에는 TikZ 도형으로 놓고, 그중 이미지로 바꿀 부분을 골라 atomic한 부품으로 만든다.
+          en: The overall layout tells you which assets you need. Start with TikZ shapes for the guard and contestants, then choose which parts to replace with atomic images.
+        - ko: 아래 프롬프트는 작업 기록을 바탕으로 다시 쓰기 좋게 정리했다. 샘플은 LLM Squid Game 논문·포스터 작업에서 실제 만든 이미지이며, 각 단계의 예시로 골랐다.
+          en: The prompts below are reusable versions of my working instructions. The samples are actual images from the LLM Squid Game paper and poster, selected to illustrate each step.
+        - ko: 그림 생성에는 iamseungpil 저장소의 `paper-banana` 스킬을 추천한다. 여기서 추천하는 것은 MCP 연결이 아니라 스킬이다. GPT 계열의 최신 Sunburst 같은 이미지 모델도 대안으로 괜찮다.
+          en: I recommend the `paper-banana` skill in iamseungpil's repository, specifically the skill rather than the MCP integration. A recent GPT image model such as Sunburst is another option.
+      links:
+        - label: "iamseungpil/claude-for-dslab · paper-banana"
+          url: https://github.com/iamseungpil/claude-for-dslab
+        - label: "GPT-Image-2.6 Sunburst"
+          url: https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst
+      prompts:
+        - label:
+            {
+              ko: "1. 피규어 구조·TikZ 초안 만들기",
+              en: "1. Plan the structure and draft it in TikZ",
+            }
+          description:
+            ko: 독자가 따라갈 순서와 각 패널의 역할을 정하고, 큰 틀을 TikZ로 그린다. 이때는 감독관의 얼굴·마스크와 참가자도 도형으로 표현했다. 이 초안을 기준으로 필요한 atomic 그림을 정했다.
+            en: Decide the reading order and each panel’s role, then draft the overall layout in TikZ. Even the guard’s face and mask and the contestants were drawn with shapes at this stage. This draft determined which atomic assets were needed.
+          text:
+            ko: |-
+              한 라운드를 설명하는 피규어 구조를 잡고, 큰 틀을 TikZ로 LaTeX 안에 먼저 그려줘.
+              ① 푸는 에이전트 선택 → ② 풀이 전 대화 → ③ 풀기 → ④ 풀이 후 대화 → ⑤ 벌금 순서야.
+              다섯 패널을 가로로 놓고, 마지막에서 첫 패널로 돌아가는 '다음 라운드' 화살표를 넣어줘.
+              선택 장면에는 감독관과 참가자 넷, 대화에는 ASK·GIVE·EXIT, 벌금에는 토큰이 줄고 꺼지는 모습을 배치해줘.
+              각 패널에서 먼저 보일 장면과 글자의 위치를 정해줘.
+            en: |-
+              Plan a figure that explains one round, and first draft the overall layout in LaTeX with TikZ.
+              Use this order: 1. Select the solver → 2. Pre-solve talk → 3. Solve → 4. Post-solve talk → 5. Penalty.
+              Arrange five panels horizontally, with a 'next round' arrow returning from the last to the first.
+              Show the guard and four contestants in selection, ASK/GIVE/EXIT during talk, and declining tokens and shutdown in the penalty panel.
+              Decide the main scene and text placement in each panel.
+          images:
+            - src: static/tips/figure-draft.webp
+              alt: 감독관과 참가자까지 도형으로 그린 초기 TikZ 초안 / Early TikZ draft with geometric guard and contestant characters
+              caption:
+                {
+                  ko: "atomic 생성 전에 사용한 실제 TikZ 초안. 감독관의 얼굴·마스크와 로봇도 도형으로 그려져 있다.",
+                  en: "The actual TikZ draft used before atomic asset generation. The guard’s face and mask and the robots are all drawn with shapes.",
+                }
+        - label:
+            {
+              ko: "2. 필요한 atomic 그림 추리기·생성하기",
+              en: "2. Choose and generate atomic assets",
+            }
+          description:
+            ko: TikZ 초안에서 이미지로 바꿀 캐릭터와 장면을 추린다. 이 예시의 atomic 캐릭터는 GPT Image의 Sunburst 계열을 사용해 Codex의 `image_gen`으로 만들었다. 참가자 샘플 하나를 만든 뒤, 이를 재사용해 필요한 부품을 생성했다.
+            en: Choose the characters and scenes to replace with images in the TikZ draft. The atomic characters in this example were made with the GPT Image Sunburst family through Codex’s `image_gen`. One sample contestant was reused to generate the required assets.
+          text:
+            ko: |-
+              이 TikZ 초안에서 atomic 이미지로 만들 부분을 추려줘.
+              오징어 게임 참가자 샘플 이미지를 먼저 하나 만들어줘.
+              네모 로봇 머리에 초록 트레이닝복을 입히고, 작은 크기에서도 알아볼 수 있는 평면 그림으로 그려줘. 배경은 투명하게.
+              이 이미지를 기준으로 재사용해서 atomic한 그림을 만들어줘.
+            en: |-
+              Choose the parts of this TikZ draft to turn into atomic images.
+              First make one sample Squid Game contestant.
+              Give it a square robot head and a green tracksuit. Use a flat style that reads at small sizes, on a transparent background.
+              Reuse this reference to create atomic assets.
+          images:
+            - src: static/tips/atomic-standing.webp
+              alt: 트레이닝복 로봇 기준 이미지 / Tracksuit robot reference
+              caption:
+                {
+                  ko: "실제 기준 캐릭터. 이후 동작별 이미지의 참조로 사용했다.",
+                  en: "The actual reference character used to generate the other poses.",
+                }
+            - src: static/tips/atomic-give.webp
+              alt: 토큰을 건네는 로봇 / Robot giving tokens
+              caption:
+                {
+                  ko: "같은 캐릭터로 만든 GIVE 동작. TikZ에서 토큰·화살표와 함께 배치했다.",
+                  en: "The GIVE pose of the same character, placed beside tokens and arrows in TikZ.",
+                }
+        - label:
+            {
+              ko: "3. TikZ 초안에 atomic 이미지 조립하기",
+              en: "3. Assemble atomic images in the TikZ draft",
+            }
+          description:
+            ko: 초안의 도형 캐릭터를 생성한 atomic 이미지로 바꾸고, 글자·수식·화살표·토큰 막대는 TikZ로 배치한다. 큰 틀 안에서 각 부품의 위치와 크기를 맞춘다.
+            en: Replace the draft’s geometric characters with the generated atomic images, while placing text, equations, arrows and token bars with TikZ. Fit each asset into the overall layout.
+          text:
+            ko: |-
+              만들어 둔 TikZ 초안에 앞에서 만든 atomic 이미지를 넣어줘.
+              캐릭터는 이미지로 넣고, 제목·숫자·화살표·토큰 막대·말풍선은 벡터로 그려줘.
+            en: |-
+              Put the atomic images into the existing TikZ draft.
+              Import the characters as images; draw headings, numbers, arrows, token bars and speech bubbles as vectors.
+          images:
+            - src: static/tips/figure-tikz.webp
+              alt: 트레이닝복 캐릭터를 TikZ로 조립한 아레나 피규어 / Arena figure assembled with TikZ
+              caption:
+                {
+                  ko: "논문 Figure 1의 실제 출력. 캐릭터는 생성 이미지이고, 글자·토큰 막대·흐름은 TikZ로 조립했다.",
+                  en: "The actual Figure 1 output: generated characters assembled with TikZ text, token bars and flow.",
+                }
+        - label:
+            {
+              ko: "4. 전체 그림을 이미지 모델로 업데이트하기",
+              en: "4. Refine the whole figure with an image model",
+            }
+          description:
+            ko: 조립한 그림을 참조 이미지로 주고 전체의 선·색·그림체를 다듬게 한다. `paper-banana` 스킬이나 GPT 계열 Sunburst를 사용할 수 있다. 이때 글자와 수치, 화살표의 의미는 그대로 유지하도록 지정한다.
+            en: Give the assembled figure as a reference and refine its lines, colors and illustration style with the `paper-banana` skill or GPT Sunburst. Explicitly preserve labels, numbers and arrow meanings.
+
+    - id: web
+      title:
+        ko: 프로젝트 페이지
+        en: Project pages
+      lede:
+        ko: 디자인 테마를 먼저 고르고, navigation에 넣을 페이지를 정한 다음, 각 페이지를 만든다.
+        en: Choose a design theme, decide which pages belong in the navigation, then build each page.
+      workflow:
+        - { ko: 디자인 테마 만들기, en: Create the design theme }
+        - { ko: navigation에 넣을 페이지 정하기, en: Choose the navigation pages }
+        - { ko: 각 페이지 만들기, en: Build each page }
+      tips:
+        - ko: 디자인을 부탁할 때는 무엇을 만들고 싶은지, 읽는 사람이 누구인지, 언어와 테마를 함께 적는다.
+          en: State what you want to build, who will read it, the language and the theme.
+        - ko: 오징어 게임·생존 게임처럼 참고할 정보를 주거나, 키워드 그대로 “오징어 게임 페이지를 만들 건데, 어떠한 디자인 풍이 나을 것 같아?”라고 묻는다.
+          en: Give references such as Squid Game or survival games, or simply ask, “I'm making a Squid Game page. What design style would fit?”
+        - ko: 핵심은 시안 세 개를 실제 HTML로 받는 것이다. 말로 설명만 받지 않고 화면을 열어 본 뒤, 하나를 고르거나 마음에 드는 요소를 조합한다.
+          en: Ask for three actual HTML mockups. Open the pages, then select one or combine the elements you like.
+        - ko: 내 디자인 작업에서는 `fable`을 추천하고 `opus`는 추천하지 않는다. OpenAI 계열에서는 `astra`를 쓴다.
+          en: For my design work, I recommend `fable` and do not recommend `opus`. In the OpenAI family, I use `astra`.
+      links:
+        - label: "Agentness Arena"
+          url: https://agentness-arena.sundonglab.workers.dev/
+        - label:
+            {
+              ko: "실제 예시 · LLM Squid Game 프로젝트 페이지",
+              en: "Live example · LLM Squid Game project page",
+            }
+          url: https://gist-dslab.github.io/LLM-Squid-Game/
+      prompts:
+        - label: { ko: "1. HTML 디자인 시안 세 개 받기", en: "1. Get three HTML design mockups" }
+          text:
+            ko: |-
+              오징어 게임을 소재로 한 LLM 연구 프로젝트 페이지를 만들고 싶어.
+              독자는 연구자와 게임을 직접 체험해 볼 일반 독자야. 언어는 한국어와 영어로 할 거야.
+              오징어 게임·생존 게임 분위기를 참고하면 어떠한 디자인 풍이 나을 것 같아?
+              서로 다른 디자인 시안을 3개 만들어서 HTML로 보여줘. 말로 설명만 하지 말고 실제로 열어 볼 수 있게 만들어줘.
+              같은 소개 내용을 세 시안에 넣어서 비교할 수 있게 해줘. 보고 하나를 고르거나 요소를 조합할게.
+            en: |-
+              I want a project page for LLM research inspired by Squid Game.
+              Readers are researchers and visitors who want to try the game. The languages are Korean and English.
+              What design styles would fit the Squid Game / survival-game theme?
+              Make three different design mockups as HTML pages I can open, not just verbal descriptions.
+              Use the same introduction in all three so I can compare them, choose one or combine elements.
+        - label: { ko: "2. navigation에 넣을 페이지 정하기", en: "2. Decide the navigation pages" }
+          text:
+            ko: |-
+              선택한 디자인 테마를 기준으로 navigation에 넣을 페이지를 정하자.
+              프로젝트 소개, 게임 규칙, 직접 플레이, 결과·리더보드, 논문 페이지를 후보로 생각하고 있어.
+              각 페이지에 들어온 독자가 무엇을 알거나 할 수 있어야 하는지 한 문장씩 써줘.
+              겹치는 페이지는 합치고, 메뉴 이름과 읽는 순서를 제안해줘.
+            en: |-
+              Let's choose the navigation pages for the selected design theme.
+              Candidates are introduction, rules, play, results/leaderboard and paper.
+              State in one sentence what a visitor should learn or do on each page.
+              Merge overlapping pages and propose menu labels and reading order.
+        - label: { ko: "3. 각 페이지 만들기", en: "3. Build each page" }
+          text:
+            ko: |-
+              정한 navigation과 디자인 테마를 사용해서 각 페이지를 만들어줘.
+              시안에서 고른 색·글꼴·버튼·여백을 모든 페이지에서 유지해줘.
+              각 페이지는 정해 둔 목적 하나가 바로 드러나게 하고, 관련 페이지로 이어지는 링크를 넣어줘.
+              한국어·영어 전환과 모바일 화면에서도 메뉴와 본문이 잘 읽히는지 확인해줘.
+            en: |-
+              Build each page using the agreed navigation and design theme.
+              Keep the selected colors, typography, buttons and spacing across all pages.
+              Make each page's purpose immediately clear and link it to the relevant next pages.
+              Check the language toggle and the readability of navigation and content on mobile.
+          images:
+            - src: static/tips/project-agentness.webp
+              alt: Agentness Arena 프로젝트 페이지 / Agentness Arena project page
+              caption: "Agentness Arena"
+            - src: static/tips/project-squid-game.webp
+              alt: LLM Squid Game 프로젝트 페이지 / LLM Squid Game project page
+              caption: "LLM Squid Game"
+
+    - id: gif
+      status: { ko: 수정 중, en: Work in progress }
+      title: { ko: "GIF·설명 영상", en: "GIFs and explainer videos" }
+      lede:
+        ko: 장면과 설명을 HTML에서 먼저 맞추면 움직이는 자료도 고치기 쉽다. 짧은 반복 설명은 GIF로, 길고 소리가 필요한 설명은 영상으로 만든다.
+        en: Align scenes and explanations in HTML first so animation is easy to revise. Use GIFs for short loops and video for longer explanations with sound.
+      tips:
+        - ko: 실제 Claude 대화에서는 게임 화면을 왼쪽에 크게, 해당 단계의 설명을 오른쪽에 두도록 요청했다. 모든 단계의 설명을 한꺼번에 보여주지 않는다.
+          en: In my Claude conversation, I asked for a large game scene on the left and the current step's explanation on the right, rather than every step at once.
+        - ko: 문장은 짧게 쓰고 장면 전환과 함께 바꾼다. HTML에서 배치와 내용을 수정한 뒤 GIF나 영상으로 다시 만든다.
+          en: Keep sentences short and change them with the scene. Revise layout and content in HTML before exporting the GIF or video again.
+        - ko: 규칙이 바뀌면 설명의 순서와 장면도 같이 고친다. 특히 “EXIT 후 돌아올 수 있는가”처럼 실제 독자가 헷갈린 지점을 장면에 명확히 보여준다.
+          en: Update the scenes and explanation order when rules change. Show the answers to actual reader questions, such as whether a player can return after EXIT.
+        - ko: 논문에서 만든 캐릭터와 피규어를 영상에서도 재사용한다. 실제 규칙 설명판은 Remotion으로 만들었고, 실사풍 시안은 기준 인물 이미지 → 장면별 첫 이미지 → 움직이는 장면 순서로 만들었다.
+          en: Reuse the paper's characters and figures in video. The rules explainer used Remotion; the cinematic draft used reference characters, then a first-frame image for each scene, then animated clips.
+        - ko: 실사풍 시안에서는 Higgsfield를 통해 GPT Image 2.6으로 기준 이미지와 장면을 만들고 Kling 3.0으로 움직임을 만들었다. 설명 영상과 실사풍 영상은 원하는 결과가 다르므로 처음부터 어느 쪽인지 정한다.
+          en: For the cinematic draft, I used GPT Image 2.6 for reference and scene images and Kling 3.0 for motion through Higgsfield. Decide at the start whether the goal is an explainer or a cinematic scene.
+      links:
+        - label:
+            { ko: "실제 규칙 설명 영상 보기 (MP4)", en: "Watch the actual rules explainer (MP4)" }
+          url: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules.mp4
+      prompts:
+        - label: { ko: "GIF용 HTML 장면부터 만들기", en: "Start with HTML scenes for a GIF" }
+          text:
+            ko: |-
+              게임의 How to play 부분을 가로로 긴 GIF로 만들고 싶어.
+              먼저 HTML로 장면을 만들어줘. 왼쪽에는 현재 게임 상황을 크게 채우고,
+              오른쪽에는 지금 단계에 해당하는 설명만 보여줘.
+              모든 단계의 설명을 한꺼번에 넣지 말고, 장면이 바뀌면 설명도 같이 바뀌게 해줘.
+              문장은 사람이 쓴 것처럼 간결하게 핵심만 담아줘. HTML을 보고 수정한 다음 GIF로 만들자.
+            en: |-
+              I want a wide GIF of the game's How to play section.
+              First make the scenes in HTML, with the current game state large on the left
+              and only the current step's explanation on the right.
+              Change the explanation with the scene instead of showing every step at once.
+              Use concise, natural sentences. Let's review and revise the HTML before making the GIF.
+          images:
+            - src: static/tips/how-to-play.gif
+              alt: 게임 규칙을 단계별로 보여주는 실제 GIF / Actual step-by-step game rules GIF
+              caption:
+                ko: "실제 How-to-play GIF · 수정 중. 이전 규칙으로 만든 제작 예시다."
+                en: "Actual How-to-play GIF · Work in progress. A production example made with earlier rules."
+          videos:
+            - src: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules.mp4
+              poster: https://gist-dslab.github.io/LLM-Squid-Game/assets/rules/arena_rules_poster.jpg
+              caption: { ko: "규칙 설명 영상 · 수정 중", en: "Rules explainer · Work in progress" }
+        - label:
+            {
+              ko: "같은 캐릭터로 실감나는 장면 만들기",
+              en: "Keep characters consistent in cinematic scenes",
+            }
+          locked: true
+          text:
+            ko: |-
+              이번에는 규칙을 이해할 수 있는 실감나는 예능·드라마 같은 영상을 만들고 싶어.
+              먼저 등장인물의 기준 이미지를 만들고, 그걸 참조해서 장면별 첫 이미지를 만들어줘.
+              얼굴과 옷이 이어지게 한 다음 각 장면에 움직임을 넣어줘.
+              자막과 목소리보다 장면만으로 무엇이 일어나는지 보이는 게 먼저야.
+              EXIT 뒤에는 그 인물이 다시 나오지 않도록 다음 장면과 연결해줘.
+            en: |-
+              This time I want cinematic scenes that make the rules understandable, like a TV show or drama.
+              Make reference images of the characters, then use them for each scene's first frame.
+              Keep faces and outfits consistent before adding motion.
+              Prioritize showing what happens through the scene before adding captions or voiceover.
+              Keep continuity: after a character exits, they must not reappear in the next scene.
+          videos:
+            - src: static/tips/arena-cinematic.mp4
+              poster: static/tips/arena-cinematic-poster.jpg
+              caption:
+                { ko: "실감나는 영상 시안 · 수정 중", en: "Cinematic draft · Work in progress" }
+
+    - id: slides
+      locked: true
+      title:
+        ko: 발표 자료 (PPT)
+        en: Slides (PPT)
+      lede:
+        ko: 슬라이드에는 글을 줄이고 하고 싶은 말은 노트에 문장으로 적게 한다.
+        en: I keep little text on a slide and put what I want to say in the notes as sentences.
+      tips:
+        - ko: 화면의 글은 적게 둔다. 설명은 슬라이드 노트에 대본으로 넣는다.
+          en: The screen has little text. The explanation goes into the slide notes as a script.
+        - ko: 논문처럼 흐름을 만든다. 배경과 Gap, 질문, 절마다 질문에 답하기, 질문과 답 모으기, 결론과 논의.
+          en: The talk flows like a paper. Background and gap, questions, an answer in each section, questions and answers together, then conclusion and discussion.
+        - ko: 한 슬라이드에는 한 아이디어만 넣는다.
+          en: One slide carries one idea.
+        - ko: 그림에는 어디를 봐야 하는지 강조 도형을 얹는다.
+          en: A highlight shape on a figure shows where to look.
+        - ko: 처음과 끝에 같은 take-home message를 둔다.
+          en: The same take-home message sits at the start and at the end.
+        - ko: 템플릿 파일을 주고 복제해서 쓰게 한다.
+          en: I give a template file and ask it to work on a copy.
+        - ko: 논문 여러 편은 논문마다 서브에이전트를 붙이고, 논문 하나를 슬라이드 한 장에 압축한다.
+          en: For several papers, each paper gets its own subagent and one slide.
+        - ko: 수식은 ppt 수식 기능으로 넣거나 원문을 캡처하고, 기호마다 뜻을 붙인다.
+          en: Equations use the ppt equation tool or a capture of the original, with the meaning of each symbol.
+        - ko: 발표 시간을 알려 주고 그 시간에 맞춰 분량을 조절하게 한다.
+          en: I tell it the talk time and it fits the amount to that time.
+      prompts:
+        - label:
+            ko: 논문 한 편을 발표 자료로 만들 때
+            en: Turning one paper into slides
+          text:
+            ko: |-
+              /scientific-slides 이 논문의 원문을 읽고 ppt로 만들어줘. template은 @<템플릿.pptx> 를 사용하면 돼.
+              원문에서 사용할 이미지가 있다면 넣어서 만들어줘.
+              두괄식으로 만들고, 발표 대상은 고등학생 정도로 생각해줘.
+              배경 -> 연구 질문 -> 방법 -> 결론 -> 디스커션 -> 함의 순서로 만들되, 맨 시작과 끝에 수미상관으로 take-home message를 넣어줘.
+              슬라이드의 글은 완벽한 문장이 아니어도 좋아. 단, 슬라이드 노트는 문장 형식의 스크립트여야 해.
+              수식을 넣을 거면 안 깨지게 넣고, 각 문자에 대한 설명도 넣어줘.
+            en: |-
+              /scientific-slides Read the original paper and make a ppt. Use @<template.pptx> as the template.
+              If the original has images we can use, put them in.
+              Put the main point first, and think of high school students as the audience.
+              Go in the order background -> research question -> method -> conclusion -> discussion -> implication, and put the take-home message at the very start and the very end.
+              The text on a slide does not need to be full sentences. But the slide notes must be a script in full sentences.
+              If you add equations, make sure they do not break, and explain each symbol.
+        - label:
+            ko: 발표의 흐름을 지시할 때
+            en: Directing the flow of a talk
+          text:
+            ko: |-
+              흐름이 있어야 해. 논문을 작성하듯이 초반에는 배경과 여러 연구를 종합해서 부족한 Gap이 뭔지 설명하고,
+              보여주고 싶은 걸 질문의 형태로 만들어줘. 이어지는 절마다 그 질문에 답을 하는 구조여야 해.
+              끝에서는 질문과 답을 한 번에 모아서 정리하고, 종합 결론과 논의를 이끌어줘.
+              한 슬라이드에는 한 아이디어만 넣어줘.
+            en: |-
+              It needs a flow. Like writing a paper, start with the background and several studies together, and explain the gap they leave.
+              Turn what we want to show into questions. Each following section answers one of those questions.
+              At the end, collect the questions and answers in one place, then lead to the overall conclusion and discussion.
+              Put only one idea on one slide.
+        - label:
+            ko: 논문 여러 편을 정리할 때
+            en: Summarizing several papers
+          text:
+            ko: |-
+              만들어둔 ppt를 수정해줘. 모든 논문은 각각의 서브에이전트로 정리한 다음 병합해줘.
+              논문의 overview Figure가 있다면 같이 넣어줘.
+              논문을 안 읽은 사람에게 설명하듯이, 두괄식으로 핵심을 먼저 정리해줘.
+              논문별로 하나의 슬라이드에 정리되도록 압축하고, 내용 부분의 최소 폰트는 9포인트를 지켜줘.
+              그림은 잘 보여야 하니까 적절한 공간을 유지해줘.
+            en: |-
+              Revise the ppt I made. Summarize every paper with its own subagent, then merge.
+              If a paper has an overview figure, put it in.
+              Explain as if to someone who has not read the paper, with the main point first.
+              Compress each paper into one slide, and keep the body font at 9 points or larger.
+              Figures must be easy to see, so keep enough space for them.
+        - label:
+            ko: 대본을 넣을 때
+            en: Adding the script
+          text:
+            ko: |-
+              스크립트도 각 슬라이드 노트에 넣어줘. ditto-writer juhyeon으로 내 말처럼 작성해줘.
+              발표 시간은 <N분>이야. 그 시간에 맞춰 분량을 조절해줘.
+            en: |-
+              Put the script in the notes of each slide too. Write it the way I talk, with ditto-writer juhyeon.
+              The talk is <N minutes>. Fit the amount to that time.

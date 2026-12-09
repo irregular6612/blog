@@ -1,0 +1,106 @@
+"""Keep the published v4 links working in a case-sensitive Pages build."""
+
+import argparse
+from html import escape
+import json
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+from urllib.parse import quote
+
+
+# Folder notes use an index page in v5. Old operational docs lead to the wiki.
+MOVED = {
+    "tips.html": "tips/",
+    "Books/서울대-권장도서-100선/서울대-권장도서-100선": "books/서울대-권장도서-100선/",
+    "Labs/DS-Lab/DS-Lab": "labs/ds-lab/",
+    "Labs/LCBL/LCBL": "labs/lcbl/",
+    "Reinforcement-Learning/Reinforcement-Learning": "reinforcement-learning/",
+    "AGENTS": "wiki",
+    "CLAUDE": "wiki",
+    "WIKI-GUIDE": "wiki",
+    "_tools/PAPER_FRONTMATTER": "wiki",
+    "_tools/WIKI_ENGINE": "wiki",
+}
+
+
+def page_file(site, route):
+    if route.endswith("/"):
+        return site / route / "index.html"
+    if route.endswith(".html"):
+        return site / route
+    candidate = site / f"{route}.html"
+    if not candidate.is_file() and (site / route / "index.html").is_file():
+        return site / route / "index.html"
+    return candidate
+
+
+def redirect_html(href):
+    attribute = escape(href, quote=True)
+    script_url = json.dumps(href).replace("<", "\\u003c")
+    return (
+        '<!doctype html><html><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex">'
+        f'<link rel="canonical" href="{attribute}">'
+        f'<script>location.replace({script_url} + location.search + location.hash)</script>'
+        f'<meta http-equiv="refresh" content="0; url={attribute}">'
+        f'</head><body><a href="{attribute}">Continue</a></body></html>\n'
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path)
+    args = parser.parse_args()
+    site = args.site.resolve(strict=True)
+    with TemporaryDirectory(dir=site) as probe:
+        (Path(probe) / "a").touch()
+        if (Path(probe) / "A").exists():
+            parser.error("the output directory must preserve distinct uppercase/lowercase paths")
+
+    manifest = Path(__file__).resolve().parents[1] / "data/legacy-v4-urls.txt"
+    routes = {line for line in manifest.read_text().splitlines() if line and not line.startswith("#")}
+    routes.update(MOVED)
+    folders = set()
+    for route in routes:
+        path = PurePosixPath(route)
+        if path.is_absolute() or ".." in path.parts:
+            parser.error(f"unsafe legacy path: {route}")
+        folders.update(f"{parent}/" for parent in path.parents if parent != PurePosixPath("."))
+    # A directory containing attachments can shadow the adjacent extensionless page.
+    for page in list(site.rglob("*.html")):
+        directory = page.with_suffix("")
+        index = directory / "index.html"
+        if directory.is_dir() and not index.is_file():
+            index.write_text(
+                redirect_html("/blog/" + quote(page.relative_to(site).as_posix())),
+                encoding="utf-8",
+            )
+
+    written = 0
+    missing = []
+    for route in sorted(routes | folders):
+        target = MOVED.get(route, route.lower())
+        source_file = page_file(site, route)
+        target_file = page_file(site, target)
+        if source_file.is_file():
+            continue
+        if not target_file.is_file():
+            if route in routes:
+                missing.append(route)
+            continue
+        if target_file.name == "index.html":
+            target = target_file.parent.relative_to(site).as_posix().rstrip("/") + "/"
+        source_file.parent.mkdir(parents=True, exist_ok=True)
+        source_file.write_text(redirect_html("/blog/" + quote(target)), encoding="utf-8")
+        written += 1
+    if missing:
+        parser.error("missing legacy destinations:\n" + "\n".join(missing))
+    size = sum(file.stat().st_size for file in site.rglob("*") if file.is_file())
+    if size >= 1_000_000_000:
+        parser.error(f"Pages output is {size:,} bytes, above the 1 GB published site limit")
+    print(f"Legacy routes checked: {len(routes)}. Additional redirects written: {written}.")
+    print(f"Pages output: {size:,} bytes.")
+
+
+if __name__ == "__main__":
+    main()

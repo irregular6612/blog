@@ -1,5 +1,5 @@
 import { i18n } from "../i18n"
-import { FullSlug, getFileExtension, joinSegments, pathToRoot, simplifySlug } from "../util/path"
+import { FullSlug, joinSegments, pathToRoot, simplifySlug } from "../util/path"
 import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/resources"
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
@@ -16,10 +16,16 @@ export default (() => {
     const titleSuffix = cfg.pageTitleSuffix ?? ""
     const title =
       (fileData.frontmatter?.title ?? i18n(cfg.locale).propertyDefaults.title) + titleSuffix
+    const siteDescription = "Juhyeon Park의 연구, 논문 노트, 개념 위키를 모은 블로그입니다."
+    const excerpt = unescapeHTML(fileData.description ?? "")
+      .replace(/(?:BEGIN|END) AUTO:[\w-]+(?: template-id=[\w-]+)?/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
     const description =
-      fileData.frontmatter?.socialDescription ??
-      fileData.frontmatter?.description ??
-      unescapeHTML(fileData.description?.trim() ?? i18n(cfg.locale).propertyDefaults.description)
+      fileData.frontmatter?.socialDescription?.trim() ||
+      fileData.frontmatter?.description?.trim() ||
+      (excerpt !== i18n(cfg.locale).propertyDefaults.description && excerpt) ||
+      siteDescription
 
     const { css, js, additionalHead } = externalResources
 
@@ -49,7 +55,7 @@ export default (() => {
     const usesCustomOgImage = ctx.cfg.plugins.emitters.some((e) => e.name === "CustomOgImages")
     // the Fonts plugin (configuration.fonts, on by default) loads the fonts itself
     const fontsPluginOn = ctx.cfg.plugins.emitters.some((e) => e.name === "Fonts")
-    const ogImageDefaultPath = `https://${cfg.baseUrl}/static/og-image.png`
+    const profileCardUrl = joinSegments(url.toString(), "static/profile-card.png")
 
     const coreStylesheet = css[0]?.content
     const coreScript = js.find(
@@ -86,25 +92,31 @@ export default (() => {
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta property="og:description" content={description} />
-        <meta property="og:image:alt" content={description} />
 
         {!usesCustomOgImage && (
           <>
-            <meta property="og:image" content={ogImageDefaultPath} />
-            <meta property="og:image:url" content={ogImageDefaultPath} />
-            <meta name="twitter:image" content={ogImageDefaultPath} />
+            <meta property="og:image" content={profileCardUrl} />
+            <meta property="og:image:url" content={profileCardUrl} />
+            <meta name="twitter:image" content={profileCardUrl} />
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
             <meta
-              property="og:image:type"
-              content={`image/${getFileExtension(ogImageDefaultPath) ?? "png"}`}
+              property="og:image:alt"
+              content="Juhyeon Park, GIST DS Lab 학부 연구생 프로필 카드"
+            />
+            <meta
+              name="twitter:image:alt"
+              content="Juhyeon Park, GIST DS Lab 학부 연구생 프로필 카드"
             />
           </>
         )}
 
         {cfg.baseUrl && (
           <>
-            <meta property="twitter:domain" content={cfg.baseUrl}></meta>
+            <meta name="twitter:domain" content={url.hostname} />
             <meta property="og:url" content={pageUrl}></meta>
-            <meta property="twitter:url" content={pageUrl}></meta>
+            <meta name="twitter:url" content={pageUrl} />
             {!isNotFound && <link rel="canonical" href={pageUrl} />}
           </>
         )}

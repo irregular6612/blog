@@ -1,0 +1,92 @@
+.toc {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 0.86rem;
+
+  & > .toc-label {
+    margin-bottom: 0.45rem;
+    color: var(--mute);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+}
+
+ol.toc-content,
+ol.toc-branch {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+
+  > li {
+    position: relative;
+    margin: 0;
+    line-height: 1.45;
+  }
+}
+
+ol.toc-branch {
+  margin-left: 0.65rem;
+}
+
+.toc-row {
+  position: relative;
+
+  > a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.22rem 0 0.22rem 1.5rem;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--mute);
+    font-weight: 400;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--pen);
+    }
+
+    &.on {
+      border-left-color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+}
+
+.toc-toggle {
+  position: absolute;
+  top: 0.06rem;
+  left: 0.1rem;
+  display: grid;
+  width: 1.3rem;
+  height: 1.35rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.3rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+  }
+
+  &[aria-expanded="true"]::before {
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  &:hover {
+    background: var(--mark);
+    color: var(--ink);
+  }
+}

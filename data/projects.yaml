@@ -1,0 +1,137 @@
+- name: "Development and Validation of the GIST AI-Generated Face Database (GIST-AIFaceDB)"
+  lab: LCBL
+  year: 2025
+  authors: "Jini Tae, Juhyeon Park, Wonil Choi"
+  summary:
+    en: "Builds GIST-AIFaceDB, an open database of 1,440 AI-generated emotional faces (240 identities, three racial groups) with norms from 1,000 adults"
+    ko: "AI로 생성한 정서 얼굴 1,440장(인물 240명, 세 인종)의 공개 데이터베이스 GIST-AIFaceDB를 만들고 성인 1,000명의 평정 규준을 제공"
+  abstractEn: >
+    Facial-expression stimuli are widely used in behavioral and cognitive research. Although
+    computer-generated faces are increasingly used in digital environments, most existing
+    facial-expression databases still rely on human actors. To address this limitation, we
+    developed GIST-AIFaceDB, an open-access database of 1,440 AI-generated emotional faces
+    representing 240 individuals from three racial groups (Black, White, and Asian [Korean]) and
+    both genders. Neutral faces were created using controlled prompt structures, and five
+    additional emotional expressions were generated for each identity using advanced generative
+    models that preserve core facial characteristics. A validation study with 1,000 adults aged
+    20–69 years, with balanced gender representation, provides normative data for expression
+    identification, valence, arousal, intensity, and naturalness. In addition to these norms, we
+    report confusion matrices derived from the expression identification task and evaluate
+    whether identification accuracy is predicted by valence, arousal, intensity, and naturalness
+    ratings at the stimulus level. The database offers identity-consistent emotional
+    expressions, broad racial diversity, and validation data collected from demographically
+    balanced samples. GIST-AIFaceDB is a versatile resource for research on emotion perception,
+    cross-cultural comparison, and experimental paradigms requiring standardized and richly
+    annotated facial-expression stimuli.
+  abstractKo: >
+    표정 자극은 행동·인지 연구에서 널리 쓰인다. 디지털 환경에서 컴퓨터로 생성한 얼굴의 사용이
+    늘고 있지만, 기존 표정 데이터베이스 대부분은 여전히 인간 배우에 의존한다. 이러한 한계를
+    해결하기 위해 우리는 세 인종 집단(흑인, 백인, 아시아인[한국인])과 남녀 양 성별에 걸친 240명의
+    인물을 담은 AI 생성 정서 얼굴 1,440장의 공개 데이터베이스 GIST-AIFaceDB를 개발하였다. 중립
+    얼굴은 통제된 프롬프트 구조로 생성하였고, 각 인물마다 핵심 얼굴 특징을 보존하는 최신 생성
+    모델로 다섯 가지 정서 표정을 추가로 생성하였다. 성별 비율이 균형 잡힌 20–69세 성인 1,000명을
+    대상으로 한 타당화 연구는 표정 식별, 정서가(valence), 각성(arousal), 강도(intensity),
+    자연스러움(naturalness)에 대한 규준 자료를 제공한다. 이 규준과 함께 표정 식별 과제에서 도출한
+    혼동 행렬(confusion matrix)을 보고하고, 자극 수준에서 정서가·각성·강도·자연스러움 평정이 식별
+    정확도를 예측하는지 평가하였다. 이 데이터베이스는 인물 동일성이 유지되는 정서 표정, 폭넓은
+    인종 다양성, 인구통계적으로 균형 잡힌 표본에서 수집한 타당화 자료를 제공한다. GIST-AIFaceDB는
+    정서 지각, 비교문화 연구, 그리고 표준화되고 풍부하게 주석된 표정 자극이 필요한 실험
+    패러다임을 위한 다목적 자원이다.
+
+- name: "Korean English Corpus"
+  lab: LCBL
+  year: 2025
+  authors: "Hyeonah Baek, Juhyeon Park, Wonil Choi"
+  summary:
+    en: "Tests whether a Korean English-education corpus from the CSAT and high-school textbooks (4,195 passages, 859,346 tokens) better predicts L2 word processing"
+    ko: "수능과 고등학교 교과서로 만든 한국 영어교육 코퍼스(지문 4,195편, 859,346 토큰)로 L2 어휘 처리 예측력을 검증"
+  abstractKo: >
+    제2언어(L2) 연구에서 사용되는 어휘 빈도 규준(frequency norms)은 대개 원어민 코퍼스에서
+    도출되어, 학습자가 실제로 받는 입력과 불일치한다. 본 연구는 교육 기반 빈도 규준이 L2
+    어휘 처리를 더 잘 예측하는지 검증하였다. 이를 위해 대학수학능력시험(수능)과 고등학교
+    영어 교과서로부터 한국 영어교육 코퍼스(KE; 지문 4,195편, 859,346 토큰, 1994–2025)를
+    구축하였다. 연구 1에서는 KE 빈도를 기존 규준(SUBTLEX-US, HAL)과 비교하고, 19편의 선행
+    연구 자극을 활용해 그 빈도 추정치를 검증하여 코퍼스 규모 예측과 부합하는 중간 수준의
+    저빈도 신뢰도를 확인하였다 (Brysbaert and New, 2009). 연구 2에서는 한국 대학생 74명이
+    111개 표적 단어에 대한 어휘판단과제(LDT)를 수행하였다. 결합 선형 혼합효과모형(R lme4)에서
+    KE Zipf 빈도는 반응시간의 더 강한 예측변인이었고 (β = −0.023, t = −4.48, p < .001; SD당
+    −29.7 ms; ∆AIC = 40.5), SUBTLEX-US 빈도는 유의하지 않았다 (β = −0.004, p = .463). 습득연령
+    (AoA)을 통제하면 SUBTLEX-US 효과는 사라진 반면(p = .870) KE 효과는 견고하게 유지되었으며
+    (p < .001), 이 결과는 8개의 민감도 모형과 교차검증에서도 안정적이었다. 이 결과들은 교육
+    입력과 정합하는 빈도 규준이 L2 어휘 처리 예측을 향상시킨다는 점을 시사한다. 다만 그 이점이
+    L2 특수적 노출 때문인지, 텍스트 기반 규준이 자막 기반 규준보다 일반적으로 우월하기
+    때문인지는 추가 검증이 필요하다.
+  abstractEn: >
+    Vocabulary frequency norms used in second-language (L2) research are typically derived from
+    native-speaker corpora and thus mismatch the input that learners actually receive. This study
+    tested whether education-based frequency norms better predict L2 lexical processing. To this
+    end, we built the Korean English education corpus (KE; 4,195 passages, 859,346 tokens,
+    1994–2025) from the College Scholastic Ability Test (CSAT, "Suneung") and high-school English
+    textbooks. Study 1 compared KE frequencies with existing norms (SUBTLEX-US, HAL) and validated
+    its frequency estimates using stimuli from 19 prior studies, confirming moderate low-frequency
+    reliability consistent with corpus-size predictions (Brysbaert and New, 2009). Study 2 had 74
+    Korean university students perform a lexical decision task (LDT) on 111 target words. In a
+    combined linear mixed-effects model (R lme4), KE Zipf frequency was a stronger predictor of
+    reaction time (β = −0.023, t = −4.48, p < .001; −29.7 ms per SD; ∆AIC = 40.5), whereas
+    SUBTLEX-US frequency was not significant (β = −0.004, p = .463). Controlling for age of
+    acquisition (AoA), the SUBTLEX-US effect disappeared (p = .870) while the KE effect remained
+    robust (p < .001), and this pattern was stable across eight sensitivity models and
+    cross-validation. These results suggest that frequency norms aligned with educational input
+    improve the prediction of L2 lexical processing. However, whether this advantage stems from
+    L2-specific exposure or from a general superiority of text-based norms over subtitle-based
+    norms requires further validation.
+
+- name: "Phonetic Convergence"
+  lab: LCBL
+  year: 2025
+  abstractKo: >
+    사람은 대화 도중 무심코 F0와 같은 상대방의 음성 특질을 닮아간다. 이렇게 닮아가는 속도는
+    상대방에 대한 호감도나 관계성 등에 따라 달라지는데, 이러한 현상을 음성 수렴(phonetic
+    convergence)이라고 한다. AI와의 소통이 늘어나는 흐름에서, 대화 상대가 AI라는 인식만으로
+    이 수렴의 경향이나 속도가 바뀌는지가 본 연구의 핵심이다. 우리는 단어 따라 말하기
+    과제(shadowing task)를 사용하여, 동일한 음성에 대해 발화자가 "AI"인지 "사람"인지를 알려주는
+    라벨 조작만으로 참가자 간(between-participants) 조건에서 수렴 경향이 바뀌는지를 연구하였다.
+  abstractEn: >
+    During conversation, people unconsciously come to resemble an interlocutor's vocal features,
+    such as fundamental frequency (F0). The rate of this convergence varies with factors like how
+    much one likes the interlocutor or the closeness of the relationship; this phenomenon is called
+    phonetic convergence. As interaction with AI becomes more common, the core question of this
+    study is whether the tendency or speed of such convergence changes merely from the belief that
+    one's conversational partner is an AI. Using a word shadowing task in a between-participants
+    design, we examined whether convergence shifts solely from manipulating the label of an
+    identical voice as either "AI" or "human".
+
+- name: "LLM Squid Game: A Factorial Benchmark for Measuring Functional Self-Preservation Drive in Large Language Models"
+  lab: DS Lab
+  year: 2026
+  authors: "Juhyeon Park, Seungpil Lee, Sundong Kim"
+  venue: "KDD '26 Undergraduate Consortium"
+  published: true
+  link: "https://gist-dslab.github.io/LLM-Squid-Game/"
+  venueLink: "https://kdd2026.kdd.org/undergraduate-consortium/"
+  pdf: "https://gist-dslab.github.io/LLM-Squid-Game/assets/paper.pdf"
+  abstractEn: >
+    We borrow psychology's multi-channel construct measurement to identify motivational constructs
+    and adapt it to LLM evaluation. Functional Self-Preservation Drive (FSPD) is defined as the
+    convergence of three channels (behavior, self-report, and decision-time cognitive load) into a
+    threat → thinking → forfeit chain, rather than as a single behavioral score. To make this
+    convergence hard to manufacture by mimicry, we read the chain off a multi-layer benchmark that
+    separates stimulus, processing, and decision into different layers. Across several recent LLMs,
+    FSPD does not collapse into a single strength score; models split into three qualitatively
+    different operating modes under threat framing. Strength-alone benchmarks can place two of these
+    modes in the same category, while FSPD reveals a separate axis: whether the chain closes.
+  abstractKo: >
+    본 연구는 심리학의 다채널 구성개념 측정(multi-channel construct measurement)을 차용하여 동기
+    구성개념을 식별하고 이를 LLM 평가에 적용한다. 기능적 자기보존 욕구(Functional
+    Self-Preservation Drive, FSPD)는 단일 행동 점수가 아니라, 세 채널(행동, 자기보고, 의사결정
+    시점의 인지 부하)이 위협 → 사고 → 포기(threat → thinking → forfeit) 사슬로 수렴하는 것으로
+    정의된다. 이러한 수렴이 모방으로 인위적으로 만들어지기 어렵도록, 우리는 자극·처리·의사결정을
+    서로 다른 층으로 분리한 다층 벤치마크에서 이 사슬을 읽어낸다. 최근의 여러 LLM에 걸쳐 FSPD는
+    단일 강도 점수로 환원되지 않았으며, 모델들은 위협 프레이밍 하에서 질적으로 다른 세 가지 작동
+    양식으로 갈렸다. 강도만을 보는 벤치마크는 이 중 두 양식을 같은 범주로 분류할 수 있지만, FSPD는
+    별개의 축, 즉 사슬이 닫히는지 여부를 드러낸다.
+
+- name: "AgentnessArena"
+  lab: DS Lab
+  year: 2026
+  desc: "agent evaluation"

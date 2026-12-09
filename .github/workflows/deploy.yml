@@ -1,0 +1,75 @@
+name: Deploy blog to GitHub Pages
+
+on:
+  push:
+    branches: [v5]
+  repository_dispatch:
+    types: [content-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'irregular6612/blog' && github.ref == 'refs/heads/v5'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: irregular6612/blog-content
+          ref: master
+          path: .deployment-content
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: npm ci
+      - run: npx quartz plugin install --from-config
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: python -m pip install ruamel.yaml PyYAML pytest
+      - run: python -m pytest .deployment-content/_tools -q
+
+      - name: Build and validate the published site
+        run: |
+          content_dir="$(python scripts/prepare-blog-preview.py .deployment-content --ref HEAD)"
+          content_revision="$(git -C .deployment-content rev-parse HEAD)"
+          node scripts/wiki-summary-ci.mjs "$content_dir/_generated/wiki-summary.json" "$content_revision"
+          node quartz/bootstrap-cli.mjs build -d "$content_dir" -o public --baseDir blog
+          python scripts/legacy-blog-urls.py public
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

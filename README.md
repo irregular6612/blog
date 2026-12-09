@@ -1,17 +1,30 @@
-# Quartz v5
+# Juhyeon Park’s Blog
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+[Research, publications and public notes](https://irregular6612.github.io/blog/). The site is built with [Quartz v5](https://quartz.jzhao.xyz/) and publishes the shared Obsidian notes from `irregular6612/blog-content`.
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
+## Local preview
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+Run this from the blog checkout with the content repository at `../blog-content`. The local checkout can be a link to the public folder in the Obsidian vault. Use the published ref to reproduce the release content. The build needs Node.js 22.22 or newer and the Wiki engine’s Python dependencies.
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+```sh
+npm ci
+npx quartz plugin install --from-config
+python3 -m pip install ruamel.yaml PyYAML
+preview_dir=$(python3 scripts/prepare-blog-preview.py ../blog-content --ref origin/master)
+preview_site=$(mktemp -d "${TMPDIR:-/tmp}/quartz-preview.XXXXXXXX")
+node quartz/bootstrap-cli.mjs build -d "$preview_dir" -o "$preview_site" --baseDir blog
+python3 scripts/serve-blog-preview.py "$preview_site" --port 8075
+```
 
-## Sponsors
+For a local preview of unpublished Obsidian edits, pass `--working-tree` in place of `--ref origin/master`. Use the published ref for releases.
 
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+## GitHub Pages cutover
+
+The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the committed `master` branch of the notes repository. The workflow tests the site and Wiki consumers, exports the public Wiki data, and checks the legacy routes on a case-sensitive filesystem.
+
+1. Add `v5` to the selected deployment branches in the [github-pages environment](https://github.com/irregular6612/blog/settings/environments).
+2. Push the prepared `v5` branch to `irregular6612/blog`. Wait for **Deploy blog to GitHub Pages** to succeed.
+3. Check the public home, `/cv`, `/concepts`, `/tips/prompts` and an old mixed-case article URL. Then set the default branch to `v5` so `content-updated` dispatches use the new workflow.
+4. Run the v5 workflow once after the default-branch change and confirm the Pages deployment. The v4 branch can be retired after these checks. Its published commit remains in the migrated branch history.
+
+The legacy route inventory comes from the published v4 sitemap. Operational guide URLs go to the Research Wiki, and old folder-note URLs go to their v5 folder indexes. The redirects retain deep-link fragments.

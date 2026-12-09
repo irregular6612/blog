@@ -1,0 +1,271 @@
+.brain-map {
+  margin-top: 0.7rem;
+
+  [hidden] {
+    display: none;
+  }
+
+  .brain-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    color: var(--mute);
+    font-size: 0.75rem;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+  }
+
+  .brain-plot {
+    position: relative;
+    height: clamp(20.3rem, 39.9vw, 27.3rem);
+    margin-top: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+    isolation: isolate;
+    touch-action: pan-y;
+    cursor: grab;
+
+    &:not([data-ready]) > :not(.brain-controls) {
+      visibility: hidden;
+    }
+    &[data-dragging],
+    &[data-dragging] .node {
+      cursor: grabbing;
+    }
+  }
+
+  [data-group="ai"] {
+    --field: var(--pen);
+  }
+  [data-group="psychology"] {
+    --field: var(--red);
+  }
+  [data-group="mathematics"] {
+    --field: var(--amber);
+  }
+  [data-group="information-theory"] {
+    --field: var(--green);
+  }
+  [data-group="statistics"] {
+    --field: #9b76b9;
+  }
+
+  .brain-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+
+    line {
+      stroke: color-mix(in srgb, var(--ink) 26%, transparent);
+      stroke-linecap: round;
+    }
+
+    .cross {
+      stroke: color-mix(in srgb, var(--pen) 31%, transparent);
+    }
+
+    .topic-link {
+      stroke-opacity: 0.63;
+      stroke-dasharray: 2 3;
+    }
+  }
+
+  .brain-wash-color {
+    stop-color: var(--field);
+    &:first-child {
+      stop-opacity: 0.27;
+    }
+  }
+
+  .brain-group,
+  .node {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+  }
+
+  .brain-group {
+    transform: translate(-50%, -50%);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    color: var(--ink);
+    border-bottom: 2px solid color-mix(in srgb, var(--field) 70%, var(--bg));
+    font: 700 0.72rem/1.25 var(--kr);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .node {
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    z-index: 1;
+    cursor: grab;
+    touch-action: none;
+
+    span {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      width: max-content;
+      max-width: 8rem;
+      padding: 1px 3px;
+      background: var(--bg);
+      border-radius: 3px;
+      font: 600 0.68rem/1.25 var(--kr);
+      text-align: center;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    &.landmark:not(.crowded-label) span,
+    &:is(:hover, :focus-visible, .sel) span {
+      display: block;
+    }
+    &.landmark {
+      z-index: 2;
+    }
+    &:is(:hover, :focus-visible, .sel) {
+      z-index: 3;
+    }
+  }
+
+  i {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--ink);
+    box-sizing: border-box;
+  }
+
+  .node i {
+    width: var(--dot, 6px);
+    height: var(--dot, 6px);
+    background: var(--field);
+    border: 1px solid var(--bg);
+  }
+
+  i.concept {
+    background: var(--pen);
+  }
+
+  i.paper,
+  .paper i {
+    border-radius: 2px;
+    background: var(--ink);
+  }
+
+  i.keyword,
+  .keyword i {
+    background: var(--bg);
+    border: 1.5px solid var(--field, var(--ink));
+  }
+
+  i.mixed,
+  .mixed i {
+    background: var(--accent);
+    border: 1.5px solid var(--field, var(--ink));
+  }
+
+  .has-focus {
+    line,
+    .node {
+      opacity: 0.22;
+    }
+    line.lit,
+    .node.lit {
+      opacity: 1;
+    }
+    line.lit {
+      stroke: var(--pen);
+      stroke-width: 1.75;
+      stroke-opacity: 1;
+      stroke-dasharray: none;
+    }
+    .node.lit {
+      z-index: 2;
+    }
+    .node:is(:hover, :focus-visible, .sel) {
+      z-index: 3;
+    }
+  }
+
+  .node.sel i {
+    outline: 2px solid var(--pen);
+    outline-offset: 1px;
+  }
+
+  .brain-controls {
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 4;
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--card);
+
+    button {
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    button + button {
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  .brain-selection {
+    &:has(> :not([hidden])) {
+      border-top: 1px solid var(--line);
+      padding-top: 0.6rem;
+      margin-top: 0.6rem;
+    }
+    color: var(--fg);
+    font-size: 0.85rem;
+    small {
+      color: var(--mute);
+    }
+    ul {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+    a {
+      color: var(--pen);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .node.landmark:not(:is(:hover, :focus-visible, .sel)) span {
+      display: none;
+    }
+    .brain-group {
+      font-size: 0.67rem;
+    }
+  }
+}
