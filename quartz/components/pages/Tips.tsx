@@ -1,3 +1,5 @@
+import type { ComponentChildren } from "preact"
+import { ContactIcon } from "./Portfolio"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative, FullSlug } from "../../util/path"
 import { localizedPair } from "../../util/portfolio"
@@ -30,10 +32,12 @@ function Hero({
   title,
   role,
   lede,
+  children,
 }: {
   title: { en: string; ko: string }
   role: { en: string; ko: string }
   lede: Localized<string>
+  children?: ComponentChildren
 }) {
   return (
     <section class="pf-hero cv-hero">
@@ -41,6 +45,7 @@ function Hero({
         <h1 class="pf-name">
           <T {...title} />
         </h1>
+        {children}
         <p class="pf-role">
           <T {...role} />
         </p>
@@ -58,7 +63,7 @@ const TipsHub: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const slug = fileData.slug!
   const pages = [
     {
-      target: "static/ai-setup.html" as FullSlug,
+      target: "tools/ai-workspace" as FullSlug,
       title: { en: "AI Workspace", ko: "AI 작업실" },
       lede: {
         en: "How I connect Hermes, GBrain, and my paper wiki to pick up where I left off.",
@@ -66,12 +71,12 @@ const TipsHub: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
       },
     },
     {
-      target: "tips/skills" as FullSlug,
+      target: "tools/skills" as FullSlug,
       title: { en: "Skills", ko: "스킬" },
       lede: data.skills.lede,
     },
     {
-      target: "tips/prompts" as FullSlug,
+      target: "tools/prompts" as FullSlug,
       title: { en: "Prompts", ko: "프롬프트" },
       lede: data.prompts.lede,
     },
@@ -80,7 +85,7 @@ const TipsHub: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   return (
     <div class="portfolio-root tips-root">
       <Hero
-        title={{ en: "Tips", ko: "팁" }}
+        title={{ en: "Tools", ko: "도구" }}
         role={{
           en: "Setup and prompts from my own sessions",
           ko: "내 대화 기록에서 고른 환경과 프롬프트",
@@ -89,12 +94,7 @@ const TipsHub: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
       />
       <section class="pf-section tips-cards">
         {pages.map((p) => (
-          <a
-            class="tips-card"
-            href={resolveRelative(slug, p.target)}
-            data-router-ignore={p.target.endsWith(".html") ? "" : undefined}
-            key={p.target}
-          >
+          <a class="tips-card" href={resolveRelative(slug, p.target)} key={p.target}>
             <span class="tips-card-title">
               <T {...p.title} /> →
             </span>
@@ -166,7 +166,13 @@ const TipsSkills: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
           ko: "스킬 묶음 세 가지를 언제 무엇에 쓰는가",
         }}
         lede={lede}
-      />
+      >
+        {combo.link && (
+          <a class="skills-repo" href={combo.link.url} target="_blank" rel="noopener noreferrer">
+            <ContactIcon kind="github" /> {combo.link.label}
+          </a>
+        )}
+      </Hero>
 
       <section class="pf-section">
         <div class="tips-table-wrap">
@@ -224,13 +230,6 @@ const TipsSkills: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             <L v={para} />
           </p>
         ))}
-        {combo.link && (
-          <p class="tips-p">
-            <a href={combo.link.url} target="_blank" rel="noopener noreferrer">
-              {combo.link.label}
-            </a>
-          </p>
-        )}
       </section>
     </div>
   )
@@ -418,6 +417,8 @@ const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
 TipsHub.css = `
 .tips-root { word-break: keep-all; overflow-wrap: anywhere; }
 .tips-root .tips-lede { font-size: 1.05rem; line-height: 1.75; color: var(--fg); margin: 0.9rem 0 0; }
+.skills-repo { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem; margin: .4rem 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--pen); }
+.skills-repo svg { width: 1.2rem; height: 1.2rem; }
 .tips-root .tips-h2 { font-size: 1.3rem; margin: 0 0 0.6rem; scroll-margin-top: 80px; }
 .tips-root section[id], .tips-root article[id] { scroll-margin-top: 80px; }
 .tips-root .tips-p { font-size: 1rem; line-height: 1.75; margin: 0 0 0.7rem; }

@@ -4,7 +4,9 @@ import type { PageGenerator, QuartzPageTypePluginInstance } from "../types"
 import Portfolio from "../../components/pages/Portfolio"
 import PapersDashboard from "../../components/pages/PapersDashboard"
 import CV from "../../components/pages/CV"
-import Publications from "../../components/pages/Publications"
+import Activity from "../../components/pages/Activity"
+import Post from "../../components/pages/Post"
+import AIWorkspace from "../../components/pages/AIWorkspace"
 import Projects from "../../components/pages/Projects"
 import Talks from "../../components/pages/Talks"
 import Awards from "../../components/pages/Awards"
@@ -163,19 +165,30 @@ export const wikiPage: QuartzPageTypePluginInstance = {
 export const profilePages: QuartzPageTypePluginInstance[] = [
   { slug: "cv", label: "CV", description: "박주현의 학력과 연구 경험.", body: CV },
   {
-    slug: "publications",
-    label: "Publications",
-    description: "박주현의 출판 논문 목록.",
-    body: Publications,
+    slug: "activity/index",
+    label: "Activity",
+    description: "박주현의 발표와 수상.",
+    body: Activity,
   },
+  { slug: "post", label: "Post", description: "박주현의 글.", body: Post },
   {
     slug: "projects",
     label: "Projects",
     description: "박주현의 연구 프로젝트와 결과물.",
     body: Projects,
   },
-  { slug: "talks", label: "Talks", description: "박주현의 발표와 세미나 목록.", body: Talks },
-  { slug: "awards", label: "Awards", description: "박주현의 수상과 장학 이력.", body: Awards },
+  {
+    slug: "activity/talks",
+    label: "Talks",
+    description: "박주현의 발표와 세미나 목록.",
+    body: Talks,
+  },
+  {
+    slug: "activity/awards",
+    label: "Awards",
+    description: "박주현의 수상과 장학 이력.",
+    body: Awards,
+  },
 ].map(({ slug, label, description, body }) => ({
   name: label,
   match: () => false,
@@ -226,19 +239,25 @@ export const conceptsPage: QuartzPageTypePluginInstance = {
 
 export const tipsPages: QuartzPageTypePluginInstance[] = [
   {
-    slug: "tips/index",
-    label: "Tips",
+    slug: "tools/index",
+    label: "Tools",
     description: "박주현이 실제로 쓰는 AI 작업 환경, 스킬, 프롬프트.",
     body: TipsHubPage,
   },
   {
-    slug: "tips/skills",
+    slug: "tools/ai-workspace",
+    label: "AI Workspace",
+    description: "나의 AI 작업실",
+    body: AIWorkspace,
+  },
+  {
+    slug: "tools/skills",
     label: "Skills",
     description: "박주현이 AI 작업에 사용하는 스킬과 사용 사례.",
     body: TipsSkillsPage,
   },
   {
-    slug: "tips/prompts",
+    slug: "tools/prompts",
     label: "Prompts",
     description: "논문 그림, 프로젝트 페이지, 영상 제작에 사용한 프롬프트와 작업 예시.",
     body: TipsPromptsPage,

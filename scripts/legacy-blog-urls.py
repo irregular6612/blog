@@ -10,7 +10,14 @@ from urllib.parse import quote
 
 # Folder notes use an index page in v5. Old operational docs lead to the wiki.
 MOVED = {
-    "tips.html": "tips/",
+    "tips.html": "tools/",
+    "tips/": "tools/",
+    "tips/skills": "tools/skills",
+    "tips/prompts": "tools/prompts",
+    "static/ai-setup.html": "tools/ai-workspace",
+    "publications": "projects",
+    "talks": "activity/talks",
+    "awards": "activity/awards",
     "Books/서울대-권장도서-100선/서울대-권장도서-100선": "books/서울대-권장도서-100선/",
     "Labs/DS-Lab/DS-Lab": "labs/ds-lab/",
     "Labs/LCBL/LCBL": "labs/lcbl/",

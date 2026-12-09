@@ -1,4 +1,4 @@
-# Tips pages (/tips, /tips/skills, /tips/prompts).
+# Tools pages (/tools, /tools/skills, /tools/prompts).
 #
 # Every text field is a Localized string (see quartz/util/portfolio.ts):
 #   text: "한 언어만"              -> shown as is in both KO and EN mode

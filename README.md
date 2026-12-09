@@ -1,6 +1,6 @@
 # Juhyeon Park’s Blog
 
-[Research, publications and public notes](https://irregular6612.github.io/blog/). The site is built with [Quartz v5](https://quartz.jzhao.xyz/) and publishes the shared Obsidian notes from `irregular6612/blog-content`.
+[Research projects and public notes](https://irregular6612.github.io/blog/). The site is built with [Quartz v5](https://quartz.jzhao.xyz/) and publishes the shared Obsidian notes from `irregular6612/blog-content`.
 
 ## Local preview
 
@@ -26,7 +26,11 @@ The site includes attachments referenced by approved pages. Search and local gra
 
 1. Push the verified content snapshot to `reviewed-web` in the notes repository. Add `v5` to the selected deployment branches in the [github-pages environment](https://github.com/irregular6612/blog/settings/environments).
 2. Push the prepared `v5` branch to `irregular6612/blog`. Wait for **Deploy blog to GitHub Pages** to succeed.
-3. Check the public home, `/cv`, `/concepts`, `/tips/prompts` and an old mixed-case article URL. Then set the default branch to `v5` so `content-updated` dispatches use the new workflow.
+3. Check the public home, `/cv`, `/concepts`, `/tools/prompts` and an old mixed-case article URL. Then set the default branch to `v5` so `content-updated` dispatches use the new workflow.
 4. Run the v5 workflow once after the default-branch change and confirm the Pages deployment. The v4 branch can be retired after these checks. Its published commit remains in the migrated branch history.
 
 The legacy route inventory comes from the published v4 sitemap. Operational guide URLs go to the Research Wiki, and old folder-note URLs go to their v5 folder indexes. The redirects retain deep-link fragments.
+
+## Writing a post
+
+Set `type: post`, `publish: ready`, and `Verified: "✅ Done"` in the note's frontmatter. Once published through the existing reviewed-web workflow, the note appears on the Post page, newest first.

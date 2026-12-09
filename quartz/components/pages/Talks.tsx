@@ -1,3 +1,5 @@
+import { T } from "../LangText"
+import { joinSegments, pathToRoot } from "../../util/path"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 
 const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
@@ -9,8 +11,12 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
     <div class="portfolio-root">
       <section class="pf-hero cv-hero">
         <div class="pf-hero-main">
-          <h1 class="pf-name">Talks</h1>
-          <p class="pf-role">Invited talks, presentations, and seminars</p>
+          <h1 class="pf-name">
+            <T en="Talks" ko="발표" />
+          </h1>
+          <p class="pf-role">
+            <T en="Talks and poster presentations" ko="구두 발표와 포스터 발표" />
+          </p>
         </div>
       </section>
 
@@ -23,6 +29,19 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                 <span class="pf-news-text">
                   {t.title}
                   {t.event ? `, ${t.event}` : ""}
+                  {t.poster && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <a
+                        href={joinSegments(pathToRoot(fileData.slug!), t.poster)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <T en="Poster (PDF)" ko="발표 포스터 (PDF)" />
+                      </a>
+                    </>
+                  )}
                   {t.slides ? (
                     <>
                       {" "}

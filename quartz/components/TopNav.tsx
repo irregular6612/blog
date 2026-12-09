@@ -28,10 +28,17 @@ interface NavLink {
 const LINKS: NavLink[] = [
   { label: "Home", labelKo: "홈", target: "index" as FullSlug },
   { label: "CV", labelKo: "이력서", target: "cv" as FullSlug },
-  { label: "Publications", labelKo: "논문", target: "publications" as FullSlug },
   { label: "Projects", labelKo: "프로젝트", target: "projects" as FullSlug },
-  { label: "Talks", labelKo: "발표", target: "talks" as FullSlug },
-  { label: "Awards", labelKo: "수상", target: "awards" as FullSlug },
+  {
+    label: "Activity",
+    labelKo: "활동",
+    target: "activity/index" as FullSlug,
+    children: [
+      { label: "Talks", labelKo: "발표", target: "activity/talks" as FullSlug },
+      { label: "Awards", labelKo: "수상", target: "activity/awards" as FullSlug },
+    ],
+  },
+  { label: "Post", labelKo: "글", target: "post" as FullSlug },
   {
     label: "Wiki",
     labelKo: "위키",
@@ -43,14 +50,14 @@ const LINKS: NavLink[] = [
     ],
   },
   {
-    label: "Tips",
-    labelKo: "팁",
-    target: "tips/index" as FullSlug,
+    label: "Tools",
+    labelKo: "도구",
+    target: "tools/index" as FullSlug,
     children: [
-      { label: "Overview", labelKo: "개요", target: "tips/index" as FullSlug },
-      { label: "AI Workspace", labelKo: "AI 작업실", target: "static/ai-setup.html" as FullSlug },
-      { label: "Skills", labelKo: "스킬", target: "tips/skills" as FullSlug },
-      { label: "Prompts", labelKo: "프롬프트", target: "tips/prompts" as FullSlug },
+      { label: "Overview", labelKo: "개요", target: "tools/index" as FullSlug },
+      { label: "AI Workspace", labelKo: "AI 작업실", target: "tools/ai-workspace" as FullSlug },
+      { label: "Skills", labelKo: "스킬", target: "tools/skills" as FullSlug },
+      { label: "Prompts", labelKo: "프롬프트", target: "tools/prompts" as FullSlug },
     ],
   },
 ]
@@ -85,7 +92,6 @@ const TopNav: QuartzComponent = (props: QuartzComponentProps) => {
                       class={c.target === slug ? "topnav-dropdown-link on" : "topnav-dropdown-link"}
                       key={c.label}
                       href={hrefOf(c)}
-                      data-router-ignore={c.target.endsWith(".html") ? "" : undefined}
                       aria-current={c.target === slug ? "page" : undefined}
                     >
                       <T en={c.label} ko={c.labelKo} />
@@ -165,27 +171,17 @@ TopNav.css = concatenateResources(
 .topnav-dropdown-link { font-size: 0.86rem; font-weight: 500; color: var(--fg); text-decoration: none; padding: 0.38rem 0.6rem; border-radius: 8px; white-space: nowrap; }
 .topnav-dropdown-link.on { color: var(--ink); font-weight: 600; }
 .topnav-dropdown-link:hover { color: var(--ink); background: var(--tint); }
-/* Narrow screens: the brand doubles as Home, then minor links drop out
-   (mockup hides the first links at 560px and keeps Wiki + theme). */
-@media all and (max-width: 800px) {
-  .topnav-inner { gap: 1rem; }
-  .topnav-links { gap: 0.9rem; }
+@media (max-width: 800px) {
+  .topnav-inner, .topnav-links { gap: 0.75rem; }
   .topnav-links > .topnav-link:first-child { display: none; }
 }
-@media all and (max-width: 720px) {
-  .topnav-links > .topnav-link:nth-child(-n + 4) { display: none; }
+@media (max-width: 700px) {
+  .topnav { height: auto; }
+  .topnav-inner { flex-wrap: wrap; padding: 0.5rem 1rem; gap: 0.4rem; }
+  .topnav-links { width: 100%; gap: 0.35rem 0.75rem; flex-wrap: wrap; }
+  .topnav-dropdown { left: auto; right: 0; }
+  .topnav-item:has(a[href$="activity/"]) .topnav-dropdown { left: 0; right: auto; }
 }
-@media all and (max-width: 560px) {
-  .topnav-inner { padding-inline: 1rem; }
-  .topnav-links > .topnav-link { display: none; }
-}
-/* Phones narrower than ~400px: two dropdowns + language switch + theme no
-   longer fit beside the brand, so the switch drops its KO/EN captions. */
-@media all and (max-width: 400px) {
-  .topnav-inner, .topnav-links { gap: 0.7rem; }
-  .topnav .langtoggle-label { display: none; }
-}
-
 /* Full-width: collapse the Quartz grid to one column on portfolio surfaces */
 #quartz-body:has(.portfolio-root) {
   grid-template-columns: auto !important;

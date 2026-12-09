@@ -1,7 +1,14 @@
-pdf: ""
+pdf: "static/cv/juhyeon-park-cv.pdf"
 education:
   - {
-      period: "2021–present",
+      period: "Spring 2027 (planned)",
+      degree: "M.S.",
+      field: "AI Convergence",
+      org: "Data Science Lab, GIST",
+      url: "https://sundong.kim",
+    }
+  - {
+      period: "Mar 2021 – Feb 2027 (expected)",
       degree: "B.S.",
       field: "Electrical Engineering and Computer Science",
       org: "GIST",
@@ -14,7 +21,7 @@ experience:
       url: "https://sundong.kim",
     }
   - {
-      period: "2025–2026",
+      period: "Dec 2024 – Dec 2025",
       role: "Undergraduate Researcher",
       org: "Language Cognition and Brain Lab (LCBL)",
       url: "https://lcbl.gist.ac.kr/lcbl/index.do",

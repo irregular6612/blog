@@ -91,6 +91,7 @@ export interface Talk {
   title: string
   event?: string
   date?: string
+  poster?: string
   slides?: string
 }
 

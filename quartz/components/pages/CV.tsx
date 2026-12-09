@@ -1,3 +1,4 @@
+import { joinSegments, pathToRoot } from "../../util/path"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import type { CVEntry } from "../../util/portfolio"
 import { localizedPair } from "../../util/portfolio"
@@ -31,8 +32,18 @@ const CV: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             <T {...localizedPair(profile.role)} />
           </p>
           {cv.pdf ? (
-            <a class="pf-contact" href={cv.pdf} target="_blank" rel="noopener noreferrer">
-              ⬇ Download PDF
+            <a
+              class="pf-contact"
+              href={
+                /^https?:\/\//.test(cv.pdf)
+                  ? cv.pdf
+                  : joinSegments(pathToRoot(fileData.slug!), cv.pdf)
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span aria-hidden="true">↓ </span>
+              <T en="Download CV (PDF)" ko="이력서 다운로드 (PDF)" />
             </a>
           ) : null}
         </div>

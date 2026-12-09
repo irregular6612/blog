@@ -1,3 +1,4 @@
+import { GraphMigrationNotice } from "../GraphMigrationNotice"
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative } from "../../util/path"
 import type { FullSlug } from "../../util/path"
@@ -162,6 +163,7 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
         </div>
       </div>
 
+      <GraphMigrationNotice />
       <KeywordGraphCard graph={data.graph} />
 
       <section class="wk-explorer" id="wk-explorer">

@@ -1,3 +1,4 @@
+import { GraphMigrationNotice } from "../GraphMigrationNotice"
 import { BrainInterestMap } from "../BrainMap"
 import brainStyle from "../styles/brainMap.scss"
 import brainScript from "../scripts/brainMap.inline"
@@ -28,7 +29,7 @@ function monogram(name: string): string {
 }
 
 // Inline SVG icon per contact kind (15px, inherits color via currentColor).
-function ContactIcon({ kind }: { kind: string }) {
+export function ContactIcon({ kind }: { kind: string }) {
   switch (kind) {
     case "email":
       return (
@@ -204,7 +205,7 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const slug = fileData.slug!
   const aff = profile.affiliation
   const pubs = publishedProjects(data.projects)
-  const publicationsHref = resolveRelative(slug, "publications" as FullSlug)
+  const projectsHref = resolveRelative(slug, "projects" as FullSlug)
   // The photo lives in quartz/static (served at <root>/static/...). Resolve it
   // against the page root so it survives the GitHub Pages "/blog" baseUrl; pass
   // absolute URLs through untouched.
@@ -320,6 +321,7 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                 <T en="Explore the wiki" ko="위키 둘러보기" />
               </a>
             </div>
+            <GraphMigrationNotice />
             <BrainInterestMap graph={fileData.brainGraph} slug={slug} />
           </section>
 
@@ -347,20 +349,20 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             </section>
           )}
 
-          <section id="publications" class="hsec">
+          <section id="projects" class="hsec">
             <div class="head">
               <h2>
-                <T en="Selected publications" ko="주요 논문" />
+                <T en="Selected projects" ko="주요 프로젝트" />
               </h2>
-              <a class="lnk" href={publicationsHref}>
-                <T en="All publications" ko="전체 논문 보기" />
+              <a class="lnk" href={projectsHref}>
+                <T en="All projects" ko="전체 프로젝트 보기" />
               </a>
             </div>
             {pubs.length > 0 ? (
               pubs.map((pr, idx) => <Pub pr={pr} slug={slug} me={profile.name} key={idx} />)
             ) : (
               <p class="empty">
-                <T en="Publications will appear here soon." ko="논문이 곧 여기에 올라옵니다." />
+                <T en="Projects will appear here soon." ko="프로젝트가 곧 여기에 올라옵니다." />
               </p>
             )}
           </section>
