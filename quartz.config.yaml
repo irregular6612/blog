@@ -6,6 +6,7 @@ configuration:
   analytics: null
   prefetch: false
   defaultDateType: modified
+  publishAssets: referenced
   ignorePatterns: [private, templates, .obsidian, _tools, _generated]
   theme:
     typography:

@@ -29,7 +29,10 @@ const config = await loadQuartzConfig()
 config.plugins.filters.push({
   name: "PortfolioHome",
   shouldPublish(_ctx, [, file]) {
-    return file.data.slug !== "index"
+    return (
+      file.data.slug !== "index" &&
+      (file.data.referencedBy === undefined || file.data.referencedBy.length > 0)
+    )
   },
 })
 config.plugins.pageTypes?.push(

@@ -47,9 +47,21 @@ def redirect_html(href):
     )
 
 
+def restrict_index(site):
+    index = site / "static/contentIndex.json"
+    entries = json.loads(index.read_text(encoding="utf-8"))
+    visible = set(entries)
+    visible.update(slug.removesuffix("index") for slug in entries if slug.endswith("/index"))
+    for entry in entries.values():
+        if "links" in entry:
+            entry["links"] = [slug for slug in entry["links"] if slug in visible]
+    index.write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
+    parser.add_argument("--reviewed-only", action="store_true", help="Skip retired, unapproved note routes")
     args = parser.parse_args()
     site = args.site.resolve(strict=True)
     with TemporaryDirectory(dir=site) as probe:
@@ -93,12 +105,16 @@ def main():
         source_file.parent.mkdir(parents=True, exist_ok=True)
         source_file.write_text(redirect_html("/blog/" + quote(target)), encoding="utf-8")
         written += 1
-    if missing:
+    if missing and not args.reviewed_only:
         parser.error("missing legacy destinations:\n" + "\n".join(missing))
+    if args.reviewed_only:
+        restrict_index(site)
     size = sum(file.stat().st_size for file in site.rglob("*") if file.is_file())
     if size >= 1_000_000_000:
         parser.error(f"Pages output is {size:,} bytes, above the 1 GB published site limit")
     print(f"Legacy routes checked: {len(routes)}. Additional redirects written: {written}.")
+    if missing:
+        print(f"Legacy paths with no published destination: {len(missing)}.")
     print(f"Pages output: {size:,} bytes.")
 
 

@@ -16,13 +16,15 @@ node quartz/bootstrap-cli.mjs build -d "$preview_dir" -o "$preview_site" --baseD
 python3 scripts/serve-blog-preview.py "$preview_site" --port 8075
 ```
 
-For a local preview of unpublished Obsidian edits, pass `--working-tree` in place of `--ref origin/master`. Use the published ref for releases.
+For a local preview of unpublished Obsidian edits, pass `--working-tree` in place of `--ref origin/master`. Add `--reviewed-only` to inspect the public subset locally.
 
 ## GitHub Pages cutover
 
-The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the committed `master` branch of the notes repository. The workflow tests the site and Wiki consumers, exports the public Wiki data, and checks the legacy routes on a case-sensitive filesystem.
+The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. Paper notes require `publish: ready`. Other notes require `Verified: ✅ Done`. Explicit drafts, unlisted notes and notes with other publication states are excluded.
 
-1. Add `v5` to the selected deployment branches in the [github-pages environment](https://github.com/irregular6612/blog/settings/environments).
+The site includes attachments referenced by approved pages. Search and local graph data are limited to the published pages. Historical URLs without an approved destination return 404. The `master` branch and the Obsidian working tree stay independent of this projection.
+
+1. Push the verified content snapshot to `reviewed-web` in the notes repository. Add `v5` to the selected deployment branches in the [github-pages environment](https://github.com/irregular6612/blog/settings/environments).
 2. Push the prepared `v5` branch to `irregular6612/blog`. Wait for **Deploy blog to GitHub Pages** to succeed.
 3. Check the public home, `/cv`, `/concepts`, `/tips/prompts` and an old mixed-case article URL. Then set the default branch to `v5` so `content-updated` dispatches use the new workflow.
 4. Run the v5 workflow once after the default-branch change and confirm the Pages deployment. The v4 branch can be retired after these checks. Its published commit remains in the migrated branch history.

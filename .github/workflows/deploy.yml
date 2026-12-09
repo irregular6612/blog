@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: irregular6612/blog-content
-          ref: master
+          ref: reviewed-web
           path: .deployment-content
           token: ${{ secrets.GH_TOKEN }}
           persist-credentials: false
@@ -46,14 +46,15 @@ jobs:
       - run: npm test
       - run: python -m pip install ruamel.yaml PyYAML pytest
       - run: python -m pytest .deployment-content/_tools -q
+      - run: python -m unittest discover -s scripts -p 'test_review_gate.py'
 
       - name: Build and validate the published site
         run: |
-          content_dir="$(python scripts/prepare-blog-preview.py .deployment-content --ref HEAD)"
+          content_dir="$(python scripts/prepare-blog-preview.py .deployment-content --ref HEAD --reviewed-only)"
           content_revision="$(git -C .deployment-content rev-parse HEAD)"
           node scripts/wiki-summary-ci.mjs "$content_dir/_generated/wiki-summary.json" "$content_revision"
           node quartz/bootstrap-cli.mjs build -d "$content_dir" -o public --baseDir blog
-          python scripts/legacy-blog-urls.py public
+          python scripts/legacy-blog-urls.py public --reviewed-only
 
       - uses: actions/upload-pages-artifact@v4
         with:

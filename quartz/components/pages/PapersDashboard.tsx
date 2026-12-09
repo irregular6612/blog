@@ -97,6 +97,13 @@ const PapersDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
   const data = fileData.papersData
   if (!data) return <p>No papers found.</p>
   const { records, aggregate, spotlight } = data
+  if (records.length === 0) {
+    return (
+      <div class="portfolio-root">
+        <p class="papers-empty">공개 검수를 마친 논문 노트가 아직 없습니다.</p>
+      </div>
+    )
+  }
   const curSlug = fileData.slug!
 
   const stats: { label: string; value: string }[] = [

@@ -8,6 +8,8 @@ import sys
 import tarfile
 import tempfile
 
+from review_gate import apply_review_gate
+
 
 DOCS = {"AGENTS.md", "CLAUDE.md", "WIKI-GUIDE.md"}
 PRIVATE_DIRS = {"_archive", "_wiki", "private", "templates", "__pycache__"}
@@ -46,6 +48,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--ref", default="origin/master")
     source.add_argument("--working-tree", action="store_true", help="Include unpublished edits for a local preview")
+    parser.add_argument("--reviewed-only", action="store_true", help="Require explicit note approval")
     args = parser.parse_args()
     repo = args.repo.resolve(strict=True)
     git = ["git", "-C", str(repo)]
@@ -60,6 +63,9 @@ def main():
         revision = f"{revision}-working-tree"
     else:
         destination = cache / f"blog-content-clean-{revision[:12]}"
+
+    if args.reviewed_only:
+        destination = destination.with_name(destination.name + "-reviewed")
 
     if not destination.exists():
         with tempfile.TemporaryDirectory(dir=cache) as tmp:
@@ -77,6 +83,9 @@ def main():
                             stream.extract(entry, stage, filter="data")
                     if archive.wait() != 0:
                         raise RuntimeError("Could not export the preview content")
+            if args.reviewed_only:
+                kept, removed = apply_review_gate(stage)
+                print(f"Review gate: {kept} approved, {removed} excluded.", file=sys.stderr)
             subprocess.run(
                 [
                     sys.executable, stage / "_tools/wiki_engine.py",
