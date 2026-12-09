@@ -1,15 +1,20 @@
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative } from "../../util/path"
 import type { FullSlug } from "../../util/path"
-import type { HealthBucket, WikiDashboardData, WikiPaperRow } from "../../util/wiki"
-import { DEPTH_LABELS, STATUS_LABELS, categoryLabel } from "../../util/wiki"
+import type { WikiDashboardData, WikiNoteRow } from "../../util/wiki"
+import { categoryLabel } from "../../util/wiki"
 import { KeywordGraphCard } from "../KeywordGraphCard"
-import { BODY_FORMAT_LABELS, type BodyFormat } from "../../util/paperBody"
 import style from "../styles/wikiDashboard.scss"
 import graphStyle from "../styles/keywordGraph.scss"
 import script from "../scripts/wikiDashboard.inline"
 
-export const INITIAL_ROWS = 50
+const PAGE_SIZE = 10
+const NOTE_TYPES = [
+  { key: "all", label: "전체" },
+  { key: "paper", label: "논문" },
+  { key: "concept", label: "개념" },
+  { key: "lecture", label: "강의" },
+]
 
 function n(value: number): string {
   return value.toLocaleString("en-US")
@@ -29,7 +34,6 @@ interface MetricRow {
   label: string
   value: number
   max: number
-  tone?: "y" | "r"
 }
 
 function MetricRows({ rows }: { rows: MetricRow[] }) {
@@ -39,7 +43,7 @@ function MetricRows({ rows }: { rows: MetricRow[] }) {
         <div class="mrow">
           <span>{row.label}</span>
           <div class="b">
-            <i class={row.tone} style={`width:${pct(row.value, row.max)}`}></i>
+            <i style={`width:${pct(row.value, row.max)}`}></i>
           </div>
           <span class="n">{n(row.value)}</span>
         </div>
@@ -48,30 +52,14 @@ function MetricRows({ rows }: { rows: MetricRow[] }) {
   )
 }
 
-function Depth({ depth }: { depth: WikiPaperRow["depth"] }) {
-  const label = depth === 0 ? "Unread" : depth === 3 ? "Full" : DEPTH_LABELS[depth]
-  return (
-    <span class="depth">
-      <i class={depth >= 1 ? "on" : undefined}></i>
-      <i class={depth >= 2 ? "on" : undefined}></i>
-      <i class={depth >= 3 ? "on" : undefined}></i>
-      <span>{label}</span>
-    </span>
-  )
-}
-
-function Row({ row, href, hidden }: { row: WikiPaperRow; href: string; hidden: boolean }) {
-  const statusClass = row.status === "todo" ? "pill" : `pill ${row.status}`
+function Row({ row, href, hidden }: { row: WikiNoteRow; href: string; hidden: boolean }) {
   return (
     <tr
-      data-type="paper"
+      data-type={row.type}
       data-title={row.title}
       data-author={row.author}
       data-year={row.year ?? ""}
       data-cat={row.category}
-      data-dp={row.depth}
-      data-st={row.status}
-      data-review={row.review ?? ""}
       data-venue={row.venue}
       data-topics={row.topics.join("|")}
       hidden={hidden}
@@ -83,44 +71,13 @@ function Row({ row, href, hidden }: { row: WikiPaperRow; href: string; hidden: b
       <td class="au">{shortAuthor(row.author)}</td>
       <td class="y">{row.year ?? ""}</td>
       <td>
-        <span class="pill">{categoryLabel(row.category)}</span>
+        <span class="pill">
+          {row.type === "paper"
+            ? categoryLabel(row.category)
+            : (NOTE_TYPES.find((type) => type.key === row.type)?.label ?? row.category)}
+        </span>
       </td>
-      <td>
-        <Depth depth={row.depth} />
-      </td>
-      <td>
-        <span class={statusClass}>{STATUS_LABELS[row.status]}</span>
-      </td>
-      <td class="r">{row.review ? row.review.slice(5) : ""}</td>
     </tr>
-  )
-}
-
-function topCodes(bucket: HealthBucket): [string, number][] {
-  return Object.entries(bucket.byCode)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 3)
-}
-
-function Queue({ color, label, bucket }: { color: string; label: string; bucket: HealthBucket }) {
-  const codes = topCodes(bucket)
-  return (
-    <div class="q">
-      <i style={`background:var(${color})`}></i>
-      <b>{n(bucket.affectedNotes)}</b>
-      <span>{label}</span>
-      <small>issue {n(bucket.issueCount)}</small>
-      {codes.length > 0 && (
-        <code>
-          {codes.map(([code, count], i) => (
-            <>
-              {i > 0 && <br />}
-              {`${code} ${n(count)}`}
-            </>
-          ))}
-        </code>
-      )}
-    </div>
   )
 }
 
@@ -146,50 +103,19 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const total = summary.notes.total
   const byType = summary.notes.byType
   const paperNotes = byType.paper ?? 0
-  const health = summary.health
-
-  const depthMax = Math.max(0, ...data.depth.map((d) => d.count))
-  const queueMax = Math.max(
-    health.unwired.affectedNotes,
-    health.broken.affectedNotes,
-    health.stale.affectedNotes,
-  )
-  const monthMax = Math.max(0, ...data.reviewMonths.map((m) => m.count))
-  const currentMonth = data.reviewMonths[data.reviewMonths.length - 1]?.month
-  const monthAvg = data.reviewMonths.length
-    ? Math.round(data.reviewsThisYear / data.reviewMonths.length)
-    : 0
   const domainMax = Math.max(0, ...data.domains.top.map((d) => d.count))
-  const hidden = Math.max(0, data.rows.length - INITIAL_ROWS)
+  const hidden = Math.max(0, data.rows.length - PAGE_SIZE)
 
   return (
-    <div id="wiki-dashboard" class="wiki-dash portfolio-root">
+    <div id="wiki-dashboard" class="wiki-dash portfolio-root" data-page-size={PAGE_SIZE}>
       <header class="dash-head">
         <div>
           <h1>Research Wiki</h1>
-          <p>
-            Obsidian 노트 {n(total)}장을 LLM이 색인하고 점검합니다. 노트 본문은 그대로 두고, 아래
-            숫자는 전부 노트에서 다시 계산됩니다.
-          </p>
-        </div>
-        <div class="seg" role="group" aria-label="노트 유형">
-          <button type="button" data-seg="all" aria-pressed="true">
-            전체<span class="c">{n(total)}</span>
-          </button>
-          <button type="button" data-seg="paper" aria-pressed="false">
-            논문<span class="c">{n(paperNotes)}</span>
-          </button>
-          <button type="button" data-seg="concept" aria-pressed="false">
-            개념<span class="c">{n(byType.concept ?? 0)}</span>
-          </button>
-          <button type="button" data-seg="lecture" aria-pressed="false">
-            강의<span class="c">{n(byType.lecture ?? 0)}</span>
-          </button>
+          <p>서로 연결된 연구 노트 {n(total)}개를 탐색합니다.</p>
         </div>
       </header>
 
       <div class="metrics">
-        <div class="annot">lint가 자동으로 만든 리포트</div>
         <div class="card metric">
           <div class="k">
             <span>노트</span>
@@ -197,11 +123,7 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               보기
             </a>
           </div>
-          <div class="v">
-            {n(total)}
-            <span class="up">+{n(data.reviewedThisMonth)}</span>
-            <small>이번 달</small>
-          </div>
+          <div class="v">{n(total)}</div>
           <MetricRows
             rows={[
               { label: "논문", value: paperNotes, max: total },
@@ -209,99 +131,6 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               { label: "강의", value: byType.lecture ?? 0, max: total },
             ]}
           />
-        </div>
-        <div class="card metric">
-          <div class="k">
-            <span>읽은 깊이</span>
-            <a class="lnk" href="#wk-explorer">
-              보기
-            </a>
-          </div>
-          <div class="v">
-            {n(data.depthTouched)}
-            <small>/ {n(data.papersTotal)} 논문에 손을 댐</small>
-          </div>
-          <MetricRows
-            rows={data.depth.map((d) => ({
-              label: d.label,
-              value: d.count,
-              max: depthMax,
-              tone: "y",
-            }))}
-          />
-        </div>
-        <div class="card metric">
-          <div class="k">
-            <span>점검 대기</span>
-            <a class="lnk" href="#wk-queues">
-              큐 보기
-            </a>
-          </div>
-          <div class="v">
-            {n(health.overallAffectedNotes)}
-            <small>
-              노트, {total > 0 ? Math.round((health.overallAffectedNotes / total) * 100) : 0}%
-            </small>
-          </div>
-          <MetricRows
-            rows={[
-              { label: "미연결", value: health.unwired.affectedNotes, max: queueMax },
-              { label: "끊김", value: health.broken.affectedNotes, max: queueMax, tone: "r" },
-              { label: "오래됨", value: health.stale.affectedNotes, max: queueMax },
-            ]}
-          />
-        </div>
-        <div class="card metric">
-          <div class="k">
-            <span>리뷰 활동</span>
-            <a class="lnk" href="#wk-charts">
-              보기
-            </a>
-          </div>
-          <div class="v">
-            {n(data.reviewsThisYear)}
-            <small>올해, 월 평균 {n(monthAvg)}</small>
-          </div>
-          <div class="mbars">
-            {data.reviewMonths.map((m) => (
-              <i
-                class={m.month === currentMonth ? "hot" : undefined}
-                style={`height:${pct(m.count, monthMax)}`}
-                title={`${m.month}월 ${m.count}`}
-              ></i>
-            ))}
-          </div>
-          <div class="mbars-l">
-            <span>{data.reviewMonths[0]?.month ?? ""}월</span>
-            <span>{currentMonth ?? ""}월</span>
-          </div>
-        </div>
-      </div>
-
-      <KeywordGraphCard graph={data.graph} />
-
-      <div class="charts" id="wk-charts">
-        <div class="card chart">
-          <div class="k">
-            월별 리뷰 수<span>{data.reviewYear}년, Review-Date 기준</span>
-          </div>
-          <div
-            class="cols num"
-            role="img"
-            style={`grid-template-columns:repeat(${Math.max(1, data.reviewMonths.length)},1fr)`}
-            aria-label={`월별 리뷰 수: ${data.reviewMonths.map((m) => `${m.month}월 ${m.count}`).join(", ")}`}
-          >
-            {data.reviewMonths.map((m) => (
-              <div>
-                <i
-                  class={m.month === currentMonth ? "hot" : undefined}
-                  data-v={m.count}
-                  style={`height:${pct(m.count, monthMax)}`}
-                ></i>
-                <span>{m.month}월</span>
-              </div>
-            ))}
-          </div>
         </div>
         <div class="card chart">
           <div class="k">
@@ -333,12 +162,25 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
         </div>
       </div>
 
+      <KeywordGraphCard graph={data.graph} />
+
       <section class="wk-explorer" id="wk-explorer">
         <h2>논문 노트 탐색</h2>
-        <p class="sub">
-          위 지도에서 키워드를 고르거나 칩을 눌러 거르고, 열 머리글을 눌러 정렬합니다. 처음에는 최근
-          리뷰한 {Math.min(INITIAL_ROWS, data.rows.length)}편만 보여 줍니다.
-        </p>
+        <p class="sub">노트는 한 번에 {PAGE_SIZE}개씩 표시됩니다.</p>
+        <div class="seg" role="group" aria-label="노트 유형">
+          {NOTE_TYPES.map(({ key, label }) => (
+            <button type="button" data-seg={key} aria-pressed={key === "all"}>
+              {label}
+              <span class="c">
+                {n(
+                  key === "all"
+                    ? data.rows.length
+                    : data.rows.filter((row) => row.type === key).length,
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
         <div class="toolbar">
           <label class="wk-search">
             {SEARCH_ICON}
@@ -347,120 +189,64 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               type="search"
               placeholder="제목, 저자, 학회로 검색"
               autocomplete="off"
-              aria-label="논문 검색"
+              aria-label="노트 검색"
             />
           </label>
           <select class="sel" id="wk-sort" aria-label="정렬">
-            <option value="review">최근 리뷰순</option>
             <option value="year">발표 연도순</option>
             <option value="title">제목순</option>
           </select>
           <span class="count">
-            <b id="wk-cnt">{n(data.rows.length)}</b> / {n(data.rows.length)}편
+            <b id="wk-cnt">{n(data.rows.length)}</b> / {n(data.rows.length)}개
           </span>
         </div>
-        <div class="facets">
-          <div class="facet">
-            <span class="fl">카테고리</span>
-            {data.categories.map((c) => (
-              <button type="button" class="fchip" data-f="cat" data-v={c.key} aria-pressed="false">
-                {c.label}
-                <span class="c">{n(c.count)}</span>
+        {data.categories.length > 0 && (
+          <div class="facets">
+            <div class="facet">
+              <span class="fl">논문 카테고리</span>
+              {data.categories.map((c) => (
+                <button type="button" class="fchip" data-v={c.key} aria-pressed="false">
+                  {c.label}
+                  <span class="c">{n(c.count)}</span>
+                </button>
+              ))}
+              <button class="clear" id="wk-clear" type="button" hidden>
+                필터 지우기
               </button>
-            ))}
+            </div>
           </div>
-          <div class="facet">
-            <span class="fl">상태</span>
-            {data.statuses.map((s) => (
-              <button type="button" class="fchip" data-f="st" data-v={s.key} aria-pressed="false">
-                {s.label}
-                <span class="c">{n(s.count)}</span>
-              </button>
-            ))}
-          </div>
-          <div class="facet">
-            <span class="fl">깊이</span>
-            {data.depth.map((d) => (
-              <button type="button" class="fchip" data-f="dp" data-v={d.key} aria-pressed="false">
-                {d.label}
-                <span class="c">{n(d.count)}</span>
-              </button>
-            ))}
-            <button class="clear" id="wk-clear" type="button" hidden>
-              필터 지우기
-            </button>
-          </div>
-        </div>
+        )}
         <div class="tbl">
           <table id="wk-papers">
             <thead>
               <tr>
                 <th data-k="title">제목</th>
                 <th data-k="author">저자</th>
-                <th data-k="year">연도</th>
-                <th data-k="cat">카테고리</th>
-                <th data-k="dp">깊이</th>
-                <th data-k="st">상태</th>
-                <th data-k="review" aria-sort="descending">
-                  리뷰
+                <th data-k="year" aria-sort="descending">
+                  발표 연도
                 </th>
+                <th data-k="cat">유형 / 카테고리</th>
               </tr>
             </thead>
             <tbody id="wk-rows">
               {data.rows.map((row, i) => (
-                <Row row={row} href={href(row.slug)} hidden={i >= INITIAL_ROWS} />
+                <Row row={row} href={href(row.slug)} hidden={i >= PAGE_SIZE} />
               ))}
             </tbody>
           </table>
-          <div class="empty" id="wk-empty" hidden>
-            <span data-empty="filter">조건에 맞는 논문이 없습니다. 필터를 하나 지워 보세요.</span>
+          <div class="empty" id="wk-empty" hidden={data.rows.length > 0} role="status">
+            <span data-empty="filter">조건에 맞는 공개 노트가 없습니다.</span>
             <span data-empty="type" hidden>
-              이 유형의 노트는 아직 표에 없습니다. 전체나 논문을 골라 보세요.
+              공개된 노트가 없습니다.
             </span>
           </div>
         </div>
         <div class="more">
           <button type="button" class="btn ghost" id="wk-more" hidden={hidden === 0}>
-            더 보기<span class="c">{n(hidden)}편 남음</span>
+            더 보기<span class="c">{n(hidden)}개 남음</span>
           </button>
         </div>
       </section>
-
-      <section class="card paper-formats" id="wk-paper-formats" aria-label="논문 형식 대기목록">
-        <h2>논문 형식 대기목록</h2>
-        <p>
-          전환 대기 {n(data.quality.planned_upgrades)}편 · 현행 v3 보호{" "}
-          {n(data.quality.protected_current_v3)}편
-        </p>
-        <p>
-          {Object.entries(data.quality.by_format)
-            .map(([format, count]) => `${BODY_FORMAT_LABELS[format as BodyFormat]} ${n(count)}편`)
-            .join(" · ")}
-        </p>
-        <p>대기 상태만 표시하며 본문을 자동 수정하지 않습니다.</p>
-      </section>
-
-      <div class="queues num" id="wk-queues">
-        <div>
-          <h2>품질 큐</h2>
-          <div class="big">
-            {n(health.overallAffectedNotes)}
-            <small>/ {n(total)} 노트</small>
-          </div>
-          <p>lint가 찾아낸 문제입니다. 읽기만 하고 고치지 않으며, 사람이 승인한 것만 수정됩니다.</p>
-        </div>
-        <Queue color="--red" label="끊김" bucket={health.broken} />
-        <Queue color="--amber" label="메타데이터" bucket={health.metadata} />
-        <Queue color="--pen" label="미연결" bucket={health.unwired} />
-        <Queue color="--n3" label="내용 검토" bucket={health.contentReview} />
-        <Queue color="--n4" label="오래됨" bucket={health.stale} />
-      </div>
-
-      <footer class="foot">
-        집계 기준 {summary.generatedAt.slice(0, 10) || data.builtOn}. 큐 항목의 경로와 상세는 공개
-        페이지로 나오지 않습니다. 논문 {n(paperNotes)}편 중 general-v2는{" "}
-        {n(data.quality.by_format["general-v2"] ?? 0)}편입니다.
-      </footer>
     </div>
   )
 }

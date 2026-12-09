@@ -4,13 +4,11 @@ import { setupKeywordGraph } from "./keywordGraph"
 // filtering, sorting and "더 보기" paging. The SVG and rows are rendered at
 // build time; this only toggles classes and `hidden`.
 
-type Facet = "cat" | "st" | "dp"
-
-const PAGE = 50
-
 function setupWikiDashboard() {
   const root = document.getElementById("wiki-dashboard")
   if (!root) return
+  const pageSize = Number(root.dataset.pageSize)
+  if (!pageSize) return
 
   const explorer = root.querySelector<HTMLElement>("#wk-explorer")
 
@@ -20,6 +18,7 @@ function setupWikiDashboard() {
   const empty = root.querySelector<HTMLElement>("#wk-empty")
   const emptyFilter = empty?.querySelector<HTMLElement>('[data-empty="filter"]')
   const emptyType = empty?.querySelector<HTMLElement>('[data-empty="type"]')
+  const facets = root.querySelector<HTMLElement>(".facets")
   const clear = root.querySelector<HTMLButtonElement>("#wk-clear")
   const more = root.querySelector<HTMLButtonElement>("#wk-more")
   const moreCount = more?.querySelector<HTMLElement>(".c")
@@ -29,11 +28,11 @@ function setupWikiDashboard() {
   const segs = Array.from(root.querySelectorAll<HTMLButtonElement>(".seg button[data-seg]"))
   let rows = Array.from(root.querySelectorAll<HTMLTableRowElement>("#wk-rows tr"))
 
-  const active: Record<Facet, Set<string>> = { cat: new Set(), st: new Set(), dp: new Set() }
+  const categories = new Set<string>()
   let kw: string | null = null
   let seg = "all"
-  let limit = PAGE
-  let sortKey = "review"
+  let limit = pageSize
+  let sortKey = "year"
   let sortDir = -1
 
   const on = (el: EventTarget | null | undefined, type: string, fn: (e: Event) => void) => {
@@ -44,7 +43,7 @@ function setupWikiDashboard() {
 
   setupKeywordGraph(root, (keyword) => {
     kw = keyword
-    limit = PAGE
+    limit = pageSize
     apply()
     if (kw !== null) explorer?.scrollIntoView({ behavior: "smooth", block: "start" })
   })
@@ -56,9 +55,7 @@ function setupWikiDashboard() {
       const hay = `${r.dataset.title ?? ""} ${r.dataset.author ?? ""} ${r.dataset.venue ?? ""}`
       if (!hay.toLowerCase().includes(s)) return false
     }
-    for (const f of ["cat", "st", "dp"] as Facet[]) {
-      if (active[f].size && !active[f].has(r.dataset[f] ?? "")) return false
-    }
+    if (categories.size && !categories.has(r.dataset.cat ?? "")) return false
     if (kw !== null) {
       if (!(r.dataset.topics ?? "").split("|").includes(kw)) return false
     }
@@ -78,56 +75,61 @@ function setupWikiDashboard() {
     if (empty) empty.hidden = n > 0
     if (emptyFilter) emptyFilter.hidden = typeEmpty
     if (emptyType) emptyType.hidden = !typeEmpty
-    if (clear) clear.hidden = !(active.cat.size || active.st.size || active.dp.size)
+    if (facets) facets.hidden = seg !== "all" && seg !== "paper"
+    if (clear) clear.hidden = categories.size === 0
     if (more) {
       const rest = Math.max(0, n - limit)
       more.hidden = rest === 0
-      if (moreCount) moreCount.textContent = `${rest.toLocaleString("en-US")}편 남음`
+      if (moreCount) moreCount.textContent = `${rest.toLocaleString("en-US")}개 남음`
     }
   }
 
   const resetAndApply = () => {
-    limit = PAGE
+    limit = pageSize
     apply()
   }
 
   chips.forEach((c) => {
     on(c, "click", () => {
-      const f = c.dataset.f as Facet
-      const v = c.dataset.v ?? ""
-      const set = active[f]
-      if (!set) return
-      if (set.has(v)) set.delete(v)
-      else set.add(v)
-      c.setAttribute("aria-pressed", String(set.has(v)))
+      const category = c.dataset.v ?? ""
+      if (categories.has(category)) categories.delete(category)
+      else categories.add(category)
+      c.setAttribute("aria-pressed", String(categories.has(category)))
       resetAndApply()
     })
   })
-  on(clear, "click", () => {
-    for (const f of Object.keys(active) as Facet[]) active[f].clear()
+  function clearCategories() {
+    categories.clear()
     chips.forEach((c) => c.setAttribute("aria-pressed", "false"))
+  }
+  on(clear, "click", () => {
+    clearCategories()
     resetAndApply()
   })
   on(q, "input", resetAndApply)
   on(more, "click", () => {
-    limit += PAGE
+    limit += pageSize
     apply()
   })
 
   segs.forEach((b) => {
     on(b, "click", () => {
       seg = b.dataset.seg ?? "all"
+      clearCategories()
       segs.forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
       resetAndApply()
     })
   })
 
   function sortRows() {
-    const numeric = sortKey === "year" || sortKey === "dp"
+    const numeric = sortKey === "year"
     rows = rows.slice().sort((a, b) => {
       const x = a.dataset[sortKey] ?? ""
       const y = b.dataset[sortKey] ?? ""
-      if (numeric) return (Number(x) - Number(y)) * sortDir
+      if (numeric) {
+        if (x === "" || y === "") return Number(x === "") - Number(y === "")
+        return (Number(x) - Number(y)) * sortDir
+      }
       return x.localeCompare(y) * sortDir
     })
     if (tbody) for (const r of rows) tbody.appendChild(r)
@@ -142,7 +144,7 @@ function setupWikiDashboard() {
 
   ths.forEach((th) => {
     on(th, "click", () => {
-      const k = th.dataset.k ?? "review"
+      const k = th.dataset.k ?? "year"
       if (sortKey === k) sortDir = -sortDir
       else {
         sortKey = k
@@ -152,7 +154,7 @@ function setupWikiDashboard() {
     })
   })
   on(sortSel, "change", () => {
-    sortKey = sortSel?.value ?? "review"
+    sortKey = sortSel?.value ?? "year"
     sortDir = sortKey === "title" ? 1 : -1
     sortRows()
   })

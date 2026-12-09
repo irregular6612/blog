@@ -33,11 +33,10 @@ def approved_note(path):
     if True in (fields.get("draft"), fields.get("unlisted")):
         return False
 
-    ready = words(fields.get("publish")) == {"ready"}
-    if "publish" in fields and not ready:
+    if fields.get("publish") != "ready":
         return False
     if words(fields.get("type")) == {"paper"}:
-        return ready
+        return True
     verified = fields.get("Verified", fields.get("verified"))
     return words(verified) == {"done"}
 

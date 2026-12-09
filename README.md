@@ -10,17 +10,17 @@ Run this from the blog checkout with the content repository at `../blog-content`
 npm ci
 npx quartz plugin install --from-config
 python3 -m pip install ruamel.yaml PyYAML
-preview_dir=$(python3 scripts/prepare-blog-preview.py ../blog-content --ref origin/master)
+preview_dir=$(python3 scripts/prepare-blog-preview.py ../blog-content --ref origin/reviewed-web --reviewed-only)
 preview_site=$(mktemp -d "${TMPDIR:-/tmp}/quartz-preview.XXXXXXXX")
 node quartz/bootstrap-cli.mjs build -d "$preview_dir" -o "$preview_site" --baseDir blog
 python3 scripts/serve-blog-preview.py "$preview_site" --port 8075
 ```
 
-For a local preview of unpublished Obsidian edits, pass `--working-tree` in place of `--ref origin/master`. Add `--reviewed-only` to inspect the public subset locally.
+For a local preview of unpublished Obsidian edits, replace `--ref origin/reviewed-web --reviewed-only` with `--working-tree`. Keep `--reviewed-only` to preview the public subset of local edits.
 
 ## GitHub Pages cutover
 
-The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. Paper notes require `publish: ready`. Other notes require `Verified: ✅ Done`. Explicit drafts, unlisted notes and notes with other publication states are excluded.
+The `v5` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. The `publish` field accepts `draft`, `ready`, or `private`. New notes start at `draft`. Publication requires `publish: ready` for every note and also `Verified: ✅ Done` for note types that use verification. The separate paper review workflow records publication approval in `publish`. The builder excludes notes flagged as drafts or unlisted.
 
 The site includes attachments referenced by approved pages. Search and local graph data are limited to the published pages. Historical URLs without an approved destination return 404. The `master` branch and the Obsidian working tree stay independent of this projection.
 

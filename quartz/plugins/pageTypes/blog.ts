@@ -20,7 +20,7 @@ import { loadTips } from "../../util/tips"
 import { loadPortfolio, localizedPair } from "../../util/portfolio"
 import { aggregate, extractPaperRecord, selectSpotlight } from "../../util/papers"
 import { layoutKeywordGraph } from "../../util/keywordGraph"
-import { buildWikiDashboardData, loadWikiSummary } from "../../util/wiki"
+import { buildWikiDashboardData, loadWikiSummary, type WikiNoteRow } from "../../util/wiki"
 import { loadWikiPapers, requirePaperAssessment } from "../../util/wikiPapers"
 
 // The Wiki engine keys assessments by the v4 file slug, preserving case and punctuation.
@@ -125,6 +125,23 @@ export const wikiPage: QuartzPageTypePluginInstance = {
   generate(args) {
     const { engine, records } = loadPaperRecords(args)
     const summary = loadWikiSummary(args.ctx.argv.directory)
+    const otherNotes = args.content.flatMap(([, { data }]): WikiNoteRow[] => {
+      const fm = data.frontmatter
+      if (!fm || typeof fm.type !== "string" || fm.type === "paper" || !data.slug) return []
+      const topics = Array.isArray(fm.Topic) ? fm.Topic : [fm.Topic]
+      return [
+        {
+          type: fm.type,
+          slug: data.slug,
+          title: fm.title,
+          author: "",
+          year: null,
+          venue: "",
+          category: fm.type,
+          topics: topics.filter((topic): topic is string => typeof topic === "string"),
+        },
+      ]
+    })
     return [
       {
         slug: "wiki",
@@ -136,7 +153,7 @@ export const wikiPage: QuartzPageTypePluginInstance = {
             description:
               "박주현의 공개 연구 위키에서 논문 요약과 개념 노트, 둘 사이의 연결을 살펴봅니다.",
           },
-          wikiData: buildWikiDashboardData(summary, records, new Date(), engine),
+          wikiData: buildWikiDashboardData(summary, records, otherNotes, engine),
         },
       },
     ]

@@ -8,12 +8,18 @@ from review_gate import apply_review_gate, approved_note
 class ReviewGateTest(unittest.TestCase):
     def test_requires_human_approval_and_respects_draft_state(self):
         cases = {
-            "type: concept\nVerified: [✅ Done]": True,
-            "type: concept\nVerified: Done\nReading-Status: Not Started": True,
-            "type: concept\nVerified: [Done, In progress]": False,
+            "type: concept\nVerified: [✅ Done]\npublish: ready": True,
+            "type: concept\nVerified: Done\nReading-Status: Not Started\npublish: ready": True,
+            "type: concept\nVerified: [Done, In progress]\npublish: ready": False,
             "type: concept\nVerified: Done\npublish: draft": False,
-            "type: concept\nVerified: Done\nunlisted: true": False,
+            "type: concept\nVerified: Done\npublish: ready\nunlisted: true": False,
+            "type: concept\nVerified: Done": False,
+            "type: concept\nVerified: Done\npublish: private": False,
+            "type: concept\nVerified: Done\npublish: Ready": False,
+            "type: concept\nVerified: Done\npublish: [ready]": False,
+            "type: concept\npublish: ready": False,
             "type: paper\npublish: ready": True,
+            "type: paper\npublish: private": False,
             "type: paper\nVerified: Done": False,
             "type: paper\npublish: ready\ndraft: true": False,
             "type: paper\nReading-Status: Done": False,
@@ -32,7 +38,7 @@ class ReviewGateTest(unittest.TestCase):
             stage = Path(tmp)
             (stage / "_tools").mkdir()
             (stage / "_tools/schema.md").write_text("tool")
-            (stage / "approved.md").write_text("---\nVerified: Done\n---\n")
+            (stage / "approved.md").write_text("---\nVerified: Done\npublish: ready\n---\n")
             (stage / "unchecked.MD").write_text("unchecked")
             self.assertEqual(apply_review_gate(stage), (1, 1))
             self.assertTrue((stage / "_tools/schema.md").is_file())
