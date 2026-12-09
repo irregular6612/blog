@@ -24,7 +24,7 @@ The `main` branch builds the Pages artifact with the existing `GH_TOKEN` reposit
 
 The site includes attachments referenced by approved pages. Search and local graph data are limited to the published pages. Historical URLs without an approved destination return 404. The `master` branch and the Obsidian working tree stay independent of this projection.
 
-Changes to `main` and content updates from the notes repository run **Deploy blog to GitHub Pages**. The [github-pages environment](https://github.com/irregular6612/blog/settings/environments) permits deployments from `main`. After a deployment, check the public home, `/cv`, `/concepts`, `/tools/prompts`, and an old mixed-case article URL.
+Changes to `main` and content updates from the notes repository run **Deploy blog to GitHub Pages**. The [github-pages environment](https://github.com/irregular6612/blog/settings/environments) permits deployments from `main`. After a deployment, check the public home, `/cv`, `/tools/wiki/concepts`, `/tools/prompts`, and an old mixed-case article URL.
 
 The legacy route inventory comes from the published v4 sitemap. Operational guide URLs go to the Research Wiki, and old folder-note URLs go to their v5 folder indexes. The redirects retain deep-link fragments.
 

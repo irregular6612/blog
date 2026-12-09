@@ -1,3 +1,4 @@
+import { T } from "../LangText"
 import { GraphMigrationNotice } from "../GraphMigrationNotice"
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import { resolveRelative } from "../../util/path"
@@ -113,6 +114,15 @@ const WikiDashboard: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
         <div>
           <h1>Research Wiki</h1>
           <p>서로 연결된 연구 노트 {n(total)}개를 탐색합니다.</p>
+          <nav aria-label="Wiki">
+            <a class="lnk" href={href("tools/wiki/papers")}>
+              <T en="Papers" ko="논문" />
+            </a>
+            {" · "}
+            <a class="lnk" href={href("tools/wiki/concepts")}>
+              <T en="Concepts" ko="개념" />
+            </a>
+          </nav>
         </div>
       </header>
 

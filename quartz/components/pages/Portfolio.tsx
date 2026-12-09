@@ -317,7 +317,7 @@ const Portfolio: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <h2 id="brain-title">
                 <T ko="관심 지도" en="Brain" />
               </h2>
-              <a class="lnk" href={resolveRelative(slug, "wiki" as FullSlug)}>
+              <a class="lnk" href={resolveRelative(slug, "tools/wiki/index" as FullSlug)}>
                 <T en="Explore the wiki" ko="위키 둘러보기" />
               </a>
             </div>

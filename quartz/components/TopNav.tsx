@@ -23,8 +23,6 @@ interface NavLink {
   children?: NavLink[]
 }
 
-// "Wiki" points at the aggregate health/coverage dashboard and reveals the
-// content dashboards on hover.
 const LINKS: NavLink[] = [
   { label: "Home", labelKo: "홈", target: "index" as FullSlug },
   { label: "CV", labelKo: "이력서", target: "cv" as FullSlug },
@@ -35,18 +33,8 @@ const LINKS: NavLink[] = [
     target: "activity/index" as FullSlug,
     children: [
       { label: "Talks", labelKo: "발표", target: "activity/talks" as FullSlug },
+      { label: "Post", labelKo: "글", target: "activity/post" as FullSlug },
       { label: "Awards", labelKo: "수상", target: "activity/awards" as FullSlug },
-    ],
-  },
-  { label: "Post", labelKo: "글", target: "post" as FullSlug },
-  {
-    label: "Wiki",
-    labelKo: "위키",
-    target: "wiki" as FullSlug,
-    children: [
-      { label: "Overview", labelKo: "현황", target: "wiki" as FullSlug },
-      { label: "Papers", labelKo: "논문", target: "papers" as FullSlug },
-      { label: "Concepts", labelKo: "개념", target: "concepts" as FullSlug },
     ],
   },
   {
@@ -55,6 +43,7 @@ const LINKS: NavLink[] = [
     target: "tools/index" as FullSlug,
     children: [
       { label: "Overview", labelKo: "개요", target: "tools/index" as FullSlug },
+      { label: "Wiki", labelKo: "위키", target: "tools/wiki/index" as FullSlug },
       { label: "AI Workspace", labelKo: "AI 작업실", target: "tools/ai-workspace" as FullSlug },
       { label: "Skills", labelKo: "스킬", target: "tools/skills" as FullSlug },
       { label: "Prompts", labelKo: "프롬프트", target: "tools/prompts" as FullSlug },
@@ -64,7 +53,7 @@ const LINKS: NavLink[] = [
 
 // A link is "on" when the current page is its target (or one of its children's).
 const isActive = (l: NavLink, slug: FullSlug): boolean =>
-  l.target === slug || (l.children ?? []).some((c) => c.target === slug)
+  l.target === slug || (l.target.endsWith("/index") && slug.startsWith(l.target.slice(0, -5)))
 
 const TopNav: QuartzComponent = (props: QuartzComponentProps) => {
   const slug = props.fileData.slug!
@@ -89,7 +78,11 @@ const TopNav: QuartzComponent = (props: QuartzComponentProps) => {
                 <div class="topnav-dropdown">
                   {l.children.map((c) => (
                     <a
-                      class={c.target === slug ? "topnav-dropdown-link on" : "topnav-dropdown-link"}
+                      class={
+                        c.target === slug || (c.target !== l.target && isActive(c, slug))
+                          ? "topnav-dropdown-link on"
+                          : "topnav-dropdown-link"
+                      }
                       key={c.label}
                       href={hrefOf(c)}
                       aria-current={c.target === slug ? "page" : undefined}

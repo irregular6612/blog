@@ -63,6 +63,14 @@ const TipsHub: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const slug = fileData.slug!
   const pages = [
     {
+      target: "tools/wiki/index" as FullSlug,
+      title: { en: "Wiki", ko: "위키" },
+      lede: {
+        en: "Browse my paper notes, concepts, and the links between them.",
+        ko: "읽은 논문과 개념 노트, 그 사이의 연결을 살펴봅니다.",
+      },
+    },
+    {
       target: "tools/ai-workspace" as FullSlug,
       title: { en: "AI Workspace", ko: "AI 작업실" },
       lede: {

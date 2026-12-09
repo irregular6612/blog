@@ -97,7 +97,7 @@ export const papersPage: QuartzPageTypePluginInstance = {
     const { engine, records } = loadPaperRecords(args)
     return [
       {
-        slug: "papers",
+        slug: "tools/wiki/papers",
         title: "Research Papers",
         data: {
           frontmatter: {
@@ -146,7 +146,7 @@ export const wikiPage: QuartzPageTypePluginInstance = {
     })
     return [
       {
-        slug: "wiki",
+        slug: "tools/wiki/index",
         title: "Research Wiki",
         data: {
           frontmatter: {
@@ -170,7 +170,7 @@ export const profilePages: QuartzPageTypePluginInstance[] = [
     description: "박주현의 발표와 수상.",
     body: Activity,
   },
-  { slug: "post", label: "Post", description: "박주현의 글.", body: Post },
+  { slug: "activity/post", label: "Post", description: "박주현의 글.", body: Post },
   {
     slug: "projects",
     label: "Projects",
@@ -218,7 +218,7 @@ export const conceptsPage: QuartzPageTypePluginInstance = {
     const title = "Concepts"
     return [
       {
-        slug: "concepts",
+        slug: "tools/wiki/concepts",
         title,
         data: {
           frontmatter: {

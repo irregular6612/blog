@@ -10,6 +10,7 @@ const Activity: QuartzComponent = ({ fileData }) => (
     <section class="pf-section tips-cards">
       {[
         { en: "Talks", ko: "발표", slug: "activity/talks" },
+        { en: "Post", ko: "글", slug: "activity/post" },
         { en: "Awards", ko: "수상", slug: "activity/awards" },
       ].map(({ en, ko, slug }) => (
         <a
