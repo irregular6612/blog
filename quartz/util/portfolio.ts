@@ -92,6 +92,7 @@ export interface Talk {
   event?: Localized<string>
   date?: string
   poster?: string
+  googleSlides?: string
   slides?: string
   preview?: string
 }

@@ -48,6 +48,14 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                       </a>
                     </>
                   )}
+                  {t.googleSlides && (
+                    <>
+                      {" · "}
+                      <a href={t.googleSlides} target="_blank" rel="noopener noreferrer">
+                        <T en="Google Slides" ko="Google 슬라이드" />
+                      </a>
+                    </>
+                  )}
                   {t.slides && (
                     <>
                       {" · "}

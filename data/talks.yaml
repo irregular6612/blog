@@ -5,6 +5,7 @@
     ko: "KSC 2026 신뢰할 수 있는 AI 및 Agent 워크숍, 경주"
     en: "KSC 2026 Workshop on Trustworthy AI and Agents, Gyeongju"
   date: "2026-12"
+  googleSlides: "https://docs.google.com/presentation/d/1MuVoBarmPH5lOJb70icMdyys9nnezH28B6PXkBsLnjQ/edit?usp=sharing"
   slides: "static/slides/ksc-2026-ko.pdf"
   preview: "static/slides/ksc-2026-ko.png"
 
