@@ -88,11 +88,11 @@ export interface Project {
 }
 
 export interface Talk {
-  title: string
-  event?: string
+  title: Localized<string>
+  event?: Localized<string>
   date?: string
   poster?: string
-  slides?: string
+  slides?: { ko: string; en: string }
 }
 
 export interface Award {

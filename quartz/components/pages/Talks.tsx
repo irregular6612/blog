@@ -1,5 +1,6 @@
 import { T } from "../LangText"
 import { joinSegments, pathToRoot } from "../../util/path"
+import { localizedPair } from "../../util/portfolio"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 
 const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
@@ -27,8 +28,13 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div class="pf-news-row" key={idx}>
                 <span class="pf-news-date">{t.date ?? ""}</span>
                 <span class="pf-news-text">
-                  {t.title}
-                  {t.event ? `, ${t.event}` : ""}
+                  <T {...localizedPair(t.title)} />
+                  {t.event && (
+                    <>
+                      {", "}
+                      <T {...localizedPair(t.event)} />
+                    </>
+                  )}
                   {t.poster && (
                     <>
                       {" "}
@@ -42,14 +48,23 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                       </a>
                     </>
                   )}
-                  {t.slides ? (
-                    <>
-                      {" "}
-                      <a href={t.slides} target="_blank" rel="noopener noreferrer">
-                        slides
+                  {Object.entries(t.slides ?? {}).map(([lang, path]) => (
+                    <span key={lang}>
+                      {" · "}
+                      <a
+                        href={joinSegments(pathToRoot(fileData.slug!), path)}
+                        hrefLang={lang}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {lang === "ko" ? (
+                          <T en="Korean slides (PDF)" ko="한국어 발표 자료 (PDF)" />
+                        ) : (
+                          <T en="English slides (PDF)" ko="영어 발표 자료 (PDF)" />
+                        )}
                       </a>
-                    </>
-                  ) : null}
+                    </span>
+                  ))}
                 </span>
               </div>
             ))}

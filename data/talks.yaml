@@ -1,3 +1,14 @@
+- title:
+    ko: "언어 모델은 생존 게임에서 공존을 추구할 수 있는가?"
+    en: "Can Language Models Coexist in a Survival Game?"
+  event:
+    ko: "KSC 2026 신뢰할 수 있는 AI 및 Agent 워크숍, 경주"
+    en: "KSC 2026 Workshop on Trustworthy AI and Agents, Gyeongju"
+  date: "2026-12"
+  slides:
+    ko: "static/slides/ksc-2026-ko.pdf"
+    en: "static/slides/ksc-2026-en.pdf"
+
 - title: "LLM Squid Game: A Factorial Benchmark for Measuring Functional Self-Preservation Drive in Large Language Models"
   event: "KDD 2026 Undergraduate Consortium, Jeju"
   date: "2026-08"
