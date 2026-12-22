@@ -92,7 +92,8 @@ export interface Talk {
   event?: Localized<string>
   date?: string
   poster?: string
-  slides?: { ko: string; en: string }
+  slides?: string
+  preview?: string
 }
 
 export interface Award {

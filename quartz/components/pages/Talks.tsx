@@ -9,7 +9,7 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const { talks } = data
 
   return (
-    <div class="portfolio-root">
+    <div class="portfolio-root talks">
       <section class="pf-hero cv-hero">
         <div class="pf-hero-main">
           <h1 class="pf-name">
@@ -48,23 +48,28 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
                       </a>
                     </>
                   )}
-                  {Object.entries(t.slides ?? {}).map(([lang, path]) => (
-                    <span key={lang}>
+                  {t.slides && (
+                    <>
                       {" · "}
                       <a
-                        href={joinSegments(pathToRoot(fileData.slug!), path)}
-                        hrefLang={lang}
+                        href={joinSegments(pathToRoot(fileData.slug!), t.slides)}
+                        hrefLang="ko"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {lang === "ko" ? (
-                          <T en="Korean slides (PDF)" ko="한국어 발표 자료 (PDF)" />
-                        ) : (
-                          <T en="English slides (PDF)" ko="영어 발표 자료 (PDF)" />
+                        <T en="Korean slides (PDF)" ko="한국어 발표 자료 (PDF)" />
+                        {t.preview && (
+                          <img
+                            class="talk-preview"
+                            src={joinSegments(pathToRoot(fileData.slug!), t.preview)}
+                            width={1280}
+                            height={720}
+                            alt=""
+                          />
                         )}
                       </a>
-                    </span>
-                  ))}
+                    </>
+                  )}
                 </span>
               </div>
             ))}
@@ -76,5 +81,23 @@ const Talks: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
     </div>
   )
 }
+
+Talks.css = `
+.talks .pf-news-text { min-width: 0; }
+.talk-preview {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+.talks a:hover .talk-preview { border-color: var(--pen); }
+@media (max-width: 600px) {
+  .talks .pf-news-row { flex-direction: column; gap: 0.25rem; }
+  .talks .pf-news-date { flex: none; }
+}
+`
 
 export default (() => Talks) satisfies QuartzComponentConstructor
