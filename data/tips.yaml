@@ -268,11 +268,11 @@ prompts:
     ko: >-
       논문 피규어와 프로젝트 페이지를 만드는 과정을 프롬프트와 실제 작업 예시로 정리했다.
       프롬프트는 다시 쓰기 좋게 다듬었고, 영어판은 한국어판의 번역이다.
-      공통 지침, 논문 작성·LLM 리뷰, 발표 PPT는 내용을 개선하는 동안 잠가 두었다.
+      공통 지침, 논문 작성·LLM 리뷰, 발표 PPT의 구성·대본은 내용을 개선하는 동안 잠가 두었다.
     en: >-
       Prompts and real examples from making paper figures and project pages.
       The prompts are edited for reuse; the English versions are translations of the Korean ones.
-      Common guidance, paper writing and LLM review, and slides are locked while I revise them.
+      Common guidance, paper writing and LLM review, and slide structure and scripts are locked while I revise them.
   sections:
     - id: common
       locked: true
@@ -766,6 +766,45 @@ prompts:
               poster: static/tips/arena-cinematic-poster.jpg
               caption:
                 { ko: "실감나는 영상 시안 · 수정 중", en: "Cinematic draft · Work in progress" }
+
+    - id: slide-design
+      title:
+        ko: 발표 슬라이드 디자인
+        en: Slide design
+      lede:
+        ko: 덱을 만드는 스킬에 웹사이트용 anti-slop 스킬을 같이 쓴다. 나는 `taste-skill`을 추천한다.
+        en: Pair a deck-making skill with an anti-slop skill made for websites. I recommend `taste-skill`.
+      tips:
+        - ko: 두 스킬을 같이 사용하라고 했더니 슬라이드가 꽤 잘 나왔다. `taste-skill`의 설치 이름은 `design-taste-frontend`다.
+          en: I asked for both skills together, and the slides came out quite well. `taste-skill` installs under the name `design-taste-frontend`.
+        - ko: 대신 시각화할 도표는 직접 만들었다. 예시 덱의 사각형 다이어그램이 그렇다.
+          en: The diagrams are the exception. I made those myself, like the four-sided diagram in the example deck.
+      links:
+        - label:
+            {
+              ko: "실제 예시 · KSC 2026 발표 슬라이드 (Google Slides)",
+              en: "Live example · KSC 2026 talk slides (Google Slides, in Korean)",
+            }
+          url: https://docs.google.com/presentation/d/1MuVoBarmPH5lOJb70icMdyys9nnezH28B6PXkBsLnjQ/edit?usp=sharing
+        - label: "Leonxlnx/taste-skill"
+          url: https://github.com/Leonxlnx/taste-skill
+      prompts:
+        - label: { ko: 두 스킬을 같이 쓰라고 할 때, en: Asking for both skills together }
+          text:
+            ko: |-
+              <덱 제작 스킬>과 taste-skill을 같이 사용해서 <발표 내용>을 발표 슬라이드로 만들어줘.
+              도표는 내가 직접 만들 테니, 들어갈 자리만 비워줘.
+            en: |-
+              Use <deck-making skill> and taste-skill together to turn <talk content> into slides.
+              I will make the diagrams myself, so just leave space for them.
+          images:
+            - src: static/tips/slides-choices.webp
+              alt: 네 로봇의 선택을 나란히 보여주는 발표 슬라이드 / Talk slide showing four robots and their choices
+              caption: { ko: "예시 덱의 한 장.", en: "One slide from the example deck." }
+            - src: static/tips/slides-diagram.webp
+              alt: 공존 능력과 공존 성향으로 나눈 사각형 다이어그램 / Four-sided diagram split into coexistence ability and tendency
+              caption:
+                { ko: "직접 만든 사각형 다이어그램.", en: "The four-sided diagram I made myself." }
 
     - id: slides
       locked: true
