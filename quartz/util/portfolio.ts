@@ -90,6 +90,7 @@ export interface Project {
 export interface Talk {
   title: Localized<string>
   event?: Localized<string>
+  venue?: Localized<string>
   date?: string
   poster?: string
   googleSlides?: string
