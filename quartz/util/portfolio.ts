@@ -94,7 +94,6 @@ export interface Talk {
   date?: string
   poster?: string
   googleSlides?: string
-  slides?: string
   preview?: string
 }
 

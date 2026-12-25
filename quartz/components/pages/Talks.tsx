@@ -5,15 +5,10 @@ import type { Talk } from "../../util/portfolio"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 
 function TalkItem({ talk: t, root }: { talk: Talk; root: RelativeURL }) {
-  const pdf = t.poster ?? t.slides
+  const href = t.poster ? joinSegments(root, t.poster) : t.googleSlides
   const links = [
     t.poster && { href: joinSegments(root, t.poster), en: "Poster (PDF)", ko: "발표 포스터 (PDF)" },
     t.googleSlides && { href: t.googleSlides, en: "Google Slides", ko: "Google 슬라이드" },
-    t.slides && {
-      href: joinSegments(root, t.slides),
-      en: "Korean slides (PDF)",
-      ko: "한국어 발표 자료 (PDF)",
-    },
   ].filter((link) => !!link)
   const fields = [
     { en: "Event", ko: "행사", value: t.event && <T {...localizedPair(t.event)} /> },
@@ -41,18 +36,13 @@ function TalkItem({ talk: t, root }: { talk: Talk; root: RelativeURL }) {
 
   return (
     <article class="talk">
-      {pdf && t.preview && (
-        <a
-          class="talk-preview"
-          href={joinSegments(root, pdf)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+      {href && t.preview && (
+        <a class="talk-preview" href={href} target="_blank" rel="noopener noreferrer">
           <img
             src={joinSegments(root, t.preview)}
             width={t.poster ? 1200 : 1280}
             height={t.poster ? 1697 : 720}
-            alt={`${localizedPair(t.title).en} (PDF)`}
+            alt={localizedPair(t.title).en}
           />
         </a>
       )}

@@ -7,7 +7,6 @@
   venue: { ko: "경주", en: "Gyeongju" }
   date: "2026-12"
   googleSlides: "https://docs.google.com/presentation/d/1MuVoBarmPH5lOJb70icMdyys9nnezH28B6PXkBsLnjQ/edit?usp=sharing"
-  slides: "static/slides/ksc-2026-ko.pdf"
   preview: "static/slides/ksc-2026-ko.png"
 
 - title: "LLM Squid Game: Measuring Self-Preservation in Language Models and an Arena for Coexistence with Tokens as Life"
