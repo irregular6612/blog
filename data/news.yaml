@@ -1,3 +1,11 @@
+- date: "2026-12"
+  html:
+    en: "Gave a talk, <a href='./activity/talks'>Can Language Models Coexist in a Survival Game?</a>, at the KSC 2026 Workshop on Trustworthy AI and Agents in Gyeongju."
+    ko: "경주에서 열린 KSC 2026 신뢰할 수 있는 AI 및 Agent 워크숍에서 <a href='./activity/talks'>언어 모델은 생존 게임에서 공존을 추구할 수 있는가?</a>를 발표했습니다."
+- date: "2026-12"
+  html:
+    en: "Presented a <a href='./activity/talks'>poster on LLM Squid Game</a> at GIST EECS Day 2026."
+    ko: "GIST EECS Day 2026에서 <a href='./activity/talks'>LLM Squid Game 포스터</a>를 발표했습니다."
 - date: "2026-06"
   html:
     en: "Our paper <a href='https://gist-dslab.github.io/LLM-Squid-Game/'>LLM Squid Game</a> was accepted to the <a href='https://kdd2026.kdd.org/undergraduate-consortium/'>KDD 2026 Undergraduate Consortium</a>."
