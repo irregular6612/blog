@@ -787,11 +787,17 @@ prompts:
         ko: 발표 슬라이드 디자인
         en: Slide design
       lede:
-        ko: 덱을 만드는 스킬에 웹사이트용 anti-slop 스킬을 같이 쓴다. 나는 `taste-skill`을 추천한다.
-        en: Pair a deck-making skill with an anti-slop skill made for websites. I recommend `taste-skill`.
+        ko: 발표용 PPT에서 AI 특유의 뻔한 디자인(AI slop)을 피하려고 웹사이트용 anti-slop 스킬과 슬라이드 제작 스킬을 함께 쓴다.
+        en: To avoid the generic look of AI-generated slides, I pair a website design skill that tackles AI slop with a slide deck skill.
       tips:
-        - ko: 두 스킬을 같이 사용하라고 했더니 슬라이드가 꽤 잘 나왔다. `taste-skill`의 설치 이름은 `design-taste-frontend`다.
-          en: I asked for both skills together, and the slides came out quite well. `taste-skill` installs under the name `design-taste-frontend`.
+        - ko: 웹사이트용 스킬은 `taste-skill`과 `impeccable` 중에서 고른다. 나는 `taste-skill`을 더 추천한다. 설치 이름은 `design-taste-frontend`다.
+          en: For web design, I recommend `taste-skill` and `impeccable`. My first choice is `taste-skill`, which installs as `design-taste-frontend`.
+        - ko: 슬라이드 제작 스킬은 자기 발표 스타일에 맞게 하나 만들어 두면 좋다. 연구 발표라면 내가 만든 `research-deck`을 추천한다.
+          en: I recommend building a slide deck skill around your own presentation style. For research talks, I recommend my `research-deck` skill.
+        - ko: 프롬프트에 슬라이드의 글을 줄여 달라고 꼭 적는다. 내가 써 보니 이 지시가 없으면 Opus는 글이 길어졌고, Fable은 비교적 짧게 썼다.
+          en: I explicitly ask for less text on each slide. In my experience, Opus gets wordy without that instruction. Fable tends to write less.
+        - ko: 동작이나 진행 과정을 보여줄 때는 짧은 GIF를 넣어 달라고 한다.
+          en: When I need to show an action or a process, I ask for a short GIF.
         - ko: 예시 덱의 5, 6, 9, 11, 14번 슬라이드는 어떻게 시각화할지 내가 직접 지시했다.
           en: I gave specific instructions for the visuals on slides 5, 6, 9, 11, and 14 in the example deck.
       links:
@@ -803,13 +809,26 @@ prompts:
           url: https://docs.google.com/presentation/d/1MuVoBarmPH5lOJb70icMdyys9nnezH28B6PXkBsLnjQ/edit?usp=sharing
         - label: "Leonxlnx/taste-skill"
           url: https://github.com/Leonxlnx/taste-skill
+        - label: "pbakaus/impeccable"
+          url: https://github.com/pbakaus/impeccable
+        - label: "irregular6612/agent-skills · research-deck"
+          url: https://github.com/irregular6612/agent-skills/tree/master/sources/skills/research-deck
       prompts:
-        - label: { ko: 두 스킬을 같이 쓰라고 할 때, en: Asking for both skills together }
+        - label:
+            { ko: 글을 줄이고 GIF로 과정 보여주기, en: Showing a process with less text and a GIF }
           text:
             ko: |-
-              <덱 제작 스킬>과 taste-skill을 같이 사용해서 <발표 내용>을 발표 슬라이드로 만들어줘.
+              research-deck과 taste-skill(design-taste-frontend)을 함께 써서 <청중>에게 <주제>를 소개하는 <발표 시간>분짜리 PPT를 만들어줘.
+              research-deck으로 발표 흐름을 잡고, taste-skill로 글자 크기와 여백을 조절해서 핵심이 먼저 눈에 들어오게 해줘.
+
+              슬라이드마다 핵심 메시지는 하나만 남기고 글을 최대한 줄여줘. 자세한 설명은 발표자 노트에 옮겨줘.
+              <과정이나 동작>은 시작부터 결과까지 한눈에 보이도록 짧게 반복되는 GIF로 만들어서 슬라이드에 넣어줘.
             en: |-
-              Use <deck-making skill> and taste-skill together to turn <talk content> into slides.
+              Use research-deck and taste-skill (design-taste-frontend) together to make a <duration>-minute PowerPoint presentation introducing <topic> to <audience>.
+              Use research-deck to structure the talk and taste-skill to adjust type size and spacing so the main point stands out.
+
+              Keep one key message per slide and cut the text to a minimum. Move detailed explanations into the speaker notes.
+              Create a short looping GIF that shows <process or action> from start to finish and put it on the slide.
           slides:
             - src: static/tips/slides-cover.webp
               alt: 언어 모델은 생존 게임에서 공존을 추구할 수 있는가? / Can language models coexist in a survival game?
