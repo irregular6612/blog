@@ -431,7 +431,8 @@ function PromptBlock({ section, slug }: { section: PromptSection; slug: FullSlug
 const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const data = fileData.tipsData
   if (!data) return <p>No tips data.</p>
-  const { lede, sections } = data.prompts
+  const { lede, sections: allSections } = data.prompts
+  const sections = [...allSections.filter((s) => !s.locked), ...allSections.filter((s) => s.locked)]
 
   return (
     <div class="portfolio-root tips-root">

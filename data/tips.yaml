@@ -268,11 +268,11 @@ prompts:
     ko: >-
       논문 피규어와 프로젝트 페이지를 만드는 과정을 프롬프트와 실제 작업 예시로 정리했다.
       프롬프트는 다시 쓰기 좋게 다듬었고, 영어판은 한국어판의 번역이다.
-      공통 지침, 논문 작성·LLM 리뷰, 발표 PPT의 구성·대본은 내용을 개선하는 동안 잠가 두었다.
+      수정 중인 항목은 잠가 두고 페이지 맨 아래에 모았다.
     en: >-
       Prompts and real examples from making paper figures and project pages.
       The prompts are edited for reuse; the English versions are translations of the Korean ones.
-      Common guidance, paper writing and LLM review, and slide structure and scripts are locked while I revise them.
+      Sections I’m revising are locked and grouped at the bottom of the page.
   sections:
     - id: common
       locked: true
@@ -709,6 +709,7 @@ prompts:
               caption: "LLM Squid Game"
 
     - id: gif
+      locked: true
       status: { ko: 수정 중, en: Work in progress }
       title: { ko: "GIF·설명 영상", en: "GIFs and explainer videos" }
       lede:
