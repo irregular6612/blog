@@ -46,7 +46,7 @@ export interface PromptSection {
   locked?: boolean
   status?: Localized<string>
   lede: Localized<string>
-  tips: Localized<string>[]
+  tips: (Localized<string> & { detail?: Localized<string> })[]
   prompts: PromptExample[]
   workflow?: Localized<string>[]
   links?: { label: Localized<string>; url: string }[]

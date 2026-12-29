@@ -794,6 +794,9 @@ prompts:
           en: For web design, I recommend `taste-skill` and `impeccable`. My first choice is `taste-skill`, which installs as `design-taste-frontend`.
         - ko: 슬라이드 제작 스킬은 자기 발표 스타일에 맞게 하나 만들어 두면 좋다. 연구 발표라면 내가 만든 `research-deck`을 추천한다.
           en: I recommend building a slide deck skill around your own presentation style. For research talks, I recommend my `research-deck` skill.
+          detail:
+            ko: 잘 만든 발표 자료를 AI에 보여 주고, 슬라이드 구성과 그림을 강조하는 방식을 분석해 그 규칙을 스킬로 만들어 달라고 했다. 일종의 역설계(reverse engineering)다.
+            en: I showed the AI a well-designed deck and asked it to reverse-engineer how the slides were organized and how they drew attention to key parts of each figure, then turn those patterns into a skill.
         - ko: 프롬프트에 슬라이드의 글을 줄여 달라고 꼭 적는다. 내가 써 보니 이 지시가 없으면 Opus는 글이 길어졌고, Fable은 비교적 짧게 썼다.
           en: I explicitly ask for less text on each slide. In my experience, Opus gets wordy without that instruction. Fable tends to write less.
         - ko: 동작이나 진행 과정을 보여줄 때는 짧은 GIF를 넣어 달라고 한다.

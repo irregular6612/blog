@@ -286,6 +286,13 @@ function PromptBlock({ section, slug }: { section: PromptSection; slug: FullSlug
         {section.tips.map((tip, i) => (
           <li key={i}>
             <L v={tip} />
+            {tip.detail && (
+              <ul>
+                <li>
+                  <L v={tip.detail} />
+                </li>
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -519,6 +526,7 @@ TipsHub.css = `
   .tips-root .tips-toc a { font-size: .82rem; font-weight: 500; padding: .22rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
 }
 .tips-root .tips-list { margin: 0 0 1.1rem; padding-left: 1.2rem; }
+.tips-root .tips-list ul { margin: 0; padding-left: 1.2rem; }
 .tips-root .tips-list li { font-size: 0.98rem; line-height: 1.7; margin: 0.2rem 0; }
 .tips-root .tips-locked { border-left: 3px solid var(--line); padding-left: 1rem; }
 .tips-root .tips-locked .tips-p { color: var(--mute); margin-bottom: 0; }
