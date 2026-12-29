@@ -7,6 +7,7 @@ import type { Localized } from "../../util/portfolio"
 import { splitInlineCode } from "../../util/tips"
 import type { PromptSection, SkillPack } from "../../util/tips"
 import { T } from "../LangText"
+import slidesScript from "../scripts/promptSlides.inline"
 
 function Rich({ text }: { text: string }) {
   return <>{splitInlineCode(text).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}</>
@@ -340,6 +341,41 @@ function PromptBlock({ section, slug }: { section: PromptSection; slug: FullSlug
                 </pre>
               </figure>
             )}
+            {p.slides && (
+              <figure class="tips-sample tips-slides">
+                <div class="tips-slide-track">
+                  {p.slides.map((slide) => (
+                    <a
+                      key={slide.src}
+                      href={mediaUrl(slide.src)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-router-ignore
+                    >
+                      <img
+                        src={mediaUrl(slide.src)}
+                        alt={slide.alt}
+                        width="1600"
+                        height="900"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                  ))}
+                </div>
+                <figcaption>
+                  <button type="button">
+                    ← <T en="Previous" ko="이전" />
+                  </button>
+                  <span aria-live="polite" aria-atomic="true">
+                    <span class="tips-slide-number">1</span> / {p.slides.length}
+                  </span>
+                  <button type="button">
+                    <T en="Next" ko="다음" /> →
+                  </button>
+                </figcaption>
+              </figure>
+            )}
             {p.images && (
               <div class={`tips-samples${p.images.length > 1 ? " tips-samples-pair" : ""}`}>
                 {p.images.map((sample) => (
@@ -420,6 +456,8 @@ const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   )
 }
 
+TipsPrompts.afterDOMLoaded = slidesScript
+
 // Component CSS is bundled globally, so the rules for all three pages live on
 // the hub. Hero and section frames reuse the shared .pf-* rules (Portfolio.tsx).
 TipsHub.css = `
@@ -475,6 +513,17 @@ TipsHub.css = `
 .tips-root .tips-sample img { display: block; width: 100%; height: auto; margin: 0; }
 .tips-root .tips-samples-pair img { max-height: 320px; object-fit: contain; }
 .tips-root .tips-sample figcaption { margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.6; color: var(--mute); }
+.tips-root .tips-slides { margin: 1rem auto 1.8rem; max-width: max(16rem, calc((100svh - 10rem) * 16 / 9)); scroll-margin-top: 5rem; }
+.tips-slide-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tips-slide-track a { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; cursor: zoom-in; }
+.tips-slide-track a:focus-visible { outline-offset: -3px; }
+.tips-slides figcaption { display: flex; justify-content: center; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
+.tips-slides button { padding: 0.5rem 1rem; min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.tips-slides button:hover { border-color: var(--pen); }
+.tips-slides button[aria-disabled=true] { opacity: 0.45; cursor: default; border-color: var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .tips-slide-track { scroll-behavior: smooth; }
+}
 .tips-root .tips-prompt { margin: 0 0 0.9rem; }
 .tips-root .tips-prompt figcaption { font-size: 0.84rem; font-weight: 600; color: var(--mute); margin-bottom: 0.3rem; }
 .tips-root .tips-prompt pre { margin: 0; padding: 0.3rem 2.6rem 0.3rem 0.9rem; background: var(--card); border-color: var(--line); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }

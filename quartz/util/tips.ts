@@ -25,6 +25,7 @@ export interface PromptExample {
   locked?: boolean
   text?: Localized<string>
   description?: Localized<string>
+  slides?: { src: string; alt: string }[]
   images?: {
     src: string
     alt: string
