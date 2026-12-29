@@ -388,6 +388,8 @@ function PromptBlock({ section, slug }: { section: PromptSection; slug: FullSlug
                       <img
                         src={resolveRelative(slug, sample.src as FullSlug)}
                         alt={sample.alt}
+                        width={sample.width}
+                        height={sample.height}
                         loading="lazy"
                         decoding="async"
                       />
@@ -441,17 +443,26 @@ const TipsPrompts: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
         }}
         lede={lede}
       />
-      <nav class="tips-toc" aria-label="Sections">
-        {sections.map((s) => (
-          <a class="chip" href={`#${s.id}`} key={s.id}>
-            {s.locked && <span aria-hidden="true">🔒 </span>}
-            <L v={s.title} />
-          </a>
-        ))}
-      </nav>
-      {sections.map((s) => (
-        <PromptBlock section={s} slug={fileData.slug!} key={s.id} />
-      ))}
+      <div class="tips-layout">
+        <nav class="toc tips-toc" aria-labelledby="tips-toc-title">
+          <div id="tips-toc-title" class="toc-label">
+            <T en="On this page" ko="목차" />
+          </div>
+          <div class="toc-content">
+            {sections.map((s) => (
+              <a href={`#${s.id}`} data-for={s.id} key={s.id}>
+                {s.locked && <span aria-hidden="true">🔒 </span>}
+                <L v={s.title} />
+              </a>
+            ))}
+          </div>
+        </nav>
+        <div>
+          {sections.map((s) => (
+            <PromptBlock section={s} slug={fileData.slug!} key={s.id} />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
@@ -491,9 +502,21 @@ TipsHub.css = `
 .tips-root .tips-row dt { font-size: 0.8rem; font-weight: 600; color: var(--mute); padding-top: 0.2rem; }
 .tips-root .tips-row dd { margin: 0; font-size: 0.97rem; line-height: 1.7; }
 .tips-root .tips-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.9rem; }
-.tips-root .tips-toc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
-.tips-root .tips-toc .chip { text-decoration: none; }
-.tips-root .tips-toc .chip:hover { color: var(--pen); border-color: var(--pen); }
+.tips-root .tips-toc { margin-top: 1rem; }
+.tips-root .tips-toc .toc-content { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tips-root .tips-toc a { text-decoration: none; color: var(--fg); font-weight: 400; }
+.tips-root .tips-toc a:hover { color: var(--pen); border-color: var(--pen); }
+@media (min-width: 901px) {
+  .tips-layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; }
+  .tips-root .tips-toc { position: sticky; top: calc(64px + 1.5rem + env(safe-area-inset-top, 0px)); align-self: start; margin-top: 2.6rem; max-height: calc(100dvh - 64px - 3rem); overflow-y: auto; }
+  .tips-root .tips-toc .toc-content { flex-flow: column; gap: 0; border-left: 1px solid var(--line); }
+  .tips-root .tips-toc a { margin-left: -1px; padding: .45rem .8rem; border-left: 2px solid transparent; font-size: .89rem; line-height: 1.45; }
+  .tips-root .tips-toc a.on { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+}
+@media (max-width: 900px) {
+  .tips-root .tips-toc .toc-label { display: none; }
+  .tips-root .tips-toc a { font-size: .82rem; font-weight: 500; padding: .22rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+}
 .tips-root .tips-list { margin: 0 0 1.1rem; padding-left: 1.2rem; }
 .tips-root .tips-list li { font-size: 0.98rem; line-height: 1.7; margin: 0.2rem 0; }
 .tips-root .tips-locked { border-left: 3px solid var(--line); padding-left: 1rem; }
@@ -505,7 +528,7 @@ TipsHub.css = `
 .tips-root .tips-h3 { font-size: 1.12rem; margin: 0 0 0.6rem; }
 .tips-root .tips-status { display: inline-block; margin-left: 0.7rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--tint); color: var(--fg); font-size: 0.8rem; vertical-align: middle; }
 .tips-root .tips-video { margin: 1rem 0 1.8rem; }
-.tips-root .tips-video video { display: block; width: 100%; height: auto; border-radius: var(--r); background: #111; }
+.tips-root .tips-video video { display: block; width: 100%; height: auto; aspect-ratio: auto 16 / 9; border-radius: var(--r); background: #111; }
 .tips-root .tips-samples { display: grid; gap: 1rem; margin: 1rem 0 1.8rem; }
 .tips-root .tips-samples-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tips-root .tips-sample { min-width: 0; margin: 0; }

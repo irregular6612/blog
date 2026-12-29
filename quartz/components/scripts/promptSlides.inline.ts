@@ -51,6 +51,7 @@ document.addEventListener("nav", () => {
     const controller = new AbortController()
     const { signal } = controller
     track.addEventListener("scroll", sync, { signal })
+    window.addEventListener("resize", () => center(slides[index]), { signal })
     slides.forEach((slide, i) => {
       slide.addEventListener(
         "click",

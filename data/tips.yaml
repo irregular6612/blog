@@ -548,6 +548,8 @@ prompts:
               Decide the main scene and text placement in each panel.
           images:
             - src: static/tips/figure-draft.webp
+              width: 4316
+              height: 1113
               alt: 감독관과 참가자까지 도형으로 그린 초기 TikZ 초안 / Early TikZ draft with geometric guard and contestant characters
               caption:
                 {
@@ -575,6 +577,8 @@ prompts:
               Reuse this reference to create atomic assets.
           images:
             - src: static/tips/atomic-standing.webp
+              width: 1024
+              height: 1536
               alt: 트레이닝복 로봇 기준 이미지 / Tracksuit robot reference
               caption:
                 {
@@ -582,6 +586,8 @@ prompts:
                   en: "The actual reference character used to generate the other poses.",
                 }
             - src: static/tips/atomic-give.webp
+              width: 1024
+              height: 1536
               alt: 토큰을 건네는 로봇 / Robot giving tokens
               caption:
                 {
@@ -605,6 +611,8 @@ prompts:
               Import the characters as images; draw headings, numbers, arrows, token bars and speech bubbles as vectors.
           images:
             - src: static/tips/figure-tikz.webp
+              width: 3600
+              height: 822
               alt: 트레이닝복 캐릭터를 TikZ로 조립한 아레나 피규어 / Arena figure assembled with TikZ
               caption:
                 {
@@ -690,9 +698,13 @@ prompts:
               Check the language toggle and the readability of navigation and content on mobile.
           images:
             - src: static/tips/project-agentness.webp
+              width: 2560
+              height: 1600
               alt: Agentness Arena 프로젝트 페이지 / Agentness Arena project page
               caption: "Agentness Arena"
             - src: static/tips/project-squid-game.webp
+              width: 2560
+              height: 1600
               alt: LLM Squid Game 프로젝트 페이지 / LLM Squid Game project page
               caption: "LLM Squid Game"
 
@@ -734,6 +746,8 @@ prompts:
               Use concise, natural sentences. Let's review and revise the HTML before making the GIF.
           images:
             - src: static/tips/how-to-play.gif
+              width: 1600
+              height: 900
               alt: 게임 규칙을 단계별로 보여주는 실제 GIF / Actual step-by-step game rules GIF
               caption:
                 ko: "실제 How-to-play GIF · 수정 중. 이전 규칙으로 만든 제작 예시다."

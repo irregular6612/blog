@@ -29,6 +29,8 @@ export interface PromptExample {
   images?: {
     src: string
     alt: string
+    width: number
+    height: number
     caption: Localized<string>
   }[]
   videos?: {
