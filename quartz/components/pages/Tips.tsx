@@ -513,22 +513,24 @@ TipsHub.css = `
 .tips-root .tips-sample img { display: block; width: 100%; height: auto; margin: 0; }
 .tips-root .tips-samples-pair img { max-height: 320px; object-fit: contain; }
 .tips-root .tips-sample figcaption { margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.6; color: var(--mute); }
-.tips-root .tips-slides { margin: 1rem auto 1.8rem; max-width: max(16rem, calc((100svh - 10rem) * 16 / 9)); scroll-margin-top: 5rem; }
-.tips-slide-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.tips-slide-track a { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; cursor: zoom-in; }
+.tips-root .tips-slides { margin: 1rem auto 1.8rem; max-width: max(16rem, calc((100svh - 10rem) * 2.5)); scroll-margin-top: 5rem; }
+.tips-slide-track { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.tips-slide-track a { flex: 0 0 70%; box-sizing: border-box; scroll-snap-align: center; scroll-snap-stop: always; cursor: pointer; opacity: .58; transform: scale(.93); }
+.tips-slide-track a[aria-current] { cursor: zoom-in; opacity: 1; transform: none; }
+.tips-slide-track a:hover { opacity: 1; }
 .tips-slide-track a:focus-visible { outline-offset: -3px; }
 .tips-slides figcaption { display: flex; justify-content: center; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
 .tips-slides button { padding: 0.5rem 1rem; min-height: 44px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .tips-slides button:hover { border-color: var(--pen); }
-.tips-slides button[aria-disabled=true] { opacity: 0.45; cursor: default; border-color: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
-  .tips-slide-track { scroll-behavior: smooth; }
+  .tips-slide-track a { transition: transform .25s ease, opacity .25s ease; }
 }
 .tips-root .tips-prompt { margin: 0 0 0.9rem; }
 .tips-root .tips-prompt figcaption { font-size: 0.84rem; font-weight: 600; color: var(--mute); margin-bottom: 0.3rem; }
 .tips-root .tips-prompt pre { margin: 0; padding: 0.3rem 2.6rem 0.3rem 0.9rem; background: var(--card); border-color: var(--line); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tips-root .tips-prompt pre > code { display: block; white-space: inherit; font-size: 0.88rem; line-height: 1.7; color: var(--fg); }
 @media (max-width: 560px) {
+  .tips-slide-track { margin-inline: -1rem; }
   .tips-root .tips-row { grid-template-columns: 1fr; }
   .tips-root .tips-samples-pair { grid-template-columns: 1fr; }
 }
