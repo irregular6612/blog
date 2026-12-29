@@ -777,8 +777,8 @@ prompts:
       tips:
         - ko: 두 스킬을 같이 사용하라고 했더니 슬라이드가 꽤 잘 나왔다. `taste-skill`의 설치 이름은 `design-taste-frontend`다.
           en: I asked for both skills together, and the slides came out quite well. `taste-skill` installs under the name `design-taste-frontend`.
-        - ko: 대신 시각화할 도표는 직접 만들었다. 예시 덱의 사각형 다이어그램이 그렇다.
-          en: The diagrams are the exception. I made those myself, like the four-sided diagram in the example deck.
+        - ko: 예시 덱의 5, 6, 9, 11, 14번 슬라이드는 어떻게 시각화할지 내가 직접 지시했다.
+          en: I gave specific instructions for the visuals on slides 5, 6, 9, 11, and 14 in the example deck.
       links:
         - label:
             {
@@ -793,10 +793,8 @@ prompts:
           text:
             ko: |-
               <덱 제작 스킬>과 taste-skill을 같이 사용해서 <발표 내용>을 발표 슬라이드로 만들어줘.
-              도표는 내가 직접 만들 테니, 들어갈 자리만 비워줘.
             en: |-
               Use <deck-making skill> and taste-skill together to turn <talk content> into slides.
-              I will make the diagrams myself, so just leave space for them.
           slides:
             - src: static/tips/slides-cover.webp
               alt: 언어 모델은 생존 게임에서 공존을 추구할 수 있는가? / Can language models coexist in a survival game?
