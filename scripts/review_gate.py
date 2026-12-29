@@ -30,12 +30,15 @@ def approved_note(path):
         return False
     if not isinstance(fields, dict):
         return False
-    if True in (fields.get("draft"), fields.get("unlisted")):
+    if any(fields.get(key) in (True, "true") for key in ("draft", "unlisted")):
         return False
 
-    if fields.get("publish") != "ready":
+    paper = words(fields.get("type")) == {"paper"}
+    ready = "✅ready" if paper and fields.get("template-id") == "general-v2" else "ready"
+    value = fields.get("publish")
+    if value != ["✅ ready"] and value != ready:
         return False
-    if words(fields.get("type")) == {"paper"}:
+    if paper:
         return True
     verified = fields.get("Verified", fields.get("verified"))
     return words(verified) == {"done"}

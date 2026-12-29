@@ -20,7 +20,7 @@ For a local preview of unpublished Obsidian edits, replace `--ref origin/reviewe
 
 ## GitHub Pages deployment
 
-The `main` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. The `publish` field accepts `draft`, `ready`, or `private`. New notes start at `draft`. Publication requires `publish: ready` for every note and also `Verified: ✅ Done` for note types that use verification. The separate paper review workflow records publication approval in `publish`. The builder excludes notes flagged as drafts or unlisted.
+The `main` branch builds the Pages artifact with the existing `GH_TOKEN` repository secret and the curated `reviewed-web` branch of the notes repository. The builder checks the approval frontmatter before generating the Wiki data or parsing notes into Quartz. The Obsidian `publish` list takes exactly one label from `☑️ draft`, `✅ ready`, `❌ private`, and `▶️ ongoing`. The builder includes notes with `publish: [✅ ready]`. Non-paper notes also require `Verified: ✅ Done`. Published snapshots can still use the historical scalar `✅ready` for general-v2 papers or `ready` for other notes. The builder excludes drafts and unlisted notes.
 
 The site includes attachments referenced by approved pages. Search and local graph data are limited to the published pages. Historical URLs without an approved destination return 404. The `master` branch and the Obsidian working tree stay independent of this projection.
 
@@ -30,4 +30,4 @@ The legacy route inventory comes from the published v4 sitemap. Operational guid
 
 ## Writing a post
 
-Set `type: post`, `publish: ready`, and `Verified: "✅ Done"` in the note's frontmatter. Once published through the existing reviewed-web workflow, the note appears on the Post page, newest first.
+Set `type: post`, `publish: [✅ ready]`, and `Verified: "✅ Done"` in the note's frontmatter. Once published through the existing reviewed-web workflow, the note appears on the Post page, newest first.

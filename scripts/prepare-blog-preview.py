@@ -1,6 +1,8 @@
 """Build a local preview corpus from the published Markdown repository ref."""
 
 import argparse
+import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,7 +10,7 @@ import sys
 import tarfile
 import tempfile
 
-from review_gate import apply_review_gate
+import review_gate
 
 
 DOCS = {"AGENTS.md", "CLAUDE.md", "WIKI-GUIDE.md"}
@@ -62,7 +64,10 @@ def main():
         destination.rmdir()
         revision = f"{revision}-working-tree"
     else:
-        destination = cache / f"blog-content-clean-{revision[:12]}"
+        staging_revision = hashlib.sha256(
+            Path(__file__).read_bytes() + Path(review_gate.__file__).read_bytes()
+        ).hexdigest()[:12]
+        destination = cache / f"blog-content-clean-{revision[:12]}-{staging_revision}"
 
     if args.reviewed_only:
         destination = destination.with_name(destination.name + "-reviewed")
@@ -84,7 +89,7 @@ def main():
                     if archive.wait() != 0:
                         raise RuntimeError("Could not export the preview content")
             if args.reviewed_only:
-                kept, removed = apply_review_gate(stage)
+                kept, removed = review_gate.apply_review_gate(stage)
                 print(f"Review gate: {kept} approved, {removed} excluded.", file=sys.stderr)
             subprocess.run(
                 [
@@ -96,6 +101,10 @@ def main():
                 ],
                 check=True,
                 stdout=sys.stderr,
+                env={
+                    **os.environ,
+                    "WIKI_PREVIEW_UNREVIEWED_PAPERS": "0" if args.reviewed_only else "1",
+                },
             )
             stage.rename(destination)
 
