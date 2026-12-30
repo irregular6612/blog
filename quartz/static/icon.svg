@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>뇌와 신경망</title>
+  <style>
+    .human{fill:#1f4fe0}.model{fill:#14213d}.brain{fill:#fffdf7}.light{fill:#ffe14d}
+    @media(prefers-color-scheme:dark){svg{--wire:#14213d;--fold:#96abff}.human{fill:#96abff}.model{fill:#ffdf4d}.brain,.light{fill:#14213d}}
+    @media(max-width:23px){
+      .folds,.extra{display:none}
+      .links{stroke-width:.92}
+      .simple{display:inline}
+    }
+  </style>
+  <defs><path id="head" d="M1.1 15.2c.76-2.64.83-3.53-.19-5.36C.29 8.72 0 7.66 0 6.3 0 3.43 1.45 1.3 3.95 1.3c2.24 0 3.18 1.76 3.18 3.9 0 .58-.31.94-.53 1.17l1.25 2.51q.2.43-.28.5l-.98.13-.16 1.76q-.11 1.12-1.21 1.12H4.6l.45 2.81Z"/></defs>
+  <use href="#head" class="human"/>
+  <use href="#head" class="model" transform="rotate(180 8 8)"/>
+  <path class="brain" d="M2.2 6.22a1 1 0 0 1-1.06-1.55.95.95 0 0 1 .56-1.32c.18-.52.68-.8 1.25-.7.55-.66 1.57-.64 2.04.04.69-.03 1.19.46 1.18 1.09.68.8.01 1.89-1.01 1.79C3.79 5.38 3.28 6.38 3.75 7.4h-.97Z"/>
+  <path class="simple" display="none" d="M3 2.4v2.1M3.8 6.3l.82-1.7" style="stroke:var(--fold,#1f4fe0)" stroke-width=".85" fill="none"/>
+  <path class="folds" d="M2.95 2.6q-.23 1.02.63 1.36M4.98 2.61q-.44.36-.41.8M4.35 5.7q-.36-.92.68-1.22M1.06 4.69q.72-.5 1.36.06M2.04 6.16q.22-.69 1.07-.93" style="stroke:var(--fold,#1f4fe0)" stroke-width=".36" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(180 8 8)" class="light">
+    <path class="links" d="M3 7.3V5.1L1.66 4M3 5.1h2.63" style="stroke:var(--wire,#ffe14d)" stroke-width=".54" fill="none"/>
+    <g class="extra">
+      <path d="M3 5.1l1.36-2.08" style="stroke:var(--wire,#ffe14d)" stroke-width=".54"/>
+      <circle cx="4.36" cy="3.02" r=".7"/>
+    </g>
+    <circle cx="1.66" cy="4" r=".7"/>
+    <circle cx="5.63" cy="5.1" r=".7"/>
+    <circle cx="3" cy="5.1" r=".6"/>
+    <circle cx="3" cy="7.18" r=".7"/>
+  </g>
+</svg>

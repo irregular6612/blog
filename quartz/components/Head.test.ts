@@ -25,6 +25,11 @@ const meta = (html: string, key: string, attribute: "property" | "name" = "prope
   new RegExp(`<meta ${attribute}="${key}" content="([^"]*)"`).exec(html)?.[1]
 
 describe("Head", () => {
+  test("offers the adaptive SVG favicon after the PNG fallback on nested pages", () => {
+    const html = head({ slug: "notes/page" })
+    assert.match(html, /href="\.\.\/static\/icon\.png".*href="\.\.\/static\/icon\.svg"/)
+  })
+
   test("uses the profile card and the authored sharing description", () => {
     const html = head({
       slug: "index",
